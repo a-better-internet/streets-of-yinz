@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Streets of Yinz</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game" width="480" height="270" aria-label="Streets of Yinz game screen"></canvas>
+
+  <div id="touch" aria-hidden="true">
+    <div class="pad">
+      <button data-act="up" class="up">&#9650;</button>
+      <button data-act="left" class="left">&#9664;</button>
+      <button data-act="right" class="right">&#9654;</button>
+      <button data-act="down" class="down">&#9660;</button>
+    </div>
+    <div class="btns">
+      <button data-act="special" class="b sp">SP</button>
+      <button data-act="jump" class="b jp">JUMP</button>
+      <button data-act="attack" class="b at">HIT</button>
+    </div>
+    <button data-act="start" class="start">START</button>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/figure.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/background.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/stage1.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

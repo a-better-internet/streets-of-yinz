@@ -105,6 +105,64 @@
       pants: '#4a2a7a', shoes: '#f2f2f2', shoeSole: '#ff40a0', torso: 'leather', kneePatch: true,
       head: { hair: 'long', hairColor: '#e8b840', hat: 'headband', hatColor: '#ff40a0', shades: true },
     },
+    // ---- Bloomfield
+    angie: {
+      scale: 0.98, bulk: 1.0, belly: 0.4, skin: '#e8b48a', shirt: '#c02424', sleeves: 'short', torso: 'apron', coat: '#f4f0e4',
+      pants: '#26262c', shoes: '#1a1a1a', shoeSole: '#7a7a7a',
+      head: { hair: 'beehive', hairColor: '#1a1210', lipstick: true, earring: true, lashes: true, calm: false },
+    },
+    gino: {
+      scale: 1.0, bulk: 0.95, skin: '#d8a070', shirt: '#1e6a3a', sleeves: 'long', torso: 'track', pants: '#1e6a3a',
+      shoes: '#f4f4f4', shoeSole: '#c02424', chain: true,
+      head: { hair: 'slick', hairColor: '#120e0c', shades: true, stubble: true },
+    },
+    nonno: {
+      scale: 0.96, bulk: 0.95, belly: 0.6, skin: '#e8b898', shirt: '#6a5a48', inner: '#e8e2d0', sleeves: 'long', torso: 'jacket',
+      pants: '#5a4a3a', shoes: '#2a1a10',
+      head: { hair: 'bald', hairColor: '#c8c8c8', hat: 'cap', hatColor: '#4a4038', stache: true, stacheColor: '#e8e8e8', glasses: true },
+    },
+    vito: {
+      scale: 1.56, bulk: 1.42, belly: 1.05, skin: '#d8a070', shirt: '#14141a', inner: '#f4f4f0', sleeves: 'long', torso: 'track', pants: '#14141a',
+      shoes: '#f4f4f4', shoeSole: '#1e6a3a', chain: true, rings: true,
+      head: { hair: 'slick', hairColor: '#0e0c0a', stubble: true, earring: true },
+    },
+    // ---- Allegheny Cemetery
+    raven: {
+      scale: 0.98, bulk: 0.9, skin: '#f4e0d8', shirt: '#141418', inner: '#6a1a4a', sleeves: 'long', torso: 'jacket',
+      pants: '#141418', shoes: '#0a0a0a', shoeSole: '#3a3a3a', kneePatch: true,
+      head: { hair: 'long', hairColor: '#0c0a10', lipstick: true, lashes: true, earring: true, calm: false },
+    },
+    ghoul: {
+      scale: 1.05, bulk: 1.1, belly: 0.5, skin: '#9ab08a', shirt: '#5a4a3a', sleeves: 'long', torso: 'flannel',
+      pants: '#3a3a2a', shoes: '#2a2018',
+      head: { hair: 'combover', hairColor: '#6a6a5a', stubble: true },
+    },
+    digger: {
+      scale: 1.08, bulk: 1.2, belly: 0.7, skin: '#d8a882', shirt: '#7a6a4a', sleeves: 'long', torso: 'overalls',
+      pants: '#3a4a3a', shoes: '#3a2814', gloves: '#6a5a40',
+      head: { hair: 'buzz', hairColor: '#5a4a3a', hat: 'beanie', hatColor: '#3a4a2a', beard: true, beardColor: '#6a5a4a' },
+    },
+    gus: {
+      scale: 1.62, bulk: 1.5, belly: 1.15, skin: '#d8a882', shirt: '#5a5a4a', sleeves: 'long', torso: 'overalls',
+      pants: '#2e3a2e', shoes: '#2a1a0c', gloves: '#5a4a30',
+      head: { hair: 'bald', hairColor: '#8a8a80', beard: true, beardColor: '#a8a8a0', hat: 'beanie', hatColor: '#2a3a22' },
+    },
+    // ---- 40th Street Bridge
+    biker: {
+      scale: 1.06, bulk: 1.15, belly: 0.8, skin: '#e0a882', shirt: '#1a1a1a', sleeves: 'none', torso: 'leathervest', tattoo: '#3a6a3a',
+      pants: '#22222a', shoes: '#0c0c0c',
+      head: { hair: 'long', hairColor: '#5a4a3a', hat: 'bandana', hatColor: '#1a1a1a', beard: true, beardColor: '#5a4a3a', shades: true },
+    },
+    riveter: {
+      scale: 1.04, bulk: 1.1, belly: 0.6, skin: '#d8a070', shirt: '#2a4a7a', sleeves: 'long', torso: 'flannel',
+      pants: '#2a3040', shoes: '#4a2a10', gloves: '#7a5a30',
+      head: { hair: 'buzz', hairColor: '#2a1a10', hat: 'hardhat', hatColor: '#ffb612', stache: true, stacheColor: '#2a1a10' },
+    },
+    rusty: {
+      scale: 1.7, bulk: 1.6, belly: 1.2, skin: '#e8b090', shirt: '#a02424', inner: '#141414', sleeves: 'long', torso: 'flannel',
+      pants: '#2a3a5a', shoes: '#3a2010', gloves: '#6a4a24',
+      head: { hair: 'buzz', hairColor: '#c05a1a', hat: 'hardhat', hatColor: '#ffb612', beard: true, beardColor: '#c05a1a' },
+    },
   };
 
   // ------------------------------------------------------------------ weapons
@@ -124,6 +182,12 @@
     stool:   { name: 'BAR STOOL',       dmg: 19, reach: 36, uses: 4,  dur: 32, active: [13, 18], kd: true, sfx: 'crash', throwDmg: 22 },
     dart:    { name: 'DARTS',           dmg: 6,  reach: 24, uses: 3,  dur: 14, active: [4, 7], kd: false, stun: 14, sfx: 'slash', throwDmg: 14, stab: true, multiThrow: true },
     pitcher: { name: 'BEER PITCHER',    dmg: 13, reach: 28, uses: 2,  dur: 20, active: [7, 10], kd: true, sfx: 'thwack', throwDmg: 16, breakSfx: 'glass', shatter: true },
+    rollingpin: { name: 'ROLLING PIN',  dmg: 13, reach: 32, uses: 8,  dur: 22, active: [8, 12], kd: false, stun: 24, sfx: 'thwack', throwDmg: 14 },
+    bocce:   { name: 'BOCCE BALL',      dmg: 9,  reach: 22, uses: 3,  dur: 18, active: [6, 9], kd: false, stun: 20, sfx: 'thwack', throwDmg: 18 },
+    cane:    { name: "NONNO'S CANE",    dmg: 10, reach: 42, uses: 8,  dur: 22, active: [8, 12], kd: false, stun: 20, sfx: 'thwack', throwDmg: 0, stab: true },
+    spade:   { name: 'GRAVE SPADE',     dmg: 14, reach: 46, uses: 8,  dur: 28, active: [11, 16], kd: true, sfx: 'clang', throwDmg: 0 },
+    lantern: { name: 'OIL LANTERN',     dmg: 10, reach: 26, uses: 2,  dur: 18, active: [6, 9], kd: false, stun: 20, sfx: 'clang', throwDmg: 20, breakSfx: 'glass', shatter: true },
+    wrench:  { name: 'PIPE WRENCH',     dmg: 15, reach: 36, uses: 9,  dur: 26, active: [10, 14], kd: true, sfx: 'clang', throwDmg: 0 },
   };
   Y.WEAPONS.bottle.shatter = true;
 
@@ -138,6 +202,10 @@
     cannoli: { name: 'CANNOLI', heal: 25 },
     wings: { name: 'BAR WINGS', heal: 40 },
     fishsammich: { name: 'FISH SAMMICH', heal: 60 },
+    meatball: { name: 'MEATBALL HOAGIE', heal: 50 },
+    biscotti: { name: 'BISCOTTI', heal: 15 },
+    haluski: { name: 'HALUSKI', heal: 35 },
+    citychicken: { name: 'CITY CHICKEN', heal: 45 },
   };
 
   // ------------------------------------------------------------------ enemy roster
@@ -181,6 +249,31 @@
                 attacks: ['axe', 'hug'], armor: true, heavy: true, charge: true, quips: ["YER NOT ON THE LIST", 'ID, PAL.', 'LAST CALL.'] },
     kenny:    { name: 'KEYTAR KENNY', style: 'kenny', hp: 360, speed: 1.1, range: 38, aggr: 1, cool: [35, 75], score: 20000,
                 attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
+    // ---- Bloomfield
+    angie:    { name: 'AUNT ANGIE', style: 'angie', hp: 38, speed: 1.25, range: 28, aggr: 0.55, cool: [40, 80], score: 550,
+                attacks: ['pinSwing', 'slap'], weapon: 'rollingpin', combo: true, quips: ['MANGIA THIS!', 'YOU EAT YET?', 'SIT DAHN, I MADE GRAVY!'] },
+    gino:     { name: 'MOPED GINO', style: 'gino', hp: 36, speed: 1.3, range: 24, aggr: 0.5, cool: [45, 85], score: 550,
+                attacks: ['punch', 'kick'], vehicle: 'moped', quips: ['BEEP BEEP, JAGOFF!', 'OUTTA THE WAY!', 'IT\'S A VESPA, NOT A SCOOTER'] },
+    nonno:    { name: 'NONNO SAL JR.', style: 'nonno', hp: 34, speed: 0.85, range: 36, aggr: 0.35, cool: [55, 100], score: 500,
+                attacks: ['caneJab'], weapon: 'cane', ranged: 'bocce', keepAway: true, quips: ['IN MY DAY WE WALKED UPHILL BOTH WAYS', 'YOU CALL THAT A POINT?', 'EH!'] },
+    vito:     { name: 'BOCCE VITO', style: 'vito', hp: 380, speed: 1.05, range: 36, aggr: 1, cool: [35, 75], score: 22000,
+                attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
+    // ---- Allegheny Cemetery
+    raven:    { name: 'RAVEN', style: 'raven', hp: 36, speed: 1.55, range: 22, aggr: 0.6, cool: [32, 66], score: 600,
+                attacks: ['slap', 'kick', 'kick'], leap: true, backflip: true, quips: ['NEVERMORE, N\'AT', 'UGH. DAYLIGHT PEOPLE.', 'THIS IS MY SPOT'] },
+    ghoul:    { name: 'GHOUL', style: 'ghoul', hp: 56, speed: 0.7, range: 26, aggr: 0.5, cool: [60, 110], score: 650,
+                attacks: ['ghoulSwipe', 'hug'], quips: ['BRAAAINS... N\'AT', 'IT\'S A COSTUME, JAGOFF', 'GRRRAAAH'] },
+    digger:   { name: 'GRAVEDIGGER', style: 'digger', hp: 48, speed: 0.9, range: 36, aggr: 0.45, cool: [55, 105], score: 700,
+                attacks: ['spadeSwing'], weapon: 'spade', ranged: 'dirt', quips: ['SIX FEET, BUDDY', 'I GOT A PLOT FER YINZ', 'DIG IT?'] },
+    gus:      { name: 'GRAVEDIGGER GUS', style: 'gus', hp: 400, speed: 1.0, range: 40, aggr: 1, cool: [35, 75], score: 25000,
+                attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
+    // ---- 40th Street Bridge
+    biker:    { name: 'BRIDGE BIKER', style: 'biker', hp: 46, speed: 1.1, range: 26, aggr: 0.5, cool: [45, 90], score: 700,
+                attacks: ['punch', 'hook', 'kick'], vehicle: 'bike', quips: ['VROOOM!', 'NICE TOBOGGAN, LOSER', 'MILLVALE OR BUST'] },
+    riveter:  { name: 'RIVET RAY', style: 'riveter', hp: 42, speed: 1.0, range: 26, aggr: 0.45, cool: [50, 95], score: 650,
+                attacks: ['punch', 'hook'], ranged: 'rivet', quips: ['HOT RIVET COMIN\' THRU!', 'I BUILT THIS BRIDGE, PAL', 'CATCH!'] },
+    rusty:    { name: 'BIG RUSTY', style: 'rusty', hp: 460, speed: 1.05, range: 40, aggr: 1, cool: [30, 70], score: 50000,
+                attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
   };
 
   // ------------------------------------------------------------------ bosses
@@ -192,5 +285,11 @@
       summons: [['frank', 'carol'], ['tony', 'jagoffJr']], summonLine: 'CLEANUP ON AISLE FIVE!', dizzy: 70, portrait: 'bigsal', color: '#ff8a40' },
     kenny: { weapon: 'keytar', combo: ['kennyJab', 'keytarSwing'], moves: { sonic: 0.5, slide: 0.45, slam: 0.25 }, chargeSpeed: 5.6, chargePose: 'slide',
       summons: [['hank', 'rhonda'], ['rhonda', 'mikey', 'hank']], summonLine: 'HIT IT, BAND!', dizzy: 55, portrait: 'kenny', color: '#ff40a0' },
+    vito: { combo: ['bossJab', 'bossJab', 'vitoHook'], moves: { toss: 0.5, charge: 0.4, slam: 0.22 }, chargeSpeed: 5.0,
+      summons: [['angie', 'gino'], ['nonno', 'angie', 'gino']], summonLine: 'FAMIGLIA! GET OVER HERE!', dizzy: 60, portrait: 'vito', color: '#40c060' },
+    gus: { weapon: 'spade', combo: ['gusSwing', 'gusSwing', 'bossUpper'], moves: { dig: 0.45, dirt: 0.45, slam: 0.25, charge: 0.25 }, chargeSpeed: 4.8,
+      summons: [['raven', 'ghoul'], ['digger', 'raven', 'ghoul']], summonLine: 'RISE AND SHINE, YINZ!', dizzy: 55, portrait: 'gus', color: '#9ad080' },
+    rusty: { weapon: 'wrench', combo: ['bossJab', 'wrenchSwing', 'wrenchSwing', 'bossUpper'], moves: { spin: 0.45, rivets: 0.4, charge: 0.35, slam: 0.3 }, chargeSpeed: 5.6,
+      summons: [['biker', 'riveter', 'vinny'], ['moe', 'biker', 'raven', 'riveter']], summonLine: 'CLOCK IN, BOYS! OVERTIME!', dizzy: 45, portrait: 'rusty', color: '#ff7030' },
   };
 })(window.Y);

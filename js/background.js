@@ -668,7 +668,14 @@
   // asphalt: cracks, tar snakes, patches, oil, drains, worn paint
   function streetDetail(g, rnd, x0, x1, y0, y1) {
     y0 = y0 || CURB_Y + 4; y1 = y1 || H;
-    for (let i = 0; i < (x1 - x0) / 160; i++) { const x = x0 + rnd() * (x1 - x0), y = y0 + 8 + rnd() * (y1 - y0 - 16); g.globalAlpha = 0.35; R(g, rnd() < 0.5 ? '#18181e' : '#5a5a66', x, y, 18 + rnd() * 30, 6 + rnd() * 8); g.globalAlpha = 1; }
+    for (let i = 0; i < (x1 - x0) / 200; i++) { // patched asphalt: irregular, tar-sealed edges
+      const x = x0 + rnd() * (x1 - x0), y = y0 + 8 + rnd() * (y1 - y0 - 16), pw = 16 + rnd() * 26, ph = 5 + rnd() * 6, dark = rnd() < 0.6;
+      const pts = [];
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; pts.push(x + Math.cos(a) * pw * (0.8 + rnd() * 0.3), y + Math.sin(a) * ph * (0.75 + rnd() * 0.35)); }
+      g.globalAlpha = 0.28; poly(g, dark ? '#16161c' : '#6a6a76', pts);
+      g.globalAlpha = 0.45; g.strokeStyle = '#121216'; g.lineWidth = 1; g.beginPath(); g.moveTo(pts[0], pts[1]); for (let k = 2; k < pts.length; k += 2) g.lineTo(pts[k], pts[k + 1]); g.closePath(); g.stroke();
+      g.globalAlpha = 1;
+    }
     for (let i = 0; i < (x1 - x0) / 55; i++) {
       let x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0);
       g.strokeStyle = rnd() < 0.5 ? 'rgba(20,20,28,0.6)' : 'rgba(16,16,20,0.8)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y);
@@ -689,7 +696,7 @@
     constructor(spec) { Object.assign(this, { neon: [], traffic: [], pigeons: [], steam: [] }, spec); this.pg = this.pigeons.map((p) => ({ x: p.x, y: p.y, hx: p.x, home: p.y, f: p.f || 1, fly: 0, vx: 0 })); }
     draw(g, camX, t, G) {
       if (this.sky) g.drawImage(this.sky, -Math.round(camX * (this.skyPar || 0)), 0);
-      for (const L of this.layers) g.drawImage(L.c, -Math.round(camX * L.par), L.y || 0);
+      for (const L of this.layers) { const lx = -Math.round(camX * L.par); g.drawImage(L.c, lx, L.y || 0); if (L.anim) L.anim(g, lx, t); }
       const cx = Math.round(camX);
       g.drawImage(this.near, cx, 0, W, H, 0, 0, W, H);
       // flickering neon
@@ -731,7 +738,7 @@
       }
       if (this.anim) this.anim(g, cx, t, G);
     }
-    drawFore(g, camX, t, G) { if (this.fore) this.fore(g, Math.round(camX), t, G); }
+    drawFore(g, camX, t, G) { if (this.fore) this.fore(g, Math.round(camX), t, G); if (this.grade) g.drawImage(this.grade, 0, 0); }
   }
 
   function buildDowntown() {
@@ -740,7 +747,7 @@
     const spec = {
       sky: buildSky(),
       layers: [{ c: buildRidge(), par: PAR.ridge }, { c: buildFar(), par: PAR.far }, { c: buildMid(), par: PAR.mid }],
-      near, neon: NEON, traffic: TRAFFIC,
+      near, neon: NEON, traffic: TRAFFIC, grade: makeGrade({ top: 'rgba(30,40,110,0.18)', vig: 'rgba(0,0,20,0.32)' }),
       steam: [340, 980, 1620, 2260, 2900, 3540, 4180],
       pigeons: [{ x: 520, y: 184 }, { x: 532, y: 190 }, { x: 1280, y: 186 }, { x: 2300, y: 182 }, { x: 2312, y: 188 }, { x: 3300, y: 186 }],
     };
@@ -748,7 +755,49 @@
     return spec;
   }
 
-  Y.BGU = { R, poly, glow, windows, LIT, LIT_FAR, brickTex, stoneTex, grime, winDetail, poster, graffiti, sidewalkDetail, streetDetail, lampPost, hydrant, meter, BASE_Y, CURB_Y };
+  // soft contact shadow where walls meet the sidewalk
+  function baseShadow(g, x0, x1, y, a) {
+    y = y || BASE_Y;
+    const gr = g.createLinearGradient(0, y, 0, y + 7); gr.addColorStop(0, `rgba(0,0,0,${a || 0.35})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(x0, y, x1 - x0, 7);
+  }
+  // a background passer-by (smaller, flatter than the fighters so they never read as enemies)
+  function shopper(g, rnd, x, y0, o) {
+    o = o || {};
+    const coats = o.coats || ['#7a3a2a', '#2a4a6a', '#5a5a3a', '#6a2a4a', '#3a5a5a', '#8a6a3a', '#ffb612', '#141414'];
+    const coat = coats[Math.floor(rnd() * coats.length)], skin = ['#e8b48a', '#c88a5e', '#8a5a3a', '#f0c8a0'][Math.floor(rnd() * 4)];
+    const hair = ['#2a1a10', '#6a4020', '#c8a060', '#8a8a8a', '#1a1a1a'][Math.floor(rnd() * 5)], pants = ['#2a3050', '#3a3a3a', '#4a3a2a'][Math.floor(rnd() * 3)];
+    const h = o.h || (44 + Math.floor(rnd() * 8)), f = rnd() < 0.5 ? 1 : -1, wide = rnd() < 0.3 ? 2 : 0;
+    const legH = Math.round(h * 0.44), body = Math.round(h * 0.38), top = y0 - legH - body;
+    const k = o.fade == null ? 0.85 : o.fade, S = (c) => Y.shade(c, k);
+    R(g, S(pants), x - 3, y0 - legH, 3, legH); R(g, S(pants), x + 1, y0 - legH, 3, legH - (rnd() < 0.4 ? 2 : 0));
+    R(g, S('#2a2020'), x - 4, y0 - 1, 4, 2); R(g, S('#2a2020'), x + 1, y0 - 1, 4, 2);
+    R(g, S(coat), x - 5 - wide / 2, top, 10 + wide, body + 2); R(g, S(Y.shade(coat, 0.75)), x - 5 - wide / 2, top, 2, body + 2);
+    R(g, S(coat), x + f * 5 - (f < 0 ? 2 : 0), top + 2, 2, body - 4);
+    R(g, S(skin), x - 1, top - 2, 3, 2);
+    g.fillStyle = S(skin); g.beginPath(); g.arc(x + f, top - 6, 4, 0, 7); g.fill();
+    R(g, S(hair), x - 3 + (f < 0 ? 1 : -1), top - 11, 7, 4);
+    if (rnd() < 0.45) { const hc = rnd() < 0.5 ? '#ffb612' : '#141414'; R(g, S(hc), x - 4, top - 12, 9, 4); R(g, S(hc), x + f * 4, top - 9, 3, 1); R(g, S('#f4f4f0'), x, top - 14, 1, 2); }
+    if (o.bags !== false && rnd() < 0.6) { const bx = x - f * 7; R(g, S(rnd() < 0.5 ? '#e8dcc0' : '#c8a070'), bx - 2, top + body - 6, 5, 7); R(g, S('#8a7050'), bx - 1, top + body - 8, 3, 1); }
+  }
+  // flag bunting strung between two points (sags in the middle)
+  function bunting(g, x0, x1, y, cols, sag) {
+    sag = sag == null ? 10 : sag;
+    g.strokeStyle = '#2a2a2a'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y); g.quadraticCurveTo((x0 + x1) / 2, y + sag * 2, x1, y); g.stroke();
+    const n = Math.max(2, Math.floor((x1 - x0) / 9));
+    for (let i = 1; i < n; i++) { const t = i / n, px = x0 + (x1 - x0) * t, py = y + 4 * sag * t * (1 - t);
+      poly(g, cols[i % cols.length], [px - 3, py, px + 3, py, px, py + 7]); }
+  }
+  // a screen-sized colour grade: top tint, bottom tint and a vignette (drawn over everything)
+  function makeGrade(o) {
+    const c = Y.mkCanvas(W, H), g = c.getContext('2d');
+    if (o.top) { const gr = g.createLinearGradient(0, 0, 0, H * 0.6); gr.addColorStop(0, o.top); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    if (o.bottom) { const gr = g.createLinearGradient(0, H * 0.6, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, o.bottom); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    if (o.vig) { const gr = g.createRadialGradient(W / 2, H * 0.55, 130, W / 2, H * 0.55, 320); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, o.vig); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    return c;
+  }
+
+  Y.BGU = { baseShadow, shopper, bunting, makeGrade, R, poly, glow, windows, LIT, LIT_FAR, brickTex, stoneTex, grime, winDetail, poster, graffiti, sidewalkDetail, streetDetail, lampPost, hydrant, meter, BASE_Y, CURB_Y };
   Y.ParallaxBG = ParallaxBG;
   Y.BG_THEMES = Y.BG_THEMES || {};
   Y.BG_THEMES.downtown = () => new ParallaxBG(buildDowntown());

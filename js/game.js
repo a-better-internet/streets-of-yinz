@@ -3,7 +3,7 @@
 (function (Y) {
   const { W, H } = Y;
   const { clamp, rand, randi, choice, sign } = Y;
-  const STAGES = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3].filter(Boolean);
+  const STAGES = Y.STAGE_LIST = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3, Y.STAGE4, Y.STAGE5, Y.STAGE6].filter(Boolean);
   let curStage = 0;
   const STAGE = () => STAGES()[curStage];
   const bgCache = {};
@@ -37,12 +37,89 @@
       this.stamp = null; this.secI = 0; this.lock = null; this.spawnQ = []; this.waveI = 0;
       this.hitstop = 0; this.shake = 0; this.target = null; this.targetT = 0; this.goT = 0;
       this.cutscene = null; this.boss = null; this.bossDead = false; this.bossDeadT = 0; this.time = 0; this.bannerT = 200; this.flashT = 0;
+      this.trans = null; this.fade = 0;
       const S = STAGE();
+      this.setArea(0);
       S.props.forEach(([type, x, y, drop]) => this.props.push(new Y.Prop(type, x, y, drop)));
       S.items.forEach(([kind, type, x, y]) => this.items.push(new Y.Item(kind, type, x, y)));
       const p = this.player;
       p.x = 70; p.y = 226; p.z = 0; p.set('idle'); p.facing = 1; p.weapon = null; p.grabbed = null; p.holder = null;
       p.hp = p.maxHp; p.inv = 0; p.px = null;
+    }
+
+    // ------------------------------------------------------------ areas (a stage can be split by a door)
+    areas() { const S = STAGE(); return S.areas || [{ camMin: 0, camMax: S.length - W }]; }
+    area() { return this.areas()[this.areaI]; }
+    setArea(i) {
+      this.areaI = i;
+      const A = this.area();
+      Y.wall = A.wall ? this.makeWall(A.wall) : null;
+      Y.Audio.muffle(!!A.muffle, true);
+    }
+    // a wall seen at an angle: its base runs diagonally across the floor, so how far you
+    // can walk depends on depth. side 'R' blocks walking right, 'L' blocks walking left.
+    makeWall(w) {
+      const k = w.k || 1.3, base = Y.BASE_Y;
+      if (w.side === 'R') return (x, y) => Math.min(x, w.x + (y - base) * k - 10);
+      return (x, y) => Math.max(x, w.x - (y - base) * k + 10);
+    }
+    areaFor(camX) { const A = this.areas(); for (let i = A.length - 1; i >= 0; i--) if (camX >= A[i].camMin) return i; return 0; }
+    exitReady() {
+      const A = this.area();
+      if (!A.door || this.lock || this.trans || this.spawnQ.length) return false;
+      if (this.enemies.some((e) => e.hp > 0)) return false;
+      const sec = STAGE().sections[this.secI];
+      return !sec || sec.at > A.camMax;
+    }
+    startTrans() {
+      const A = this.area(), p = this.player;
+      this.trans = { phase: 0, t: 0, door: A.door, next: this.areas()[this.areaI + 1] };
+      p.vx = p.vy = 0; this.goT = 0;
+    }
+    autoWalk(p, tx, ty) {
+      const dx = tx - p.x, dy = ty - p.y;
+      p.vx = clamp(dx, -1.7, 1.7); p.vy = clamp(dy, -1.2, 1.2);
+      p.moving = Math.abs(dx) > 1 || Math.abs(dy) > 1;
+      if (Math.abs(dx) > 1) p.facing = sign(dx);
+      p.state = p.moving ? 'walk' : 'idle';
+      p.x += p.vx; p.y += p.vy; p.t++; p.anim++;
+      p.updatePose();
+      return !p.moving;
+    }
+    updateTrans() {
+      const T = this.trans, p = this.player;
+      T.t++;
+      if (T.phase === 0) { // walk up to the door, it swings open, the music leaks out
+        const arrived = this.autoWalk(p, T.door.x - 4, T.door.y);
+        if (T.t === 14) { Y.Audio.sfx('door'); Y.Audio.muffle(false, false, 2.5); }
+        if ((arrived && T.t > 34) || T.t > 140) { T.phase = 1; T.t = 0; }
+        if (arrived) { p.facing = 1; }
+      } else if (T.phase === 1) { // step through, fade to black
+        p.x += 0.8; p.state = 'walk'; p.moving = true; p.anim++; p.updatePose();
+        this.fade = Math.min(1, T.t / 28);
+        if (T.t >= 28) {
+          const n = this.areaI + 1;
+          this.setArea(n); Y.Audio.muffle(false, true);
+          const A = this.area();
+          this.camX = A.camMin;
+          p.x = A.enter.x; p.y = A.enter.y; p.facing = 1; p.z = 0;
+          this.items = this.items.filter((it) => it.x > A.camMin);
+          this.projs = []; this.fx = [];
+          T.phase = 2; T.t = 0;
+        }
+      } else if (T.phase === 2) { // hold on black with a caption
+        this.fade = 1;
+        if (T.t >= 56) { T.phase = 3; T.t = 0; }
+      } else { // fade up as Stosh walks in
+        this.fade = Math.max(0, 1 - T.t / 30);
+        const A = this.area();
+        this.autoWalk(p, A.enter.x + 64, A.enter.y + 6);
+        if (T.t >= 46) { this.trans = null; this.fade = 0; p.set('idle'); this.bannerT = 0; }
+      }
+    }
+    spawnPoint(side) {
+      const A = this.area(), d = A.door || A.enter;
+      return d ? { x: d.x, y: d.y } : null;
     }
 
     // ------------------------------------------------------------ helpers used by entities
@@ -109,10 +186,12 @@
     }
     spawnEnemy(type, side) {
       if (side === '?') side = Math.random() < 0.5 ? 'L' : 'R';
-      const x = side === 'L' ? this.camX - 30 : this.camX + W + 30;
-      const y = randi(Y.FLOOR_TOP + 6, Y.FLOOR_BOT - 4);
+      let x = side === 'L' ? this.camX - 30 : this.camX + W + 30;
+      let y = randi(Y.FLOOR_TOP + 6, Y.FLOOR_BOT - 4);
+      const dp = side === 'D' && this.spawnPoint();
+      if (dp) { x = dp.x + rand(-4, 4); y = dp.y + rand(-6, 6); this.doorOpenT = 40; }
       const e = new Y.Enemy(type, x, y);
-      e.facing = side === 'L' ? 1 : -1;
+      e.facing = side === 'L' || (dp && x < this.camX + W / 2) ? 1 : -1;
       this.enemies.push(e);
       if (Math.random() < 0.4 && e.T.quips.length) this.bubble(e, choice(e.T.quips), 110);
       return e;
@@ -212,7 +291,9 @@
       this.beginStage();
       if (sec >= 0) {
         const S = STAGE(), s = S.sections[sec];
+        this.setArea(this.areaFor(s.at));
         this.secI = sec; this.camX = s.at; this.player.x = s.at + 120;
+        if (this.area().enter && s.at <= this.area().camMin + 10) { this.player.x = this.area().enter.x + 60; this.player.y = this.area().enter.y; }
         // drop finished-section pickups behind us
         this.startSection(s);
         this.bannerT = 0;
@@ -284,6 +365,14 @@
       // slow motion after the boss falls
       if (this.bossDead) { this.bossDeadT++; if (this.bossDeadT < 90 && this.bossDeadT % 3) { this.updateFx(); I.carry(); return; } }
       if (!this.cutscene && !this.bossDead) this.time++;
+      if (this.doorOpenT > 0) this.doorOpenT--;
+      if (this.trans) {
+        this.updateTrans();
+        for (const it of this.items) it.update(this);
+        this.updateFx(); I.carry();
+        return;
+      }
+      if (this.exitReady() && ['idle', 'walk', 'run'].includes(this.player.state) && this.player.z <= 0 && this.player.x > this.area().door.x - 70) this.startTrans();
 
       this.player.update(this);
       for (const e of this.enemies) e.update(this);
@@ -311,7 +400,7 @@
       if (!this.lock && !this.bossDead) {
         const target = p.x - W * 0.45;
         if (target > this.camX) this.camX = Math.min(target, this.camX + 3.2);
-        this.camX = Math.min(this.camX, STAGE().length - W);
+        this.camX = Math.min(this.camX, this.area().camMax);
         const sec = STAGE().sections[this.secI];
         if (sec && this.camX >= sec.at) { this.camX = sec.at; this.startSection(sec); }
       }
@@ -412,9 +501,18 @@
       this.bg.drawFore(ctx, cam, this.frame, this);
       this.drawFx(ctx, cam);
       this.drawBubbles(ctx, cam);
-      if (STAGE().snow) this.drawSnow(ctx);
+      if (STAGE().snow && !(this.area().indoor)) this.drawSnow(ctx);
       if (STAGE().overlay) STAGE().overlay(ctx, this);
       ctx.restore();
+      if (this.fade > 0) {
+        ctx.fillStyle = `rgba(0,0,0,${this.fade})`; ctx.fillRect(0, 0, W, H);
+        const T = this.trans;
+        if (T && T.next && T.next.caption && (T.phase === 2 || (T.phase === 1 && T.t > 20) || (T.phase === 3 && T.t < 12))) {
+          const [a, b] = T.next.caption;
+          Y.text(ctx, a, W / 2, 116, '#ffb612', 2, 'center');
+          if (b) Y.text(ctx, b, W / 2, 140, '#e8e0d0', 1, 'center');
+        }
+      }
       if (this.flashT > 0) { ctx.fillStyle = `rgba(255,255,255,${this.flashT / 16})`; ctx.fillRect(0, 0, W, H); }
       if (this.cutscene) this.drawCutscene(ctx);
     }
@@ -557,7 +655,7 @@
       });
       // stage preview strip
       STAGES().forEach((st, i) => {
-        const x = 60 + i * 130, y = 182, on = i === w.stage;
+        const x = 75 + (i % 3) * 115, y = 162 + Math.floor(i / 3) * 38, on = i === w.stage;
         ctx.fillStyle = on ? '#ffb612' : '#3a3a4a'; ctx.fillRect(x - 2, y - 2, 104, 34);
         ctx.fillStyle = st.swatch || '#202030'; ctx.fillRect(x, y, 100, 30);
         Y.text(ctx, st.subtitle, x + 50, y + 5, '#ffffff', 1, 'center');
@@ -570,24 +668,25 @@
       const t = this.endT;
       ctx.fillStyle = '#07050f'; ctx.fillRect(0, 0, W, H);
       const lines = [
-        'BELVEDERE\'S IS QUIET. THE JUKEBOX HUMS.',
+        'THE SUN GOES DAHN OVER THE ALLEGHENY.',
         '',
-        'JAGGERBUSH, BIG SAL AND KEYTAR KENNY',
-        'ARE SPLITTIN\' A CELL DAHN AT THE COUNTY.',
+        'JAGGERBUSH, BIG SAL, KEYTAR KENNY, BOCCE VITO,',
+        "GRAVEDIGGER GUS AND BIG RUSTY ARE SPLITTIN'",
+        'A CELL BLOCK DAHN AT THE COUNTY.',
         '',
-        'THE PARKING CHAIRS ARE BACK WHERE THEY BELONG.',
-        'THE PIEROGIES ARE SAFE. THE STRIP IS OPEN.',
+        'THE LOOT IS BACK. THE PIEROGIES ARE SAFE.',
+        'THE BRIDGE IS OPEN ALL THE WAY TO MILLVALE.',
         '',
-        'STOSH ORDERS ONE MORE ROUND FER THE HOUSE.',
+        'STOSH BUYS A ROUND FER THE WHOLE CITY.',
       ];
       lines.forEach((ln, i) => {
         const a = clamp((t - i * 30) / 30, 0, 1);
         if (a <= 0) return;
-        ctx.globalAlpha = a; Y.text(ctx, ln, W / 2, 24 + i * 13, i === 0 ? '#ffb612' : '#ffffff', 1, 'center');
+        ctx.globalAlpha = a; Y.text(ctx, ln, W / 2, 16 + i * 12, i === 0 ? '#ffb612' : '#ffffff', 1, 'center');
       });
       ctx.globalAlpha = clamp((t - 300) / 40, 0, 1);
       Y.drawFigure(ctx, Y.STYLES.stosh, (t >> 5) % 2 ? Y.POSES.victory : Y.POSES.taunt, W / 2, 236, 1, { time: t });
-      Y.textOutline(ctx, 'THE END... FER NAH', W / 2, 150, '#ffb612', 2, 'center');
+      Y.textOutline(ctx, 'THE END... FER NAH', W / 2, 136, '#ffb612', 2, 'center');
       Y.text(ctx, 'FINAL SCORE ' + this.player.score, W / 2, 248, '#ffffff', 1, 'center');
       ctx.globalAlpha = 1;
       if (t > 240 && (this.frame >> 4) % 2) Y.text(ctx, 'PRESS ENTER', W - 8, H - 12, '#6a6a7a', 1, 'right');

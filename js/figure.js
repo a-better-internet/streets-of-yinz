@@ -226,6 +226,54 @@
         g.fillStyle = C('#202020'); g.fillRect(-1, -3, 2, 9);
         circ(g, 0, 8, 2.4, C('#a0a8b0'));
         break;
+      case 'rollingpin':
+        g.fillStyle = C('#8a5a2a'); g.fillRect(-1, -4, 2, 5); g.fillRect(-1, 23, 2, 5);
+        g.fillStyle = C('#e0b878'); g.fillRect(-3, 1, 6, 22);
+        g.fillStyle = C('#f4d8a0'); g.fillRect(-2, 2, 1.4, 20);
+        g.fillStyle = C('#c89a58'); g.fillRect(1.6, 2, 1, 20);
+        break;
+      case 'bocce': // ball, drawn centred-ish
+        circ(g, 0, 4, 5, C('#b01e1e'));
+        circ(g, -1.6, 2.4, 1.6, C('#f06060'));
+        g.strokeStyle = C('#f4e8c0'); g.lineWidth = 0.8; g.beginPath(); g.arc(0, 4, 5, 0.3, 1.4); g.stroke();
+        break;
+      case 'cane':
+        g.fillStyle = C('#5a3418'); g.fillRect(-1, -2, 2, 34);
+        g.strokeStyle = C('#5a3418'); g.lineWidth = 2; g.beginPath(); g.arc(-3, -2, 3, Math.PI, 0, true); g.stroke();
+        g.fillStyle = C('#c8a040'); g.fillRect(-1.2, 8, 2.4, 1.4);
+        g.fillStyle = C('#1a1a1a'); g.fillRect(-1.2, 31, 2.4, 2);
+        break;
+      case 'spade': // pointed grave-digging spade
+        g.fillStyle = C('#7a5430'); g.fillRect(-1.2, -6, 2.4, 30);
+        g.fillStyle = C('#3a2a18'); g.fillRect(-3.5, -8, 7, 2);
+        poly(g, [-5, 23, 5, 23, 5.5, 32, 0, 37, -5.5, 32], C('#5a6068'));
+        g.fillStyle = C('#9aa0a8'); g.fillRect(-4, 24, 1.6, 9);
+        g.fillStyle = C('#5a3a1e'); g.fillRect(-4, 33, 8, 1.2);
+        break;
+      case 'lantern':
+        g.fillStyle = C('#2a2a2a'); g.fillRect(-0.5, -4, 1, 4);
+        g.fillStyle = C('#3a3a3a'); g.fillRect(-4, 0, 8, 2); g.fillRect(-4, 12, 8, 2);
+        g.fillStyle = C('#ffd060'); g.fillRect(-3, 2, 6, 10);
+        g.fillStyle = C('#fff4c0'); g.fillRect(-1, 4, 2, 5);
+        g.fillStyle = C('#3a3a3a'); g.fillRect(-4, 2, 1, 10); g.fillRect(3, 2, 1, 10);
+        break;
+      case 'wrench': // big red pipe wrench
+        g.fillStyle = C('#b01e1e'); g.fillRect(-1.8, -4, 3.6, 24);
+        g.fillStyle = C('#d84040'); g.fillRect(-1.2, -3, 1, 22);
+        g.fillStyle = C('#8a9098'); g.fillRect(-2.5, 19, 5, 4);
+        poly(g, [-3, 23, 6, 23, 6, 27, 1, 27, 1, 30, -3, 30], C('#9aa0a8'));
+        g.fillStyle = C('#c8ccd2'); g.fillRect(-3, 23, 9, 1);
+        break;
+      case 'dirt': // clod of cemetery dirt
+        circ(g, 0, 3, 3.6, C('#5a3a1e'));
+        circ(g, 1.4, 2, 1.6, C('#7a5430'));
+        g.fillStyle = C('#4a7a3a'); g.fillRect(-2, -1, 1, 2);
+        break;
+      case 'rivet': // red-hot rivet
+        g.fillStyle = C('#ff6020'); g.fillRect(-1.6, 0, 3.2, 6);
+        g.fillStyle = C('#ffd060'); g.fillRect(-2.6, -1, 5.2, 2);
+        g.fillStyle = C('#fff0a0'); g.fillRect(-0.5, 1, 1, 4);
+        break;
     }
   };
 
@@ -245,7 +293,8 @@
 
   // distance from the grip to the striking end of each held weapon
   Y.WEAPON_LEN = { pipe: 26, bat: 28, stick: 33, knife: 14, skillet: 22, chair: 22, bottle: 13, shovel: 34, cone: 8,
-    fish: 25, salami: 22, cue: 40, stool: 25, dart: 8, pitcher: 13, can: 8, cleaver: 16, keytar: 30, mic: 9 };
+    fish: 25, salami: 22, cue: 40, stool: 25, dart: 8, pitcher: 13, can: 8, cleaver: 16, keytar: 30, mic: 9,
+    rollingpin: 26, bocce: 8, cane: 33, spade: 35, lantern: 13, wrench: 28 };
 
   // ------------------------------------------------------------------ head
   // o: { blink, expr ('hurt' | 'grit' | 'ko'), sway }

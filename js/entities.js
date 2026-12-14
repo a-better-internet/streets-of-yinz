@@ -56,8 +56,21 @@
     keytarSwing: A({ dur: 36, active: [15, 19], dmg: 13, kd: true, kb: 3.6, lift: 4.2, r: [6, 52], zr: [10, 84], pose: 'swing', wind: 'swingWind', sfx: 'crash', hs: 8, depth: 14 }),
     cartRam: A({ dmg: 9, kd: true, kb: 3.6, lift: 3.8, r: [-4, 34], zr: [0, 40], pose: 'grab', sfx: 'crash', hs: 6, depth: 12 }),
     skateCheck: A({ dmg: 8, kd: true, kb: 3.4, r: [-6, 26], zr: [0, 50], pose: 'charge', sfx: 'hit', hs: 5, depth: 12 }),
+    pinSwing: A({ dur: 26, active: [10, 13], dmg: 8, stun: 22, r: [6, 36], pose: 'swing', wind: 'swingWind', sfx: 'thwack', hs: 5 }),
+    caneJab: A({ dur: 30, active: [12, 16], dmg: 7, stun: 20, r: [6, 46], pose: 'stab', wind: 'jabWind', sfx: 'thwack' }),
+    spadeSwing: A({ dur: 42, active: [19, 23], dmg: 12, kd: true, kb: 3, r: [8, 48], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 6 }),
+    ghoulSwipe: A({ dur: 38, active: [17, 21], dmg: 9, stun: 24, r: [6, 34], pose: 'cross', wind: 'crossWind', sfx: 'hit' }),
+    vitoHook: A({ dur: 40, active: [16, 20], dmg: 14, kd: true, kb: 3.8, lift: 4.4, r: [6, 46], zr: [10, 80], pose: 'upper', wind: 'upperWind', sfx: 'hit', hs: 8, depth: 13 }),
+    gusSwing: A({ dur: 34, active: [15, 19], dmg: 12, stun: 24, r: [6, 54], zr: [10, 80], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 6, depth: 13 }),
+    wrenchSwing: A({ dur: 32, active: [14, 18], dmg: 13, stun: 24, r: [6, 52], zr: [10, 86], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 7, depth: 14 }),
+    gusErupt: A({ dmg: 15, kd: true, kb: 3.6, lift: 5, r: [-30, 30], zr: [-10, 80], pose: 'upper', sfx: 'hit', hs: 8, depth: 16, omni: true }),
+    wrenchSpin: A({ dmg: 9, kd: true, kb: 3.8, lift: 3.6, r: [-44, 44], zr: [0, 80], pose: 'spin', sfx: 'clang', hs: 5, depth: 15, omni: true }),
+    mopedRam: A({ dmg: 9, kd: true, kb: 3.6, lift: 3.8, r: [-4, 34], zr: [0, 44], pose: 'grab', sfx: 'crash', hs: 6, depth: 12 }),
+    bikeRam: A({ dmg: 12, kd: true, kb: 4.2, lift: 4.2, r: [-4, 38], zr: [0, 48], pose: 'grab', sfx: 'crash', hs: 7, depth: 12 }),
   };
   const THROWN_HIT = A({ dmg: 10, kd: true, kb: 3, lift: 3.4, sfx: 'hit', hs: 5 });
+  // sitting astride a moped / motorbike, hands on the bars
+  const RIDE = Object.assign({}, Y.POSES.idle, { lean: 0.22, bob: 9, ll1: 1.35, ll2: -0.05, rl1: 1.2, rl2: 0.05, la1: 1.15, la2: 1.5, ra1: 1.3, ra2: 1.55, head: 0.05 });
   const STAMPEDE_HIT = A({ dmg: 40, kd: true, kb: 5, lift: 5, sfx: 'hit', hs: 3 });
   const RESPAWN_HIT = A({ dmg: 4, kd: true, kb: 3.5, lift: 4, sfx: 'hit', hs: 2 });
 
@@ -87,6 +100,7 @@
         if (this.z <= 0) { this.z = 0; this.vz = 0; landed = true; }
       }
       this.y = clamp(this.y, Y.FLOOR_TOP, Y.FLOOR_BOT);
+      if (Y.wall) this.x = Y.wall(this.x, this.y);
       return landed;
     }
     hittable() { return !this.remove && this.inv <= 0 && !NOHIT.has(this.state); }
@@ -183,6 +197,7 @@
       return null;
     }
     drawShadow(ctx, cam) {
+      if (this.hidden) return;
       const sc = Math.max(0.35, 1 - this.z / 120);
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath();
@@ -190,6 +205,7 @@
       ctx.fill();
     }
     draw(ctx, cam, G) {
+      if (this.hidden) return;
       if (this.blink && (G.frame >> 2) % 2) return;
       if (this.inv > 0 && this.blinkOn && (G.frame >> 2) % 2) return;
       let x = this.x - cam;
@@ -514,7 +530,11 @@
     releaseToken() { this.token = false; }
     draw(ctx, cam, G) {
       super.draw(ctx, cam, G);
-      if (this.state === 'cartWind' || this.state === 'cart') drawCart(ctx, Math.round(this.x - cam + this.facing * 24 * this.scale), Math.round(this.y), this.facing, this.t);
+      if (this.state === 'cartWind' || this.state === 'cart') {
+        const V = this.T.vehicle;
+        if (V) drawRide(ctx, V, Math.round(this.x - cam), Math.round(this.y), this.facing, this.t, this.state === 'cart');
+        else drawCart(ctx, Math.round(this.x - cam + this.facing * 24 * this.scale), Math.round(this.y), this.facing, this.t);
+      }
     }
     update(G) {
       this.t++; this.anim++;
@@ -593,7 +613,7 @@
     }
     trySpecial(G, dx, dy) {
       const T = this.T, r = Math.random();
-      if (T.ranged && this.projCool <= 0 && dx > 80 && dx < 260 && dy < (T.ranged === 'bottle' || T.ranged === 'cone' || T.ranged === 'can' ? 40 : 10)) {
+      if (T.ranged && this.projCool <= 0 && dx > 80 && dx < 260 && dy < (['bottle', 'cone', 'can', 'bocce', 'dirt'].includes(T.ranged) ? 40 : 10)) {
         if (T.ranged === 'chair' && !this.weapon) return false;
         if (r < 0.7) { this.startThrow(G, T.ranged); return true; }
       }
@@ -604,7 +624,7 @@
       if (T.dash && dx > 60 && dx < 210 && dy < 8 && r < 0.55) return go('dash', 110, 190);
       if (T.lunge && dx > 40 && dx < 90 && dy < 7 && r < 0.4) return go('lunge', 100, 180);
       if (T.charge && dx > 90 && dy < 10 && r < 0.45) return go('chargeWind', 180, 280);
-      if (T.cart && dx > 70 && dx < 230 && dy < 8 && r < 0.5) return go('cartWind', 140, 220);
+      if ((T.cart || T.vehicle) && dx > 70 && dx < 260 && dy < 8 && r < 0.5) return go('cartWind', 140, 220);
       if (T.skate && dx > 60 && dx < 220 && dy < 9 && r < 0.55) return go('skateWind', 110, 190);
       return false;
     }
@@ -651,6 +671,14 @@
           G.spawnProj({ kind: 'weapon', wtype: 'can', x: this.x + f * 10, y: this.y, z: 36, vx: clamp(dist / T, -4, 4), vy: clamp((p.y - this.y) / T, -1, 1), vz: 2.0, grav, team: 'enemy', spin: true, atk: A({ dmg: 7, stun: 20, sfx: 'clang' }) });
         } else if (this.projKind === 'fish') {
           G.spawnProj({ kind: 'weapon', wtype: 'fish', x: this.x + f * 12, y: this.y, z: 32, vx: f * 4.2, vz: 0.5, grav: 0.04, team: 'enemy', spin: true, dropAs: 'fish', atk: A({ dmg: 9, stun: 24, sfx: 'thwack' }) });
+        } else if (this.projKind === 'bocce') {
+          const T = 44, grav = 0.17;
+          G.spawnProj({ kind: 'weapon', wtype: 'bocce', x: this.x + f * 10, y: this.y, z: 36, vx: clamp(dist / T, -4, 4), vy: clamp((p.y - this.y) / T, -1, 1), vz: 2.2, grav, team: 'enemy', spin: true, dropAs: Math.random() < 0.4 ? 'bocce' : null, atk: A({ dmg: 8, stun: 22, sfx: 'thwack' }) });
+        } else if (this.projKind === 'dirt') {
+          const T = 40, grav = 0.17;
+          for (const oy of [-14, 0, 14]) G.spawnProj({ kind: 'weapon', wtype: 'dirt', x: this.x + f * 14, y: this.y, z: 30, vx: clamp(dist / T, -4, 4) * (0.85 + Math.random() * 0.3), vy: clamp((p.y + oy - this.y) / T, -1.2, 1.2), vz: 2.0, grav, team: 'enemy', spin: true, atk: A({ dmg: 5, stun: 18, sfx: 'land' }) });
+        } else if (this.projKind === 'rivet') {
+          G.spawnProj({ kind: 'weapon', wtype: 'rivet', x: this.x + f * 12, y: this.y, z: 34, vx: f * 5.4, team: 'enemy', atk: A({ dmg: 8, stun: 20, sfx: 'clang' }) });
         } else if (this.projKind === 'chair' && this.weapon) {
           this.weapon = null;
           G.spawnProj({ kind: 'weapon', wtype: 'chair', x: this.x + f * 12, y: this.y, z: 34, vx: f * 4.4, vz: 0.6, grav: 0.05, team: 'enemy', spin: true, dropAs: 'chair', atk: A({ dmg: 12, kd: true, kb: 3, sfx: 'crash', hs: 6 }) });
@@ -706,16 +734,24 @@
           break;
         }
         case 'recover': if (this.t >= 30) this.afterAttack(); break;
-        case 'cartWind': // Coupon Carol grabs a shopping cart and rams it
-          if (this.t === 1) this.bubbleSay(G, choice(['OUTTA MY WAY!', 'CLEANUP ON AISLE YOU!']));
+        case 'cartWind': { // Coupon Carol rams a shopping cart; Gino and the bikers ride theirs
+          const V = this.T.vehicle || 'cart';
+          if (this.t === 1) this.bubbleSay(G, choice(V === 'moped' ? ['BEEP BEEP!', 'CIAO, JAGOFF!'] : V === 'bike' ? ['VROOOM!', 'EAT ASPHALT!'] : ['OUTTA MY WAY!', 'CLEANUP ON AISLE YOU!']));
           this.tint = this.t % 6 < 3 ? '#ffffff' : null;
-          if (this.t >= 22) { this.set('cart'); this.atk = Y.EATK.cartRam; Y.Audio.sfx('whoosh'); }
+          if (V !== 'cart' && this.t % 4 === 0) Y.Audio.sfx('tick');
+          if (this.t >= (V === 'bike' ? 30 : 22)) { this.set('cart'); this.atk = Y.EATK[V === 'moped' ? 'mopedRam' : V === 'bike' ? 'bikeRam' : 'cartRam']; Y.Audio.sfx(V === 'cart' ? 'whoosh' : 'roar'); }
           break;
+        }
         case 'cart': {
-          this.vx = f * 3.9; this.vy = 0; this.move(); G.hits(this, this.atk);
+          const V = this.T.vehicle || 'cart';
+          this.vx = f * (V === 'bike' ? 5.2 : V === 'moped' ? 4.4 : 3.9); this.vy = 0; this.move(); G.hits(this, this.atk);
           if (this.t % 5 === 0) Y.Audio.sfx('tick');
+          if (V !== 'cart' && this.t % 4 === 0) G.dust(this.x - f * 18, this.y, true);
           const b = G.bounds();
-          if (this.t > 70 || this.x < b.l + 14 || this.x > b.r - 14) { this.set('recover'); this.vx = 0; G.debris(this.x + f * 20, this.y, 10, ['#c8ccd2', '#9aa0a8', '#e83030'], 8); Y.Audio.sfx('crash'); }
+          if (this.t > 70 || this.x < b.l + 14 || this.x > b.r - 14) {
+            this.set('recover'); this.vx = 0; Y.Audio.sfx('crash');
+            G.debris(this.x + f * 20, this.y, 10, V === 'moped' ? ['#e8e4d8', '#1e8a3a', '#c02424'] : V === 'bike' ? ['#1a1a1a', '#c8ccd2', '#c02020'] : ['#c8ccd2', '#9aa0a8', '#e83030'], 8);
+          }
           break;
         }
         case 'skateWind':
@@ -771,8 +807,8 @@
         case 'hug': return Object.assign(Y.copyPose(P.hug), { ra1: 1.3 + Math.sin(t * 0.3) * 0.1, la1: 1.2 });
         case 'intro': return Y.walkPose(this.wph);
         case 'taunt': return P.taunt;
-        case 'cartWind': return P.crouch;
-        case 'cart': return Y.lerpPose(P.grab, Y.walkPose(this.anim * 0.45, 0.7, 0.4), 0.45);
+        case 'cartWind': return this.T.vehicle ? RIDE : P.crouch;
+        case 'cart': return this.T.vehicle ? RIDE : Y.lerpPose(P.grab, Y.walkPose(this.anim * 0.45, 0.7, 0.4), 0.45);
         case 'skateWind': return P.crouch;
         case 'skate': return Object.assign(Y.copyPose(P.charge), { ll1: -0.9, ll2: -0.7, rl1: 0.5, rl2: 0.3, head: 0 });
         case 'skateStop': return P.land;
@@ -843,6 +879,7 @@
       this.chargePose = cfg.chargePose || null;
     }
     dropWeapon() { if (!this.cfg.weapon) super.dropWeapon(); }
+    hittable() { if (this.hidden || this.state === 'dig' || this.state === 'digWarn' || (this.state === 'digDown' && this.t > 12)) return false; return super.hittable(); }
     startFight() { this.set('idle'); this.thinkT = 20; this.token = true; this.mode = 'engage'; }
     update(G) {
       if (this.state === 'intro') {
@@ -869,6 +906,11 @@
       const go = (st, a, b) => { this.set(st); this.vx = this.vy = 0; this.specCool = randi(a, b) * sc; };
       if ((M.charge || M.slide) && dx > 100 && dy < 16 && r < (M.charge || M.slide)) return go('chargeWind', 150, 230);
       if (M.roll && dx > 70 && Math.random() < M.roll) return go('rollWind', 150, 220);
+      if (M.toss && dx > 70 && Math.random() < M.toss) return go('tossWind', 140, 210);
+      if (M.dirt && dx > 60 && Math.random() < M.dirt) return go('dirtWind', 140, 210);
+      if (M.dig && dx > 50 && Math.random() < M.dig) return go('digDown', 200, 280);
+      if (M.spin && dx < 170 && Math.random() < M.spin) return go('spinWind', 170, 250);
+      if (M.rivets && dx > 80 && Math.random() < M.rivets) return go('rivetWind', 150, 220);
       if (M.sonic && dx > 60 && Math.random() < M.sonic) return go('sonicWind', 150, 230);
       if (M.slam && Math.random() < M.slam) return go('slamWind', 160, 240);
     }
@@ -956,6 +998,84 @@
           }
           if (this.t >= 72) { this.set('idle'); this.cool = 20; }
           break;
+        case 'tossWind': { // Bocce Vito lobs bocce balls in a spread
+          this.facing = sign(p.x - this.x) || f;
+          if (this.t === 1) G.bubble(this, choice(['BOCCE!', 'WHO WANTS A POINT?', 'KISS THE PALLINO!']), 50);
+          const at = this.hp < this.maxHp * 0.5 ? [16, 26, 36, 46] : [18, 30, 42], i = at.indexOf(this.t);
+          if (i >= 0) {
+            Y.Audio.sfx('throw');
+            const oy = [-18, 18, 0, 0][i], T = 40, dist = p.x - this.x;
+            G.spawnProj({ kind: 'weapon', wtype: 'bocce', x: this.x + this.facing * 16, y: this.y, z: 50, vx: clamp(dist / T * (0.8 + i * 0.12), -5, 5), vy: clamp((p.y + oy - this.y) / T, -1.4, 1.4), vz: 2.4, grav: 0.2,
+              team: 'enemy', spin: true, atk: A({ dmg: 10, kd: true, kb: 3, lift: 3.4, sfx: 'thwack', hs: 5 }) });
+          }
+          if (this.t >= at[at.length - 1] + 14) { this.set('idle'); this.cool = 25; }
+          break;
+        }
+        case 'dirtWind': { // Gravedigger Gus flings a spade of dirt
+          this.facing = sign(p.x - this.x) || f;
+          if (this.t === 1) G.bubble(this, choice(['HAVE SOME DIRT!', 'DUST TO DUST!']), 50);
+          const at = this.hp < this.maxHp * 0.5 ? [20, 36] : [22];
+          if (at.includes(this.t)) {
+            Y.Audio.sfx('whoosh'); G.debris(this.x + this.facing * 20, this.y, 20, ['#5a3a1e', '#7a5430'], 6);
+            const T = 38, dist = p.x - this.x;
+            for (const oy of [-26, -13, 0, 13, 26]) G.spawnProj({ kind: 'weapon', wtype: 'dirt', x: this.x + this.facing * 22, y: this.y, z: 40, vx: clamp(dist / T, -4.6, 4.6) * (0.85 + Math.random() * 0.3), vy: clamp((p.y + oy - this.y) / T, -1.5, 1.5), vz: 2.2, grav: 0.18,
+              team: 'enemy', spin: true, atk: A({ dmg: 7, stun: 22, sfx: 'land' }) });
+          }
+          if (this.t >= at[at.length - 1] + 22) { this.set('idle'); this.cool = 20; }
+          break;
+        }
+        case 'digDown': // ...and digs himself into the ground
+          if (this.t === 1) G.bubble(this, choice(['SEE YA DAHN BELOW!', 'GOIN\' UNDER!']), 50);
+          if (this.t % 4 === 0) { G.debris(this.x + rand(-14, 14), this.y, 6, ['#5a3a1e', '#7a5430', '#3a2614'], 3); Y.Audio.sfx('land'); }
+          if (this.t >= 24) { this.set('dig'); this.hidden = true; Y.Audio.sfx('quake'); G.shakeIt(4); }
+          break;
+        case 'dig': { // a mound of dirt tunnels after Stosh
+          const dx = p.x - this.x, dy = p.y - this.y, b = G.bounds(), sp = this.hp < this.maxHp * 0.5 ? 3.0 : 2.4;
+          this.x = clamp(this.x + clamp(dx, -sp, sp), b.l + 20, b.r - 20); this.y = clamp(this.y + clamp(dy, -1.3, 1.3), Y.FLOOR_TOP, Y.FLOOR_BOT);
+          if (this.t % 5 === 0) G.dust(this.x, this.y, true);
+          if (this.t % 10 === 0) Y.Audio.sfx('stomp');
+          if ((Math.abs(dx) < 6 && Math.abs(dy) < 4 && this.t > 30) || this.t > 100) this.set('digWarn');
+          break;
+        }
+        case 'digWarn': // the ground shakes — move!
+          if (this.t % 3 === 0) G.debris(this.x + rand(-10, 10), this.y, 2, ['#5a3a1e', '#7a5430'], 1);
+          if (this.t >= 26) {
+            this.set('digUp'); this.hidden = false; this.vz = 6.2; this.z = 0.1; this.vx = this.vy = 0;
+            G.shakeIt(10); Y.Audio.sfx('quake'); G.debris(this.x, this.y, 10, ['#5a3a1e', '#7a5430', '#3a2614', '#4a7a3a'], 16);
+          }
+          break;
+        case 'digUp':
+          if (this.t < 16) G.hits(this, Y.EATK.gusErupt);
+          if (this.move()) { this.set('slamLand'); G.dust(this.x - 14, this.y); G.dust(this.x + 14, this.y); Y.Audio.sfx('thud'); }
+          break;
+        case 'spinWind': // Big Rusty winds up the wrench cyclone
+          this.tint = this.t % 6 < 3 ? '#ffb080' : null;
+          if (this.t === 1) G.bubble(this, choice(['WRENCH TIME!', 'TIGHTEN UP!']), 50);
+          if (this.t >= 22) { this.set('spin'); this.atk = Y.EATK.wrenchSpin; }
+          break;
+        case 'spin': {
+          const dx = p.x - this.x, dy = p.y - this.y, sp = this.hp < this.maxHp * 0.5 ? 2.9 : 2.3;
+          this.vx = clamp(dx * 0.05, -sp, sp); this.vy = clamp(dy * 0.05, -1, 1); this.move();
+          this.facing = (this.t >> 2) % 2 ? 1 : -1;
+          if (this.t % 14 === 0) { this.hitList.clear(); Y.Audio.sfx('spin'); }
+          G.hits(this, this.atk);
+          if (this.t % 6 === 0) G.dust(this.x + rand(-12, 12), this.y, true);
+          if (this.t > 96) { this.set('dizzy'); this.vx = this.vy = 0; this.t = Math.round((C.dizzy || 60) * 0.3); }
+          break;
+        }
+        case 'rivetWind': { // hot rivets, three lanes
+          this.facing = sign(p.x - this.x) || f;
+          if (this.t === 1) G.bubble(this, choice(['HOT RIVETS!', 'CATCH, JAGOFF!']), 50);
+          const at = this.hp < this.maxHp * 0.5 ? [14, 22, 30, 38, 46] : [16, 26, 36], i = at.indexOf(this.t);
+          if (i >= 0) {
+            Y.Audio.sfx('throw');
+            const oy = [-14, 14, 0, -7, 7][i];
+            G.spawnProj({ kind: 'weapon', wtype: 'rivet', x: this.x + this.facing * 18, y: this.y, z: 44, vx: this.facing * 5.6, vy: clamp((p.y + oy - this.y) / 50, -0.8, 0.8),
+              team: 'enemy', atk: A({ dmg: 9, stun: 22, sfx: 'clang', hs: 4 }) });
+          }
+          if (this.t >= at[at.length - 1] + 14) { this.set('idle'); this.cool = 20; }
+          break;
+        }
         case 'summon':
           if (this.t === 8) { G.bubble(this, C.summonLine, 90); Y.Audio.sfx('roar'); }
           if (this.t === 30) {
@@ -977,12 +1097,26 @@
         case 'summon': return P.whistle;
         case 'rollWind': return this.t < 20 ? P.pickup : P.throwRel;
         case 'sonicWind': return Object.assign(Y.copyPose(P.taunt), { ra2: 2.9 + Math.sin(this.t * 0.9) * 0.25, lean: -0.15 });
+        case 'tossWind': case 'rivetWind': return (this.t % 10) < 5 ? P.throwWind : P.throwRel;
+        case 'dirtWind': return (this.t % 16) < 10 ? P.swingWind : P.swing;
+        case 'digDown': case 'dig': case 'digWarn': return P.crouch;
+        case 'digUp': return P.upper;
+        case 'spinWind': return P.crouch;
+        case 'spin': return P.spin;
         case 'chargeWind': return this.chargePose ? P.crouch : P.crouch;
         case 'dizzy': return Object.assign(Y.copyPose(P.dizzy), { head: 0.4 * Math.sin(this.t * 0.2), lean: -0.1 + 0.08 * Math.sin(this.t * 0.15) });
         default: return super.targetPose();
       }
     }
     draw(ctx, cam, G) {
+      if (this.state === 'dig' || this.state === 'digWarn' || (this.state === 'digDown' && this.t > 14)) { // the dirt mound
+        const sx = Math.round(this.x - cam + (this.state === 'digWarn' ? (G.frame % 2 ? 2 : -2) : 0)), sy = Math.round(this.y);
+        ctx.fillStyle = '#3a2614'; ctx.beginPath(); ctx.ellipse(sx, sy, 20, 7, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#5a3a1e'; ctx.beginPath(); ctx.ellipse(sx - 2, sy - 1, 16, 5, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#7a5430'; for (let i = 0; i < 5; i++) ctx.fillRect(sx - 12 + i * 6, sy - 4 - ((G.frame + i * 3) % 4), 2, 2);
+        if (this.state === 'digWarn') Y.text(ctx, '!', sx, sy - 22, '#ff4040', 2, 'center', null);
+        if (this.state !== 'digDown') return;
+      }
       super.draw(ctx, cam, G);
       if (this.state === 'dizzy') {
         for (let i = 0; i < 3; i++) {
@@ -1042,6 +1176,41 @@
     ctx.fillStyle = '#6a6a6a'; ctx.fillRect(-9 + sp, -4, 1, 1); ctx.fillRect(9 + sp, -4, 1, 1);
     ctx.restore();
   }
+  // Gino's moped and the bikers' choppers, drawn over the rider's legs
+  function drawRide(ctx, V, x, y, f, t, moving) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(f, 1);
+    const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); };
+    const wheel = (cx, cy, r) => {
+      ctx.fillStyle = '#101010'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+      ctx.fillStyle = '#8a8a90'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.45, 0, 7); ctx.fill();
+      const a = moving ? t * 0.6 : 0; ctx.fillStyle = '#d8d8e0'; ctx.fillRect(cx + Math.cos(a) * r * 0.6 - 0.5, cy + Math.sin(a) * r * 0.6 - 0.5, 1.5, 1.5);
+    };
+    if (V === 'moped') {
+      wheel(-14, -5, 5); wheel(15, -5, 5);
+      ctx.fillStyle = '#100c0c'; ctx.beginPath(); ctx.ellipse(-10, -15, 13, 9, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#e8e4d8'; ctx.beginPath(); ctx.ellipse(-10, -15, 12, 8, 0, 0, 7); ctx.fill();
+      R('#c8c2b4', -20, -12, 18, 3); R('#1e8a3a', -18, -17, 5, 2); R('#f4f4f0', -13, -17, 5, 2); R('#c02424', -8, -17, 5, 2);
+      R('#2a2420', -20, -24, 16, 4); R('#100c0c', -3, -10, 15, 4); R('#c8c2b4', -2, -9, 13, 2);
+      ctx.fillStyle = '#100c0c'; ctx.beginPath(); ctx.moveTo(7, -7); ctx.lineTo(14, -7); ctx.lineTo(14, -34); ctx.lineTo(9, -31); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#e8e4d8'; ctx.beginPath(); ctx.moveTo(8, -8); ctx.lineTo(13, -8); ctx.lineTo(13, -33); ctx.lineTo(10, -30); ctx.closePath(); ctx.fill();
+      R('#9aa0a8', 12, -42, 2, 10); R('#2a2a2a', 6, -43, 12, 2); R('#ffe890', 14, -39, 3, 3);
+      R('#9aa0a8', 13, -8, 2, 4);
+      if (moving && (t >> 2) % 2) { ctx.fillStyle = 'rgba(200,200,210,0.6)'; ctx.beginPath(); ctx.arc(-24 - (t % 6), -8, 3, 0, 7); ctx.fill(); }
+    } else { // chopper
+      wheel(-20, -7, 7); wheel(22, -7, 7);
+      R('#101010', -20, -16, 30, 3); R('#101010', -22, -22, 4, 15);
+      ctx.strokeStyle = '#b8bcc4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(14, -32); ctx.lineTo(22, -7); ctx.stroke();
+      R('#c8ccd2', -6, -15, 12, 8); R('#8a8e96', -5, -12, 10, 1); R('#8a8e96', -5, -9, 10, 1);
+      R('#c8ccd2', -24, -9, 16, 2); R('#9aa0a8', -26, -10, 4, 3);
+      ctx.fillStyle = '#100c0c'; ctx.beginPath(); ctx.ellipse(4, -21, 10, 5, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#b01818'; ctx.beginPath(); ctx.ellipse(4, -21, 9, 4, 0, 0, 7); ctx.fill();
+      R('#ffb030', 0, -22, 6, 1); R('#ff6020', 2, -21, 6, 1); R('#ffd0d0', 1, -24, 5, 1);
+      R('#1a1a1a', -18, -25, 14, 4);
+      R('#b8bcc4', 12, -46, 2, 14); R('#b8bcc4', 8, -47, 8, 2); R('#ffe890', 16, -32, 4, 4);
+      if (moving && (t >> 1) % 2) { ctx.fillStyle = 'rgba(80,80,90,0.5)'; ctx.beginPath(); ctx.arc(-30 - (t % 8), -9, 4, 0, 7); ctx.fill(); }
+    }
+    ctx.restore();
+  }
   function drawStandingChair(ctx) {
     ctx.fillStyle = '#b8bcc0';
     ctx.fillRect(-7, -22, 2, 22); ctx.fillRect(5, -22, 2, 22); ctx.fillRect(-7, -12, 14, 2);
@@ -1094,6 +1263,26 @@
         for (let i = 0; i < 4; i++) { ctx.fillStyle = '#d0501a'; ctx.beginPath(); ctx.ellipse(-6 + i * 4, -7, 2.6, 1.8, 0.4, 0, 7); ctx.fill(); }
         ctx.fillStyle = '#7ac040'; ctx.fillRect(6, -11, 1, 5); ctx.fillRect(8, -10, 1, 4);
         break;
+      case 'meatball': // hoagie with meatballs and gravy
+        plate();
+        ctx.fillStyle = '#d8a050'; ctx.fillRect(-10, -7, 20, 4); ctx.fillStyle = '#e8c070'; ctx.fillRect(-10, -7, 20, 1);
+        for (let i = 0; i < 4; i++) { ctx.fillStyle = '#7a3418'; ctx.beginPath(); ctx.arc(-7 + i * 4.6, -8, 2.4, 0, 7); ctx.fill(); }
+        ctx.fillStyle = '#c02818'; ctx.fillRect(-8, -7, 16, 1); ctx.fillStyle = '#f4f0d0'; ctx.fillRect(-5, -10, 2, 1); ctx.fillRect(3, -10, 2, 1);
+        break;
+      case 'biscotti':
+        ctx.fillStyle = '#c8a060'; ctx.fillRect(-7, -6, 6, 5); ctx.fillRect(1, -7, 6, 5);
+        ctx.fillStyle = '#e8c890'; ctx.fillRect(-7, -6, 6, 1); ctx.fillRect(1, -7, 6, 1);
+        ctx.fillStyle = '#8a5a28'; ctx.fillRect(-5, -4, 1, 1); ctx.fillRect(3, -5, 1, 1); ctx.fillRect(5, -3, 1, 1);
+        break;
+      case 'haluski': // buttered noodles + cabbage in a bowl
+        ctx.fillStyle = '#e8e8f0'; ctx.beginPath(); ctx.ellipse(0, -3, 10, 4, 0, 0, Math.PI); ctx.fill(); ctx.fillRect(-10, -5, 20, 2);
+        ctx.fillStyle = '#f0d890'; for (let i = 0; i < 6; i++) ctx.fillRect(-8 + i * 3, -8 + (i % 2), 3, 2);
+        ctx.fillStyle = '#a8c880'; ctx.fillRect(-5, -8, 3, 2); ctx.fillRect(3, -9, 3, 2);
+        break;
+      case 'citychicken': // cubes on skewers, breaded
+        plate();
+        for (let i = 0; i < 2; i++) { ctx.fillStyle = '#e8e0d0'; ctx.fillRect(-10 + i * 2, -6 - i * 3, 20, 1); for (let k = 0; k < 4; k++) { ctx.fillStyle = '#c8842a'; ctx.fillRect(-7 + k * 4 + i * 2, -8 - i * 3, 3, 4); } }
+        break;
       case 'fishsammich': // a fish sandwich bigger than the bun
         plate();
         ctx.fillStyle = '#e8c070'; ctx.fillRect(-6, -6, 12, 2);
@@ -1111,7 +1300,7 @@
   class Prop {
     constructor(type, x, y, drop) {
       this.type = type; this.x = x; this.y = y; this.z = 0; this.drop = drop; this.team = 'prop';
-      this.hp = type === 'crate' || type === 'keg' || type === 'amp' ? 2 : 1; this.flash = 0; this.shk = 0; this.remove = false; this.state = 'idle';
+      this.hp = type === 'crate' || type === 'keg' || type === 'amp' || type === 'toolbox' ? 2 : 1; this.flash = 0; this.shk = 0; this.remove = false; this.state = 'idle';
       this.h = 40; this.w = type === 'crate' ? 12 : 9; // tall hit area so punches connect
     }
     hittable() { return !this.remove; }
@@ -1122,7 +1311,8 @@
       if (this.hp > 0) { Y.Audio.sfx('punch'); return true; }
       this.remove = true; Y.Audio.sfx(this.type === 'trash' ? 'clang' : 'break');
       const cols = { trash: ['#8a9098', '#6a7078', '#c8ccd0'], news: ['#2a5ab0', '#e8e8e8', '#1a3a80'], crate: ['#a8743a', '#8a5a28', '#c89050'], barrel: ['#ff6a10', '#f4f4f4'],
-        produce: ['#a8743a', '#d82a1a', '#3a9a2a'], icebox: ['#2a6aa0', '#e8f4ff', '#8fb0c4'], keg: ['#9aa2aa', '#c8d0d8', '#e0a020'], amp: ['#1a1a1a', '#c8b070', '#3a3a3a'] }[this.type];
+        produce: ['#a8743a', '#d82a1a', '#3a9a2a'], icebox: ['#2a6aa0', '#e8f4ff', '#8fb0c4'], keg: ['#9aa2aa', '#c8d0d8', '#e0a020'], amp: ['#1a1a1a', '#c8b070', '#3a3a3a'],
+        planter: ['#a8a090', '#c02424', '#3a8a3a', '#5a3a1e'], toolbox: ['#c02424', '#9aa0a8', '#2a2a2a'], urn: ['#6a6a62', '#8a8a80', '#5a3a1e', '#a03060'] }[this.type];
       G.debris(this.x, this.y, 12, cols, 12);
       if (this.type === 'trash') G.debris(this.x, this.y, 10, ['#e8e0c0', '#7a6a50', '#4a8a3a'], 6);
       if (this.drop) G.dropItem(this.drop[0], this.drop[1], this.x, this.y + 2, null, 12);
@@ -1165,6 +1355,19 @@
         case 'keg':
           R('#9aa2aa', -8, -22, 16, 22); R('#c8d0d8', -6, -22, 4, 22); R('#6a727a', -8, -15, 16, 2); R('#6a727a', -8, -7, 16, 2);
           R('#2a2a2a', -2, -25, 4, 3);
+          break;
+        case 'planter': // stone planter with red geraniums
+          R('#8a8478', -9, -12, 18, 12); R('#a8a090', -10, -14, 20, 3); R('#6a6458', -7, -2, 14, 2);
+          R('#1e8a3a', -8, -9, 5, 2); R('#f4f4f0', -3, -9, 6, 2); R('#c02424', 3, -9, 5, 2);
+          for (let i = 0; i < 5; i++) { R('#2a6a2a', -8 + i * 4, -19, 3, 5); R(i % 2 ? '#e02828' : '#ff4a4a', -8 + i * 4, -21 - (i % 2), 3, 3); }
+          break;
+        case 'urn': // cemetery flower urn on a little plinth
+          R('#5a5a54', -6, -6, 12, 6); R('#6a6a62', -9, -16, 18, 10); R('#8a8a80', -10, -18, 20, 3); R('#7a7a70', -8, -15, 3, 8);
+          for (let i = 0; i < 4; i++) { R('#3a5a2a', -7 + i * 4, -22, 2, 5); R(['#a03060', '#e8e0f0', '#c02020', '#e8c040'][i], -8 + i * 4, -24, 4, 3); }
+          break;
+        case 'toolbox': // steelworker's toolbox
+          R('#a01818', -11, -12, 22, 12); R('#c02424', -10, -11, 20, 3); R('#7a1010', -11, -3, 22, 2);
+          R('#2a2a2a', -4, -16, 8, 2); R('#2a2a2a', -5, -16, 1, 4); R('#2a2a2a', 4, -16, 1, 4); R('#c8ccd2', -1, -9, 2, 2);
           break;
         case 'amp': // guitar amp
           R('#1a1a1a', -10, -22, 20, 22); R('#3a3a3a', -8, -16, 16, 14); R('#c8b070', -9, -21, 18, 3);
@@ -1209,10 +1412,14 @@
       else if (this.wtype === 'can') { Y.Audio.sfx('clang'); G.debris(this.x, this.y, this.z, ['#c8ccd4', '#c02030', '#f0e0a0'], 6); }
       else if (this.wtype === 'fish') { Y.Audio.sfx('thwack'); G.debris(this.x, this.y, this.z, ['#8fb0c4', '#c8dce6', '#e8f4ff'], 6); }
       else if (this.wtype === 'cone') G.debris(this.x, this.y, this.z, ['#ff6a10', '#f4f4f4'], 6);
+      else if (this.wtype === 'dirt') { Y.Audio.sfx('land'); G.debris(this.x, this.y, this.z, ['#5a3a1e', '#7a5430', '#3a2614'], 7); }
+      else if (this.wtype === 'rivet') { Y.Audio.sfx('clang'); G.debris(this.x, this.y, this.z, ['#ffb040', '#ff6020', '#fff0a0'], 6); }
+      else if (this.wtype === 'lantern') { Y.Audio.sfx('glass'); G.debris(this.x, this.y, this.z, ['#ffd060', '#ff8020', '#c8ccd2'], 10); }
       else if (this.wtype) G.debris(this.x, this.y, this.z, ['#9aa0a8', '#555555', '#c99255'], 6);
     }
     land(G) {
-      if (this.wtype === 'can' || (this.wtype && Y.WEAPONS[this.wtype] && Y.WEAPONS[this.wtype].shatter)) { this.shatter(G); return; }
+      if (this.wtype === 'can' || this.wtype === 'dirt' || this.wtype === 'rivet' || (this.wtype && Y.WEAPONS[this.wtype] && Y.WEAPONS[this.wtype].shatter)) { this.shatter(G); return; }
+      if (this.wtype === 'bocce' && this.team === 'enemy' && !this.dropAs) { this.remove = true; Y.Audio.sfx('land'); G.dust(this.x, this.y, true); return; }
       this.remove = true;
       if (this.team === 'player' && this.wtype && this.uses > 0) { G.dropItem('weapon', this.wtype, this.x, this.y, this.uses, 0); return; }
       if (this.dropAs) { G.dropItem('weapon', this.dropAs, this.x, this.y, 2, 0); return; }
@@ -1251,6 +1458,7 @@
         ctx.restore();
         return;
       }
+      if (this.wtype === 'rivet') { ctx.fillStyle = 'rgba(255,150,40,0.35)'; ctx.fillRect(Math.round(sx - sign(this.vx) * 10), Math.round(sy - 1), 10, 2); }
       ctx.save(); ctx.translate(Math.round(sx), Math.round(sy));
       ctx.rotate(this.spin ? this.rot : (this.vx > 0 ? -Math.PI / 2 : Math.PI / 2));
       ctx.translate(0, -8);

@@ -5,7 +5,7 @@ the classic arcade brawlers: you walk the street, the camera locks, waves of thu
 clear them to move on. Every character, background, sound and song is original. The art is drawn in
 code and the audio is synthesized, so there are no image or audio files.
 
-There are three stages. Stage 1 is gentle, and each stage after it hits harder, throws more enemies at
+There are six stages. Stage 1 is gentle, and each stage after it hits harder, throws more enemies at
 you at once, and gives you less time between attacks.
 
 **Stage 1: Dahntahn.** A December night in downtown Pittsburgh, from the storefront blocks through the
@@ -16,10 +16,29 @@ castle plaza with its giant holiday tree, where Boss Jaggerbush is waiting.
 jerseys, 3 fer $20), the Italian grocer, the fish market, coffee roaster and cheese shop, then the
 wholesale warehouses and forklifts, ending on the produce terminal loading docks against Big Sal.
 
-**Stage 3: Belvedere's.** Saturday night in Lawrenceville. Start out on Butler Street past the
-rowhouses and the doughboy statue, then go through the door into Belvedere's: the bar with its bottle
-wall and taps, the game room with pool tables, pinball and the jukebox, and the back room on 80s night,
-with a light-up dance floor, disco ball and spotlights, where Keytar Kenny is headlining.
+**Stage 3: Belvedere's.** Saturday night in Lawrenceville. Start out on Butler Street with the band
+thumping through the wall (the music is muffled), cut down the side of the building past the parking
+lot, and once the alley is clear walk up to the side door. It swings open, the screen fades to black,
+and you come in from the cold into the bar, with the music suddenly loud. Inside: the bar with its
+bottle wall, taps, TVs and regulars on their stools, the game room with pool tables, pinball and the
+jukebox, the mirrored back room with neon cassettes, and the stage on 80s night, with a light-up dance
+floor, a dancing crowd, a disco ball and spotlights, where Keytar Kenny is headlining.
+
+**Stage 4: Bloomfield.** Little Italy at golden hour, under festival string lights. Liberty Avenue's
+pizza shops, pastry shops, salumeria, barber and social club, green-white-red striped poles, rowhouse
+porches and the church, ending at the bocce courts against Bocce Vito.
+
+**Stage 5: Allegheny Cemetery.** Midnight, under a full moon. Butler Street to the Gothic gatehouse,
+then through the archway and down the lanes past headstones, obelisks, angels, family mausoleums and
+bare old trees, around the lake with its footbridge, with ground fog drifting across. Gravedigger Gus
+is waiting at a fresh-dug plot.
+
+**Stage 6: The 40th Street Bridge.** Sundown over the Allegheny, crossing from Lawrenceville to
+Millvale. You look downriver the whole way: the city skyline sits at the vanishing point with the sun
+going down behind it, and the other bridges stack across the water in between (the yellow suspension
+bridges, an arch with golden spheres, a through-arch and a rail truss). A towboat pushes barges down
+the river, the river banks drift by as you go, and the bridge is closed for steel work. Big Rusty's
+job site is at the north end.
 
 ## Play it
 
@@ -51,7 +70,7 @@ WARP and QUIT TO TITLE.
 
 **Warp (stage select, for testing).** Up and down pick a row, and left and right change it:
 
-- **Stage:** 1, 2 or 3.
+- **Stage:** 1 through 6.
 - **Start at:** the start, any area, or straight to the boss.
 - **God mode:** take no damage.
 
@@ -98,7 +117,18 @@ and gold jersey over a thermal, jeans and work boots, with a gold towel over his
 | Bouncer Moe | Black tee, shades | Heavy: armor, slam, bear hug, charge |
 | **Boss Jaggerbush** (stage 1) | Fur coat, pompadour, shades, cigar | Punch combos into an uppercut, a bull-rush charge (he gets dizzy after), a jumping ground slam with shockwaves you have to jump over, and he calls in backup when hurt |
 | **Big Sal** (stage 2) | Butcher's apron, paper hat, cleaver | Cleaver chops, bowls cheese wheels along the floor (two lanes when angry), charges, slams, calls in the market crew |
+| Aunt Angie | Red dress, apron, black beehive | Rolling-pin combos |
+| Moped Gino | Green track suit, slicked hair, shades, cream moped | Rides you down on his moped |
+| Nonno Sal Jr. | Flat cap, white mustache, glasses, cane | Keeps his distance and lobs bocce balls, pokes with his cane |
+| Raven | All black, long black hair | Leaping kicks, backflips away |
+| Ghoul | Green-gray skin, ragged flannel | Slow, wide swipes and a hug |
+| Gravedigger | Overalls, knit cap, beard, spade | Spade swings and flung dirt clods |
+| Bridge Biker | Leather vest, bandana, beard, chopper | Rides you down on his chopper |
+| Rivet Ray | Ironworker in a hard hat and flannel | Fires hot rivets |
 | **Keytar Kenny** (stage 3) | Big blonde hair, headband, leather jacket, keytar | Keytar smashes, sonic waves along the floor (jump them), a knee power slide, a stage dive, and calls in the band |
+| **Bocce Vito** (stage 4) | Black track suit, gold chain and rings, slicked hair | Hook combos, volleys of bocce balls, charges, slams, and calls in the family |
+| **Gravedigger Gus** (stage 5) | Giant in overalls, gray beard, spade | Digs underground and bursts up under you (watch for the mound and the "!"), flings fans of dirt, slams and charges |
+| **Big Rusty** (stage 6) | Huge red-bearded ironworker, hard hat, wrench | Wrench combos, a long spinning wrench whirlwind, rivet volleys, charges and slams, and calls in the crew |
 
 Every fighter now has an outline, shaded limbs and torso, expressions (gritted teeth when attacking,
 wincing when hit) and blinking. The walk cycle follows distance covered, so feet don't skate. Idle
@@ -106,10 +136,12 @@ fighters breathe, and hair and the towel trail behind as you move. Strikes leave
 
 **Weapons:** lead pipe, baseball bat, hockey stick, knife, cast-iron skillet, parking chair, beer
 bottle, snow shovel, frozen fish, hard salami, pool cue, bar stool, darts (thrown one at a time) and a
-beer pitcher.
+beer pitcher, plus a rolling pin, bocce balls (thrown), a cane, a grave spade, an oil lantern (shatters
+on impact) and a wrench.
 
 **Food and goodies:** pierogies, the cookie table, a chipped ham sammich, a sammich with fries on it
-(full heal), cannoli, bar wings, a fish sammich, a jagoff's wallet (points) and a gold towel (1-up).
+(full heal), cannoli, bar wings, a fish sammich, a meatball hoagie, biscotti, haluski, city chicken, a jagoff's
+wallet (points) and a gold towel (1-up).
 
 ## Project layout
 
@@ -123,11 +155,17 @@ js/figure.js        jointed character renderer, poses, weapon shapes
 js/data.js          character looks, weapons, food, enemy roster, boss configs
 js/background.js    parallax renderer + texture kit, and downtown Pittsburgh (stage 1)
 js/background2.js   the Strip District (stage 2)
-js/background3.js   Butler St and Belvedere's (stage 3)
+js/background3.js   Butler St and Belvedere's, outside and in (stage 3)
+js/background4.js   Bloomfield (stage 4)
+js/background5.js   Allegheny Cemetery (stage 5)
+js/background6.js   the 40th Street Bridge (stage 6)
 js/entities.js      player, enemy AI, bosses, items, breakables, projectiles, super move
 js/stage1.js        stage 1: difficulty, story, sections, waves, breakables, boss dialogue
 js/stage2.js        stage 2
-js/stage3.js        stage 3
+js/stage3.js        stage 3 (two areas joined by a door)
+js/stage4.js        stage 4
+js/stage5.js        stage 5
+js/stage6.js        stage 6
 js/game.js          game flow, camera locks, waves, effects, HUD, menus
 js/main.js          boot and fixed-timestep loop
 ```
@@ -140,18 +178,23 @@ js/main.js          boot and fixed-timestep loop
   cooldowns. It also sets how many enemies may attack at once (`tokens`, and `tokensMany` once
   `manyAt` enemies are on screen).
 - **Waves:** each section locks the camera at `at` and runs its waves, given as
-  `[enemyType, 'L' | 'R' | '?']`.
+  `[enemyType, 'L' | 'R' | '?' | 'D']`. `'D'` sends the enemy out through the current area's door.
+- **Areas and doors:** a stage can split into `areas`, each with its own camera range, an angled
+  `wall` that fighters can't walk through, and optionally a `door`. When an area with a door is clear,
+  walking up to it plays the transition (the door opens, fade to black with a caption, then fade in at
+  the next area's `enter` point). `muffle` puts the music behind a wall, and `indoor` turns off the snow.
 - **Enemies:** add a look to `Y.STYLES` and an entry to `Y.ETYPES` in `js/data.js`. A new enemy is
   mostly a palette, clothes, hair and hat, plus its stats and attack list.
 - **Bosses:** add an entry to `Y.BOSSES` with the boss's combo chain, special-move weights (charge,
   slam, roll, sonic, slide), backup waves and portrait.
 - **Backgrounds:** register a theme in `Y.BG_THEMES`. It returns a `Y.ParallaxBG` with a sky, parallax
-  layers and a near layer, plus optional neon flicker, traffic lights, pigeons, steam vents, an
-  animation hook and a foreground hook. The shared texture kit is in `Y.BGU`.
+  layers (each may have its own `anim` hook, drawn at that layer's depth) and a near layer, plus
+  optional neon flicker, traffic lights, pigeons, steam vents, an animation hook, a foreground hook and
+  a color `grade` overlay. The shared texture kit is in `Y.BGU`.
 
 ### Dev shortcuts
 
 - `index.html?stage=2` starts at stage 2.
-- `index.html?stage=3&boss` starts at that stage's boss fight.
+- `index.html?stage=6&boss` starts at that stage's boss fight.
 - `index.html?stage=1&section=3` starts at that section (0 is the first).
 - Add `&god` to any of these for god mode.

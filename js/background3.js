@@ -1,13 +1,20 @@
 'use strict';
 // Stage 3 — Belvedere's on Butler Street, Lawrenceville. Outside on the street at
-// night, then through the door: the bar, the game room and the 80s-night back room.
+// night, round the side to the parking-lot door, then (after a fade) inside: the bar,
+// the game room and the 80s-night back room. The near layer holds both places side
+// by side with a gap; the game keeps the camera in one 'area' at a time.
 (function (Y) {
-  const W = Y.W, H = Y.H, LEN = 4200;
+  const W = Y.W, H = Y.H, LEN = 4700;
   const { R, poly, glow, windows, brickTex, stoneTex, grime, winDetail, poster, graffiti, BASE_Y, CURB_Y } = Y.BGU;
   const PAR = { ridge: 0.08, far: 0.22, mid: 0.5 };
   const LIT = ['#ffd889', '#ffe7b0', '#f6c86a', '#fff2cf'];
-  const DOOR_X = 960; // where the street ends and the bar begins (near-layer x)
-  const STAGE_X = 3240;
+  const EXT_END = 1150;  // the street scene ends here (camera max 670)
+  const WX0 = 1000;      // back edge of the bar's side wall, outside (wall runs toward the viewer)
+  const INT_X = 1300;    // the interior starts here
+  const IW0 = 1430;      // back edge of the inside wall with the door we came through
+  const K = 1.3;         // wall slant: px of x per px of depth
+  const TH = 330, TW = 150; // wall texture size
+  const BAR0 = 1500, BAR1 = 2520, ROOM_X = 2600, STAGE_X = 3600, PLAT0 = 4180, PLAT1 = 4740;
 
   // ---------------------------------------------------------------- night sky + distant hills
   function buildSky() {
@@ -112,31 +119,6 @@
     R(g, d, x - 5, 68, 10, 2); // helmet brim
     glow(g, x, 90, 40, 'rgba(255,220,160,0.2)');
   }
-  function belvederes(g, rnd, x, w) {
-    const col = '#5a2a22';
-    brickTex(g, rnd, x, 20, w, BASE_Y - 20, col);
-    grime(g, x, 90, w, BASE_Y - 90, 0.3);
-    R(g, '#1a1010', x - 2, 18, w + 4, 6);
-    // upstairs windows with neon beer signs
-    for (let i = 0; i < 3; i++) { const xx = x + 20 + i * 60; R(g, '#2a1414', xx - 1, 38, 32, 34); R(g, '#3a1a30', xx, 39, 30, 32); }
-    Y.text(g, 'COLD', x + 35, 48, '#40e0ff', 1, 'center', null); glow(g, x + 35, 51, 16, 'rgba(64,224,255,0.6)');
-    Y.text(g, 'BEER', x + 95, 48, '#ff40a0', 1, 'center', null); glow(g, x + 95, 51, 16, 'rgba(255,64,160,0.6)');
-    Y.text(g, '80S', x + 155, 48, '#ffe040', 1, 'center', null); glow(g, x + 155, 51, 16, 'rgba(255,224,64,0.6)');
-    // the big neon sign
-    const sw = Y.textWidth("BELVEDERE'S", 2) + 18;
-    R(g, '#0a0a10', x + w / 2 - sw / 2, 80, sw, 26); R(g, '#ff40a0', x + w / 2 - sw / 2, 80, sw, 1); R(g, '#ff40a0', x + w / 2 - sw / 2, 105, sw, 1);
-    Y.text(g, "BELVEDERE'S", x + w / 2, 86, '#ff70c0', 2, 'center', null);
-    glow(g, x + w / 2, 93, sw * 0.6, 'rgba(255,64,160,0.55)');
-    // entrance
-    R(g, '#140a0a', x + w / 2 - 20, 116, 40, BASE_Y - 116); R(g, '#e8a040', x + w / 2 - 16, 120, 32, BASE_Y - 124);
-    R(g, '#2a1410', x + w / 2 - 1, 120, 2, BASE_Y - 124);
-    glow(g, x + w / 2, 150, 50, 'rgba(255,170,90,0.4)');
-    R(g, '#c8a040', x + w / 2 - 22, 112, 44, 3);
-    // posters by the door
-    R(g, '#ff40a0', x + 12, 120, 22, 30); Y.text(g, '80S', x + 23, 124, '#141414', 1, 'center', null); Y.text(g, 'NITE', x + 23, 134, '#141414', 1, 'center', null);
-    R(g, '#40e0ff', x + w - 34, 120, 22, 30); Y.text(g, 'LIVE', x + w - 23, 124, '#141414', 1, 'center', null); Y.text(g, 'BAND', x + w - 23, 134, '#141414', 1, 'center', null);
-  }
-
   // ---------------------------------------------------------------- interior
   function tinCeiling(g, x0, x1) {
     R(g, '#4a4448', x0, 0, x1 - x0, 22);
@@ -273,89 +255,335 @@
   }
   function dancePoster(g, x, y, t1, t2, col) { R(g, col, x, y, 26, 34); R(g, '#141414', x + 2, y + 2, 22, 2); Y.text(g, t1, x + 13, y + 8, '#141414', 1, 'center', null); Y.text(g, t2, x + 13, y + 20, '#141414', 1, 'center', null); }
 
+
+  // ---------------------------------------------------------------- angled walls
+  // A wall that runs from the back of the floor toward the viewer, drawn by shearing a
+  // flat texture: texture column tx sits tx px along the wall, its base on the floor at
+  // depth BASE_Y + tx / K. side 'R' recedes to the left (we walk right into it); 'L' is
+  // its mirror (the wall behind us once we're inside).
+  function shearWall(g, tex, x0, side) {
+    g.save();
+    g.setTransform(side === 'R' ? 1 : -1, 1 / K, 0, 1, x0, BASE_Y - TH);
+    g.drawImage(tex, 0, 0);
+    g.restore();
+  }
+  // screen point of a texture point
+  function wpt(x0, side, tx, ty) { return [x0 + (side === 'R' ? tx : -tx), BASE_Y - TH + ty + tx / K]; }
+  function wquad(x0, side, tx, ty, w, h) {
+    return [].concat(wpt(x0, side, tx, ty), wpt(x0, side, tx + w, ty), wpt(x0, side, tx + w, ty + h), wpt(x0, side, tx, ty + h));
+  }
+  // text that reads the right way round after the mirror transform
+  function mirText(g, s, x, y, col, sc) { g.save(); g.translate(x, 0); g.scale(-1, 1); Y.text(g, s, 0, y, col, sc, 'center', null); g.restore(); }
+  const DOOR = { tx: 52, w: 30, h: 60 }; // the doorway on both angled walls
+
+  function outsideWallTex() {
+    const c = Y.mkCanvas(TW, TH), g = c.getContext('2d'), rnd = Y.rng(371);
+    brickTex(g, rnd, 0, 0, TW, TH, '#6a2e24');
+    // darker toward the back, lamplit around the door
+    const sh = g.createLinearGradient(0, 0, TW, 0); sh.addColorStop(0, 'rgba(10,4,16,0.55)'); sh.addColorStop(1, 'rgba(10,4,16,0.05)');
+    g.fillStyle = sh; g.fillRect(0, 0, TW, TH);
+    grime(g, 0, 180, TW, TH - 180, 0.35);
+    // glass-block window glowing purple from the dance floor inside
+    for (let y = 266; y < 296; y += 6) for (let x = 112; x < 142; x += 6) { R(g, '#6a3a9a', x, y, 5, 5); R(g, '#b080e0', x + 1, y + 1, 2, 2); }
+    R(g, '#3a3a40', 110, 264, 34, 2); R(g, '#8a8a90', 110, 296, 34, 2);
+    // painted sign, worn
+    R(g, '#1a1216', 6, 178, TW - 12, 58); R(g, '#e8d8b0', 8, 180, TW - 16, 1); R(g, '#e8d8b0', 8, 233, TW - 16, 1);
+    Y.text(g, "BELVEDERE'S", TW / 2, 188, '#f0e2c0', 2, 'center', null);
+    Y.text(g, 'COLD BEER', TW / 2, 210, '#ffb612', 1, 'center', null);
+    Y.text(g, 'LIVE MUSIC', TW / 2, 221, '#ffb612', 1, 'center', null);
+    for (let i = 0; i < 260; i++) { const x = 6 + rnd() * (TW - 12), y = 178 + rnd() * 58; R(g, Y.shade('#6a2e24', 0.8 + rnd() * 0.3), x, y, 1 + (rnd() < 0.3), 1); }
+    // little high windows, boarded
+    for (const x of [16, 60, 104]) { R(g, '#2a1a14', x, 118, 22, 30); for (let k = 0; k < 4; k++) R(g, '#5a4430', x + 1, 121 + k * 7, 20, 5); }
+    // the side door: steel, porthole, push bar
+    const dy = TH - DOOR.h - 2;
+    R(g, '#141418', DOOR.tx - 3, dy - 4, DOOR.w + 6, DOOR.h + 6);
+    R(g, '#3e4c5a', DOOR.tx, dy, DOOR.w, DOOR.h); R(g, '#4e5e6e', DOOR.tx + 1, dy + 1, DOOR.w - 2, 1);
+    g.fillStyle = '#ffc070'; g.beginPath(); g.arc(DOOR.tx + DOOR.w / 2, dy + 16, 5, 0, 7); g.fill();
+    R(g, '#ffe0a0', DOOR.tx + DOOR.w / 2 - 2, dy + 13, 2, 2);
+    R(g, '#8a949e', DOOR.tx + 3, dy + 32, DOOR.w - 6, 2); R(g, '#2a3038', DOOR.tx + 3, dy + 34, DOOR.w - 6, 1);
+    // 'ENTER' neon above the door + cage lamp
+    R(g, '#0a0a10', DOOR.tx - 4, dy - 20, DOOR.w + 8, 12); Y.text(g, 'ENTER', DOOR.tx + DOOR.w / 2, dy - 17, '#ff70c0', 1, 'center', null);
+    R(g, '#2a2a2a', DOOR.tx + DOOR.w + 8, dy - 6, 6, 6); R(g, '#fff0c0', DOOR.tx + DOOR.w + 9, dy - 4, 4, 3);
+    // stickers + flyers + a tag
+    R(g, '#ff40a0', 88, dy + 4, 18, 22); Y.text(g, '80S', 97, dy + 8, '#141414', 1, 'center', null); Y.text(g, 'NITE', 97, dy + 16, '#141414', 1, 'center', null);
+    R(g, '#e8e0d0', 18, dy + 18, 10, 12); R(g, '#ffd040', 30, dy + 30, 8, 8); R(g, '#40e0ff', 8, dy + 6, 8, 10);
+    // electric meter, drainpipe at the front corner
+    R(g, '#5a6068', 22, TH - 52, 12, 14); R(g, '#c8d0d8', 25, TH - 48, 6, 4);
+    R(g, '#3a3e44', TW - 8, 0, 4, TH); R(g, '#5a5e66', TW - 8, 0, 1, TH); R(g, '#3a3e44', TW - 10, TH - 6, 8, 4);
+    // concrete foundation
+    R(g, '#4a4a50', 0, TH - 8, TW, 8); R(g, '#5e5e66', 0, TH - 8, TW, 1);
+    return c;
+  }
+  function insideWallTex() {
+    const c = Y.mkCanvas(TW, TH), g = c.getContext('2d'), rnd = Y.rng(373);
+    const col = '#4a1a1a', wain = '#5a3418';
+    R(g, col, 0, 0, TW, TH);
+    for (let y = 182; y < 270; y += 10) for (let x = ((y / 10) % 2) * 6; x < TW; x += 12) R(g, Y.shade(col, 1.15), x, y, 2, 2);
+    R(g, wain, 0, 270, TW, TH - 270);
+    for (let x = 4; x < TW; x += 30) { R(g, Y.shade(wain, 0.75), x, 274, 26, TH - 278); R(g, Y.shade(wain, 1.15), x + 1, 274, 24, 1); }
+    R(g, Y.shade(wain, 1.3), 0, 268, TW, 3); R(g, Y.shade(wain, 0.6), 0, TH - 4, TW, 4);
+    // the doorway we came in through (frame + closed door); opened in anim()
+    const dy = TH - DOOR.h - 2;
+    R(g, '#2a1408', DOOR.tx - 4, dy - 5, DOOR.w + 8, DOOR.h + 7);
+    R(g, '#3e4c5a', DOOR.tx, dy, DOOR.w, DOOR.h); R(g, '#8a949e', DOOR.tx + 3, dy + 32, DOOR.w - 6, 2);
+    g.fillStyle = '#1a2440'; g.beginPath(); g.arc(DOOR.tx + DOOR.w / 2, dy + 16, 5, 0, 7); g.fill();
+    // coat hooks with jackets, a framed photo, a fire extinguisher
+    R(g, '#c8a040', 96, 244, 40, 2);
+    for (const [x, cc] of [[100, '#141414'], [112, '#ffb612'], [126, '#3a4a6a']]) { R(g, cc, x, 246, 8, 22); R(g, Y.shade(cc, 0.7), x, 246, 2, 22); }
+    R(g, '#c8a040', 12, 196, 26, 20); R(g, '#3a3a4a', 14, 198, 22, 16); R(g, '#ffb612', 18, 202, 14, 8);
+    R(g, '#c02020', 10, 286, 6, 14); R(g, '#141414', 11, 284, 4, 2);
+    mirText(g, 'EXIT', DOOR.tx + DOOR.w / 2, dy - 15, '#40ff60', 1);
+    grime(g, 0, 182, TW, TH - 182, 0.15);
+    // shade toward the front (away from the lamps)
+    const sh = g.createLinearGradient(0, 0, TW, 0); sh.addColorStop(0, 'rgba(10,0,10,0)'); sh.addColorStop(1, 'rgba(10,0,10,0.45)');
+    g.fillStyle = sh; g.fillRect(0, 0, TW, TH);
+    return c;
+  }
+
+  // ---------------------------------------------------------------- the parking lot by the side door
+  function parkingLot(g, rnd) {
+    const x0 = 760;
+    // chain-link fence along the back, the lot behind it dark
+    R(g, 'rgba(8,6,16,0.55)', x0, 112, WX0 - x0 + 10, BASE_Y - 112);
+    g.strokeStyle = 'rgba(160,160,176,0.35)'; g.lineWidth = 1;
+    for (let x = x0 - 60; x < WX0 + 20; x += 5) { g.beginPath(); g.moveTo(x, 120); g.lineTo(x + 50, BASE_Y); g.stroke(); g.beginPath(); g.moveTo(x + 50, 120); g.lineTo(x, BASE_Y); g.stroke(); }
+    g.clearRect(WX0, 100, 200, BASE_Y - 100);
+    for (let x = x0; x < WX0; x += 44) { R(g, '#6a6a74', x, 116, 2, BASE_Y - 116); R(g, '#8a8a94', x - 1, 115, 4, 2); }
+    R(g, '#7a7a84', x0, 118, WX0 - x0, 2);
+    // sign on the fence
+    R(g, '#e8e4d8', 800, 128, 64, 22); R(g, '#c02020', 800, 128, 64, 4);
+    Y.text(g, 'BELVEDERES', 832, 134, '#141414', 1, 'center', null); Y.text(g, 'PARKING', 832, 142, '#141414', 1, 'center', null);
+    // dumpster + pallets + a bouncer's stool by the wall
+    R(g, '#1e4a2e', 880, 140, 58, BASE_Y + 6 - 140); R(g, '#2a5e3a', 880, 140, 58, 3); poly(g, '#16381f', [876, 140, 942, 140, 938, 132, 880, 132]);
+    for (let x = 884; x < 934; x += 8) R(g, '#18402a', x, 146, 1, 26);
+    Y.text(g, 'NO DUMPIN', 909, 156, '#c8d0c0', 1, 'center', null);
+    R(g, '#141414', 882, BASE_Y + 4, 6, 3); R(g, '#141414', 930, BASE_Y + 4, 6, 3);
+    for (let k = 0; k < 4; k++) { R(g, '#8a6a40', 950, 168 - k * 5, 34, 2); R(g, '#6a4e2e', 952, 170 - k * 5, 4, 3); R(g, '#6a4e2e', 978, 170 - k * 5, 4, 3); }
+  }
+  function lotGround(g, rnd) {
+    // asphalt lot, its edge slanting the same way as the wall
+    const x0 = 770;
+    const lg = g.createLinearGradient(0, BASE_Y, 0, H); lg.addColorStop(0, '#24222a'); lg.addColorStop(1, '#2e2c36');
+    g.fillStyle = lg;
+    g.beginPath(); g.moveTo(x0, BASE_Y); g.lineTo(EXT_END + 20, BASE_Y); g.lineTo(EXT_END + 20, H); g.lineTo(x0 + (H - BASE_Y) * K, H); g.closePath(); g.fill();
+    // curb along the lot edge
+    g.strokeStyle = '#8a8a94'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, BASE_Y); g.lineTo(x0 + (CURB_Y - BASE_Y) * K, CURB_Y); g.stroke();
+    g.strokeStyle = 'rgba(30,30,36,0.9)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + (CURB_Y - BASE_Y) * K, CURB_Y + 1); g.lineTo(x0 + (H - BASE_Y) * K, H); g.stroke();
+    for (let i = 0; i < 700; i++) { const y = BASE_Y + rnd() * (H - BASE_Y), xa = x0 + (y - BASE_Y) * K; R(g, rnd() < 0.5 ? '#1a1820' : '#3a3844', xa + rnd() * (EXT_END - xa), y, 1, 1); }
+    // faded parking stripes parallel to the wall
+    g.strokeStyle = 'rgba(220,220,200,0.32)'; g.lineWidth = 2;
+    for (let x = 820; x < WX0 - 20; x += 46) { g.beginPath(); g.moveTo(x, BASE_Y + 4); g.lineTo(x + 40 * K, BASE_Y + 44); g.stroke(); }
+    Y.BGU.streetDetail(g, rnd, x0 + 40, EXT_END, BASE_Y + 4, H);
+    // puddle reflecting the neon
+    g.fillStyle = 'rgba(20,20,40,0.6)'; g.beginPath(); g.ellipse(930, 236, 26, 5, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,90,180,0.25)'; g.beginPath(); g.ellipse(934, 236, 10, 2, 0, 0, 7); g.fill();
+  }
+
+  // ---------------------------------------------------------------- interior extras
+  const SHIRTS = ['#141414', '#ffb612', '#2a3a6a', '#7a1a1a', '#3a5a3a', '#e8e8e8', '#5a3a6a', '#c86a20'];
+  const SKINS = ['#e8b48a', '#c88a5e', '#8a5a3a', '#f0c8a0'];
+  const HAIRS = ['#2a1a10', '#6a4020', '#c8a060', '#1a1a1a', '#8a8a8a', '#a03a1a'];
+  // a regular on a stool, seen from behind
+  function patron(g, rnd, x, seatY) {
+    const sh = SHIRTS[Math.floor(rnd() * SHIRTS.length)], sk = SKINS[Math.floor(rnd() * SKINS.length)], hr = HAIRS[Math.floor(rnd() * HAIRS.length)];
+    const big = rnd() < 0.35, bw = big ? 16 : 12, h = 19;
+    R(g, '#2a3050', x - 4, seatY + 2, 3, 15); R(g, '#2a3050', x + 2, seatY + 2, 3, 13); R(g, '#141414', x - 5, seatY + 16, 5, 2); R(g, '#141414', x + 1, seatY + 14, 5, 2);
+    R(g, '#2a3050', x - bw / 2, seatY - 3, bw, 6);
+    R(g, sh, x - bw / 2, seatY - h, bw, h - 1); R(g, Y.shade(sh, 0.72), x - bw / 2, seatY - h, 2, h - 1); R(g, Y.shade(sh, 1.2), x + bw / 2 - 2, seatY - h + 2, 1, h - 4);
+    R(g, sh, x - bw / 2 - 3, seatY - h + 2, 3, 9); R(g, sh, x + bw / 2, seatY - h + 2, 3, 9);
+    if (sh === '#141414' || sh === '#e8e8e8') { const n = String(10 + Math.floor(rnd() * 89)); Y.text(g, n, x, seatY - h + 5, '#ffb612', 1, 'center', null); }
+    R(g, sk, x - 2, seatY - h - 3, 4, 3);
+    g.fillStyle = hr; g.beginPath(); g.arc(x, seatY - h - 7, 5, 0, 7); g.fill();
+    if (rnd() < 0.4) { R(g, rnd() < 0.5 ? '#141414' : '#ffb612', x - 5, seatY - h - 13, 10, 5); R(g, Y.shade(hr, 0.8), x - 5, seatY - h - 8, 10, 1); }
+    else R(g, Y.shade(hr, 1.25), x - 2, seatY - h - 11, 3, 2);
+    R(g, sk, x - 6, seatY - h - 7, 1, 3); R(g, sk, x + 5, seatY - h - 7, 1, 3); // ears
+  }
+  function chalkboard(g, x, y) {
+    R(g, '#5a3418', x - 2, y - 2, 62, 50); R(g, '#1a2a22', x, y, 58, 46);
+    Y.text(g, 'TONITE', x + 29, y + 4, '#ffb612', 1, 'center', null);
+    Y.text(g, '80S NITE', x + 29, y + 15, '#f0f0e0', 1, 'center', null);
+    Y.text(g, 'PIEROGI $5', x + 29, y + 25, '#f0f0e0', 1, 'center', null);
+    Y.text(g, 'NO JAGOFFS', x + 29, y + 35, '#ff8080', 1, 'center', null);
+    g.globalAlpha = 0.15; R(g, '#ffffff', x + 4, y + 30, 50, 6); g.globalAlpha = 1;
+  }
+  function sconce(g, x, y) {
+    R(g, '#8a6a30', x - 1, y, 3, 6); R(g, '#c8a040', x - 3, y + 5, 7, 2); poly(g, '#f0d8a0', [x - 4, y, x + 5, y, x + 3, y - 7, x - 2, y - 7]);
+    glow(g, x, y - 4, 30, 'rgba(255,200,120,0.4)');
+  }
+  function pilaster(g, rnd, x, w, label, col, gc, neon) {
+    brickTex(g, rnd, x, 22, w, BASE_Y - 22, '#5a2a22');
+    R(g, 'rgba(0,0,0,0.35)', x + w - 4, 22, 4, BASE_Y - 22); R(g, 'rgba(255,220,180,0.12)', x, 22, 2, BASE_Y - 22);
+    R(g, '#2a1a10', x - 4, 22, w + 8, 8); R(g, '#6a4020', x - 4, 29, w + 8, 1);
+    R(g, '#3a2414', x - 2, BASE_Y - 10, w + 4, 10);
+    if (label) neon.push(neonSign(g, x + w / 2 - Y.textWidth(label, 1) / 2 - 4, 60, label, col, gc));
+  }
+  function booth(g, x, w) {
+    R(g, '#5a1a1a', x, 118, w, 44); R(g, '#7a2a2a', x + 2, 120, w - 4, 3); for (let k = x + 6; k < x + w - 4; k += 10) R(g, '#4a1414', k, 124, 1, 36);
+    R(g, '#3a1c0c', x + 10, 136, w - 20, 4); R(g, '#2a1408', x + w / 2 - 2, 140, 4, 26);
+  }
+  function framedPhotos(g, rnd, x0, x1, y) {
+    for (let x = x0; x < x1; x += 22 + rnd() * 30) {
+      const w = 10 + Math.floor(rnd() * 8), h = 8 + Math.floor(rnd() * 8), yy = y + Math.floor(rnd() * 10);
+      R(g, rnd() < 0.5 ? '#c8a040' : '#141414', x, yy, w, h);
+      R(g, ['#3a3a4a', '#5a4a3a', '#2a3a2a', '#e8e0d0'][Math.floor(rnd() * 4)], x + 1, yy + 1, w - 2, h - 2);
+    }
+  }
+
+  // ---------------------------------------------------------------- the near layer
   function buildNear(neon) {
     const w = LEN + W, c = Y.mkCanvas(w, H), g = c.getContext('2d');
     const rnd = Y.rng(399);
-    // ================= exterior: Butler Street
+    // ================= outside: Butler Street
     rowhouse(g, rnd, 0, 110, { color: '#7a3a2a', sign: 'BUTLER ST VINTAGE', signBg: '#2a1a3a', signFg: '#ffb0e0', neon: 'rgba(255,120,220,0.6)', store: '#c89a70', display: SHOW.vintage });
     rowhouse(g, rnd, 110, 90, { color: '#6a3a3a' });
     rowhouse(g, rnd, 200, 110, { color: '#5a3a2e', sign: 'INK & IRON TATTOO', signFg: '#ff4060', neon: 'rgba(255,60,90,0.6)', store: '#3a1a2a', display: SHOW.tattoo });
     rowhouse(g, rnd, 310, 90, { color: '#7a4a3a' });
     rowhouse(g, rnd, 400, 110, { color: '#6a2e26', sign: 'PIZZA BY THE SLICE', signBg: '#e8e0d0', signFg: '#a01818', store: '#e8b070', display: SHOW.pizza });
     // little triangle park with the doughboy
-    R(g, '#141a20', 510, 20, 230, BASE_Y - 20);
-    windows(g, rnd, 512, 30, 226, 80, 3, 4, 6, 8, LIT, 'rgba(0,0,0,0)', 0.1);
+    R(g, 'rgba(8,8,20,0.35)', 510, 100, 250, BASE_Y - 100);
     doughboy(g, 620);
-    for (let x = 520; x < 740; x += 6) R(g, '#1a1a1a', x, BASE_Y - 16, 1, 16); R(g, '#1a1a1a', 518, BASE_Y - 16, 224, 1); // iron fence
-    belvederes(g, rnd, 740, 220);
-    // ================= interior
-    const ix = DOOR_X;
-    tinCeiling(g, ix, w);
-    wall(g, rnd, ix, 2200, '#4a1a1a', '#5a3418');
-    wall(g, rnd, 2200, STAGE_X, '#1a2a3a', '#4a2a14');
-    wall(g, rnd, STAGE_X, w, '#1a1428', '#2a1a2a');
-    // door frame we walk through
-    R(g, '#2a1408', ix - 6, 0, 12, BASE_Y); R(g, '#5a3418', ix - 4, 24, 3, BASE_Y - 24);
-    // --- main bar
-    bar(g, rnd, ix + 60, 2060, neon);
-    for (let x = ix + 90; x < 2040; x += 48) stool(g, x);
-    neon.push(neonSign(g, ix + 120, 30, 'COLD BEER', '#40e0ff', 'rgba(64,224,255,0.55)'));
-    neon.push(neonSign(g, ix + 520, 28, 'PIEROGI NIGHT', '#ffd040', 'rgba(255,208,64,0.55)'));
-    neon.push(neonSign(g, ix + 860, 30, 'LIVE MUSIC', '#ff40a0', 'rgba(255,64,160,0.55)'));
-    tvSet(g, ix + 330, 28); tvSet(g, ix + 700, 28);
-    // pennants & photos
-    for (let x = ix + 20; x < 2160; x += 140) { poly(g, '#141414', [x, 28, x + 22, 32, x, 36]); R(g, '#ffb612', x, 31, 14, 1); }
-    for (let x = ix + 260; x < 2100; x += 300) { R(g, '#c8a040', x, 82, 16, 12); R(g, '#3a3a4a', x + 2, 84, 12, 8); }
-    xmasLights(g, rnd, ix, 2200, 24);
-    dartboard(g, 2140, 70);
-    // --- game room
-    poolTable(g, 2300);
-    pinball(g, 2520, 'PIEROGI', '#c02060'); pinball(g, 2580, 'YINZ', '#2060c0');
-    arcade(g, 2660);
-    jukebox(g, 2760);
-    neon.push(neonSign(g, 2860, 36, 'GAME ROOM', '#40ff80', 'rgba(64,255,128,0.55)'));
-    dancePoster(g, 2880, 70, '80S', 'NITE', '#ff40a0'); dancePoster(g, 2920, 74, 'LIVE', 'BAND', '#40e0ff'); dancePoster(g, 2960, 68, 'KARA', 'OKE', '#ffe040');
-    poolTable(g, 3040);
-    xmasLights(g, rnd, 2200, STAGE_X, 24);
-    // --- back room: stage + dance floor
-    stage(g, rnd, STAGE_X + 60, w - 40);
-    neon.push(neonSign(g, STAGE_X + 10, 44, 'DANCE', '#ff40a0', 'rgba(255,64,160,0.6)'));
-
-    // ================= floors
-    // exterior sidewalk + street
-    R(g, '#6a6a74', 0, BASE_Y, ix, CURB_Y - BASE_Y);
-    for (let x = 0; x < ix; x += 28) R(g, '#5a5a64', x, BASE_Y, 1, CURB_Y - BASE_Y);
-    Y.BGU.sidewalkDetail(g, rnd, 0, ix);
-    R(g, '#c8c8d0', 0, BASE_Y, ix, 1);
+    for (let x = 520; x < 750; x += 6) R(g, '#1a1a1a', x, BASE_Y - 16, 1, 16); R(g, '#1a1a1a', 518, BASE_Y - 16, 234, 1);
+    for (let x = 530; x < 740; x += 26) { g.fillStyle = '#1a2a1a'; g.beginPath(); g.arc(x + (x % 7), BASE_Y - 20, 9, 0, 7); g.fill(); }
+    parkingLot(g, rnd);
+    // sidewalk + street, then the lot
+    R(g, '#6a6a74', 0, BASE_Y, EXT_END, CURB_Y - BASE_Y);
+    for (let x = 0; x < EXT_END; x += 28) R(g, '#5a5a64', x, BASE_Y, 1, CURB_Y - BASE_Y);
+    Y.BGU.sidewalkDetail(g, rnd, 0, EXT_END);
+    R(g, '#c8c8d0', 0, BASE_Y, EXT_END, 1);
     const st = g.createLinearGradient(0, CURB_Y, 0, H); st.addColorStop(0, '#26262e'); st.addColorStop(1, '#34343e');
-    g.fillStyle = st; g.fillRect(0, CURB_Y, ix, H - CURB_Y);
-    R(g, '#9a9aa4', 0, CURB_Y, ix, 2);
-    for (let x = 0; x < ix; x += 46) R(g, '#c8c070', x, 232, 22, 2);
-    for (let i = 0; i < 900; i++) R(g, rnd() < 0.5 ? '#1e1e26' : '#3c3c46', rnd() * ix, CURB_Y + 4 + rnd() * (H - CURB_Y - 4), 1, 1);
-    Y.BGU.streetDetail(g, rnd, 0, ix);
+    g.fillStyle = st; g.fillRect(0, CURB_Y, EXT_END, H - CURB_Y);
+    R(g, '#9a9aa4', 0, CURB_Y, EXT_END, 2); R(g, '#3a3a44', 0, CURB_Y + 2, EXT_END, 2);
+    for (let x = 0; x < 760; x += 46) R(g, '#c8c070', x, 232, 22, 2);
+    for (let i = 0; i < 700; i++) R(g, rnd() < 0.5 ? '#1e1e26' : '#3c3c46', rnd() * EXT_END, CURB_Y + 4 + rnd() * (H - CURB_Y - 4), 1, 1);
+    Y.BGU.streetDetail(g, rnd, 0, 760);
+    lotGround(g, rnd);
     for (let x = 60; x < 500; x += 220) Y.BGU.lampPost(g, x);
     Y.BGU.hydrant(g, 470);
-    // wood plank floor inside
+    // the bar's side wall, running toward us, door and all — plus its front face at the edge
+    brickTex(g, rnd, WX0 + 100 * K, 0, 80, H, '#4a2018');
+    R(g, 'rgba(0,0,0,0.35)', WX0 + 100 * K, 0, 80, H);
+    shearWall(g, outsideWallTex(), WX0, 'R');
+    // shadow where the wall meets the ground
+    g.save(); g.globalAlpha = 0.35; g.strokeStyle = '#000'; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(WX0 - 3, BASE_Y + 1); g.lineTo(WX0 - 3 + (H - BASE_Y) * K, H + 1); g.stroke(); g.restore();
+    { const [lx, ly] = wpt(WX0, 'R', DOOR.tx + DOOR.w + 11, TH - DOOR.h - 6); glow(g, lx, ly, 50, 'rgba(255,220,150,0.5)'); }
+    { const [nx, ny] = wpt(WX0, 'R', DOOR.tx + DOOR.w / 2, TH - DOOR.h - 16); glow(g, nx, ny, 26, 'rgba(255,90,190,0.6)'); }
+    // ================= inside
+    const ix = INT_X;
+    R(g, '#000', EXT_END, 0, ix - EXT_END, H);
+    wall(g, rnd, ix, ROOM_X, '#4a1a1a', '#5a3418');
+    wall(g, rnd, ROOM_X, STAGE_X, '#1a2a3a', '#4a2a14');
+    wall(g, rnd, STAGE_X, w, '#1a1428', '#2a1a2a');
+    // --- front of the bar: chalkboard, photos, sconces
+    chalkboard(g, IW0 + 8, 52);
+    framedPhotos(g, rnd, BAR1 + 20, ROOM_X - 10, 64);
+    // --- main bar
+    bar(g, rnd, BAR0, BAR1, neon);
+    const stools = [];
+    for (let x = BAR0 + 30; x < BAR1 - 20; x += 46) stools.push(x);
+    stools.forEach((x) => stool(g, x));
+    stools.forEach((x, i) => { if ((i * 7 + 3) % 5 < 2) patron(g, rnd, x, 147); });
+    neon.push(neonSign(g, BAR0 + 60, 30, 'COLD BEER', '#40e0ff', 'rgba(64,224,255,0.55)'));
+    neon.push(neonSign(g, BAR0 + 460, 28, 'PIEROGI NIGHT', '#ffd040', 'rgba(255,208,64,0.55)'));
+    neon.push(neonSign(g, BAR0 + 820, 30, 'LIVE MUSIC', '#ff40a0', 'rgba(255,64,160,0.55)'));
+    tvSet(g, TV_X[0], 28); tvSet(g, TV_X[1], 28);
+    for (let x = IW0 + 10; x < ROOM_X; x += 140) { poly(g, '#141414', [x, 28, x + 22, 32, x, 36]); R(g, '#ffb612', x, 31, 14, 1); }
+    xmasLights(g, rnd, ix, ROOM_X, 24);
+    // --- archway into the game room
+    pilaster(g, rnd, ROOM_X - 20, 26, null);
+    dartboard(g, ROOM_X + 50, 70);
+    booth(g, ROOM_X + 90, 70); patron(g, rnd, ROOM_X + 112, 140); patron(g, rnd, ROOM_X + 136, 140);
+    // --- game room
+    poolTable(g, ROOM_X + 190);
+    pinball(g, ROOM_X + 360, 'PIEROGI', '#c02060'); pinball(g, ROOM_X + 420, 'YINZ', '#2060c0');
+    arcade(g, ROOM_X + 500);
+    jukebox(g, ROOM_X + 590);
+    neon.push(neonSign(g, ROOM_X + 660, 36, 'GAME ROOM', '#40ff80', 'rgba(64,255,128,0.55)'));
+    dancePoster(g, ROOM_X + 680, 70, '80S', 'NITE', '#ff40a0'); dancePoster(g, ROOM_X + 720, 74, 'LIVE', 'BAND', '#40e0ff'); dancePoster(g, ROOM_X + 760, 68, 'KARA', 'OKE', '#ffe040');
+    poolTable(g, ROOM_X + 800);
+    xmasLights(g, rnd, ROOM_X, STAGE_X, 24);
+    for (const x of [IW0 + 90, BAR1 + 40, ROOM_X + 170, ROOM_X + 650, STAGE_X - 60]) sconce(g, x, 92);
+    // --- back room: dance floor wall, then the stage
+    pilaster(g, rnd, STAGE_X - 20, 26, null);
+    neon.push(neonSign(g, STAGE_X + 20, 44, 'DANCE', '#ff40a0', 'rgba(255,64,160,0.6)'));
+    for (let x = STAGE_X + 80, k = 0; x < PLAT0 - 60; x += 120, k++) {
+      if (k % 2 === 0) { // mirror panel
+        R(g, '#c8c8d8', x, 40, 60, 70); R(g, '#3a3050', x + 2, 42, 56, 66); g.globalAlpha = 0.2; poly(g, '#ffffff', [x + 10, 42, x + 20, 42, x + 6, 108, x + 2, 108]); g.globalAlpha = 1;
+      } else { // neon cassette
+        g.strokeStyle = '#40e0ff'; g.lineWidth = 2; g.strokeRect(x + 4, 50, 52, 34); g.strokeRect(x + 14, 58, 32, 12);
+        g.strokeStyle = '#ff40a0'; g.beginPath(); g.arc(x + 22, 64, 4, 0, 7); g.stroke(); g.beginPath(); g.arc(x + 38, 64, 4, 0, 7); g.stroke();
+        glow(g, x + 30, 66, 44, 'rgba(64,224,255,0.4)');
+        Y.text(g, 'MIXTAPE', x + 30, 90, '#ff70c0', 1, 'center', null);
+      }
+    }
+    for (let x = STAGE_X + 60; x < PLAT0 - 20; x += 90) booth(g, x, 60);
+    dancePoster(g, PLAT0 - 50, 60, 'KEY', 'TAR', '#ffe040');
+    stage(g, rnd, PLAT0, PLAT1);
+    // ceiling over everything inside
+    tinCeiling(g, ix, w);
+
+    // wood plank floor
     const wf = g.createLinearGradient(0, BASE_Y, 0, H); wf.addColorStop(0, '#4a2a16'); wf.addColorStop(1, '#6a3e20');
     g.fillStyle = wf; g.fillRect(ix, BASE_Y, STAGE_X - ix, H - BASE_Y);
     for (let y = BASE_Y; y < H; y += 7) {
       R(g, '#3a200e', ix, y, STAGE_X - ix, 1);
       for (let x = ix + ((y * 7) % 60); x < STAGE_X; x += 60 + ((x * 13) % 40)) R(g, '#3a200e', x, y, 1, 7);
     }
-    for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(20,10,5,0.25)'; g.beginPath(); g.ellipse(ix + rnd() * (STAGE_X - ix), BASE_Y + 4 + rnd() * (H - BASE_Y - 6), 2 + rnd() * 6, 1 + rnd() * 1.5, 0, 0, 7); g.fill(); }
-    for (let i = 0; i < 500; i++) R(g, '#7a4a28', ix + rnd() * (STAGE_X - ix), BASE_Y + rnd() * (H - BASE_Y), 2, 1);
+    for (let i = 0; i < 300; i++) { g.fillStyle = 'rgba(20,10,5,0.25)'; g.beginPath(); g.ellipse(ix + rnd() * (STAGE_X - ix), BASE_Y + 4 + rnd() * (H - BASE_Y - 6), 2 + rnd() * 6, 1 + rnd() * 1.5, 0, 0, 7); g.fill(); }
+    for (let i = 0; i < 600; i++) R(g, '#7a4a28', ix + rnd() * (STAGE_X - ix), BASE_Y + rnd() * (H - BASE_Y), 2, 1);
+    // varnish sheen: pools of lamp light + neon reflections
+    for (let x = BAR0 + 140; x < STAGE_X; x += 220) { g.fillStyle = 'rgba(255,210,140,0.09)'; g.beginPath(); g.ellipse(x, 214, 70, 22, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,230,170,0.08)'; g.beginPath(); g.ellipse(x, 212, 34, 9, 0, 0, 7); g.fill(); }
+    for (const [x, cc] of [[BAR0 + 100, 'rgba(64,224,255,0.12)'], [BAR0 + 520, 'rgba(255,208,64,0.12)'], [BAR0 + 870, 'rgba(255,64,160,0.12)'], [ROOM_X + 700, 'rgba(64,255,128,0.12)']]) {
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const gr = g.createLinearGradient(0, BASE_Y, 0, BASE_Y + 40); gr.addColorStop(0, cc); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(x, BASE_Y + 14, 22, 16, 0, 0, 7); g.fill(); g.restore();
+    }
+    R(g, 'rgba(0,0,0,0.3)', ix, BASE_Y, w - ix, 5); // where the wall meets the floor
     // dance floor tiles
-    for (let y = BASE_Y, r = 0; y < H; y += 12, r++) for (let x = STAGE_X, k = 0; x < w; x += 20, k++) R(g, (r + k) % 2 ? '#18141e' : '#8a8494', x, y, 20, 12);
+    for (let y = BASE_Y, r = 0; y < H; y += 12, r++) for (let x = STAGE_X, k = 0; x < w; x += 20, k++) { R(g, (r + k) % 2 ? '#16121c' : '#4a4456', x, y, 20, 12); R(g, (r + k) % 2 ? '#201a28' : '#5a5466', x, y, 20, 1); }
     g.globalAlpha = 0.3; R(g, '#000000', STAGE_X, BASE_Y, w - STAGE_X, 8); g.globalAlpha = 1;
     R(g, '#c8a040', STAGE_X, BASE_Y, 2, H - BASE_Y);
-    // a soft warm wash so the interior reads as lamplit
-    glow(g, ix + 600, 140, 500, 'rgba(255,160,80,0.08)');
+    // the wall with the door we came in by, over everything at the left
+    shearWall(g, insideWallTex(), IW0, 'L');
+    tinCeiling(g, ix, IW0 + 10);
+    g.save(); g.globalAlpha = 0.35; g.strokeStyle = '#000'; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(IW0 + 3, BASE_Y + 1); g.lineTo(IW0 + 3 - (H - BASE_Y) * K, H + 1); g.stroke(); g.restore();
+    glow(g, ix + 600, 140, 500, 'rgba(255,160,80,0.06)');
     return c;
   }
 
   // ---------------------------------------------------------------- animation & foreground
-  const TV_X = [DOOR_X + 330, DOOR_X + 700];
-  function anim(g, cx, t) {
+  const TV_X = [BAR0 + 270, BAR0 + 640];
+  function doorOpen(g, x0, side, cx, a, warm) {
+    // doorway glows, the door leaf swings toward us, light spills across the floor
+    const q = wquad(x0, side, DOOR.tx, TH - DOOR.h - 2, DOOR.w, DOOR.h).map((v, i) => (i % 2 ? v : v - cx));
+    g.save(); g.globalAlpha = a;
+    g.fillStyle = warm ? '#ffd890' : '#2a3a6a';
+    poly(g, g.fillStyle, q);
+    if (!warm) { g.fillStyle = '#ffe9b0'; g.fillRect(q[0] + (side === 'R' ? 6 : -10), q[1] + 6, 4, 6); }
+    const hx = q[0], hy = q[1];
+    poly(g, '#3e4c5a', [hx, hy, hx + (side === 'R' ? -14 : 14), hy + 4, hx + (side === 'R' ? -14 : 14), hy + DOOR.h + 6, q[6], q[7]]);
+    g.globalCompositeOperation = 'lighter';
+    const bx = (q[4] + q[6]) / 2, by = (q[5] + q[7]) / 2, d = side === 'R' ? -1 : 1;
+    const gr = g.createRadialGradient(bx, by, 0, bx, by, 90);
+    gr.addColorStop(0, warm ? 'rgba(255,200,120,0.5)' : 'rgba(120,150,255,0.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(q[6], q[7]); g.lineTo(q[4], q[5]); g.lineTo(bx + d * 90, by + 26); g.lineTo(bx + d * 60, by - 6); g.closePath(); g.fill();
+    g.restore();
+  }
+  function anim(g, cx, t, G) {
+    // the side door outside: opens when Stosh goes in, or when someone comes out
+    if (cx < EXT_END) {
+      const T = G && G.trans, open = (T && (T.phase === 0 ? Math.min(1, Math.max(0, (T.t - 14) / 8)) : T.phase === 1 ? 1 : 0)) || (G && G.doorOpenT > 0 ? Math.min(1, G.doorOpenT / 10) : 0);
+      if (open > 0) doorOpen(g, WX0, 'R', cx, open, true);
+      // thump-thump: the glass blocks pulse with the music
+      const [gx, gy] = wpt(WX0, 'R', 118, 230);
+      glow(g, gx - cx, gy, 24, `rgba(180,100,255,${0.25 + 0.2 * (((t >> 3) % 2))})`);
+      return;
+    }
+    {
+      const T = G && G.trans, open = T && T.phase >= 2 ? (T.phase === 3 ? Math.max(0, 1 - T.t / 40) : 1) : (G && G.doorOpenT > 0 && G.areaI === 1 ? Math.min(1, G.doorOpenT / 10) : 0);
+      if (open > 0) doorOpen(g, IW0, 'L', cx, open, false);
+    }
     // the game on the TVs
     for (const tx of TV_X) {
       const sx = tx - cx;
@@ -366,23 +594,38 @@
       g.globalAlpha = 0.12; R(g, '#ffffff', sx, 28 + ((t >> 1) % 26), 40, 1); g.globalAlpha = 1;
     }
     // pinball + arcade + jukebox lights
-    const pl = [[2520, '#ffe040'], [2580, '#40e0ff']];
-    for (const [x, c] of pl) { const sx = x - cx; if (sx < -40 || sx > W) continue; for (let k = 0; k < 5; k++) if (((t >> 3) + k) % 3 === 0) R(g, c, sx + 2 + k * 5, 117, 3, 3); }
-    { const sx = 2660 - cx; if (sx > -40 && sx < W) { R(g, '#000', sx + 4, 96, 26, 22); for (let k = 0; k < 3; k++) R(g, ['#ff40a0', '#40e0ff', '#ffe040'][k], sx + 6 + ((t * (k + 1)) % 20), 100 + k * 6, 3, 3); } }
-    { const sx = 2760 - cx; if (sx > -40 && sx < W) { const h = (t * 3) % 360; g.fillStyle = `hsl(${h},90%,60%)`; g.fillRect(sx + 2, 140, 36, 3); g.fillStyle = `hsl(${(h + 120) % 360},90%,60%)`; g.beginPath(); g.arc(sx + 20, 98, 16, Math.PI, 0); g.lineWidth = 2; g.strokeStyle = g.fillStyle; g.stroke(); } }
-    // light-up dance floor + roving spotlights + disco ball sparkles
+    for (const [x, c] of [[ROOM_X + 360, '#ffe040'], [ROOM_X + 420, '#40e0ff']]) { const sx = x - cx; if (sx < -40 || sx > W) continue; for (let k = 0; k < 5; k++) if (((t >> 3) + k) % 3 === 0) R(g, c, sx + 2 + k * 5, 117, 3, 3); }
+    { const sx = ROOM_X + 500 - cx; if (sx > -40 && sx < W) { R(g, '#000', sx + 4, 96, 26, 22); for (let k = 0; k < 3; k++) R(g, ['#ff40a0', '#40e0ff', '#ffe040'][k], sx + 6 + ((t * (k + 1)) % 20), 100 + k * 6, 3, 3); } }
+    { const sx = ROOM_X + 590 - cx; if (sx > -40 && sx < W) { const h = (t * 3) % 360; g.fillStyle = `hsl(${h},90%,60%)`; g.fillRect(sx + 2, 140, 36, 3); g.fillStyle = `hsl(${(h + 120) % 360},90%,60%)`; g.beginPath(); g.arc(sx + 20, 98, 16, Math.PI, 0); g.lineWidth = 2; g.strokeStyle = g.fillStyle; g.stroke(); } }
+    // light-up dance floor + roving spotlights + a crowd that never stops dancing
     const x0 = Math.max(STAGE_X, cx), x1 = Math.min(LEN + W, cx + W);
     if (x1 > x0) {
-      const cols = ['rgba(255,64,160,0.32)', 'rgba(64,224,255,0.32)', 'rgba(255,224,64,0.32)', 'rgba(128,255,96,0.28)'];
+      const cols = ['rgba(255,64,160,0.24)', 'rgba(64,224,255,0.24)', 'rgba(255,224,64,0.22)', 'rgba(128,255,96,0.2)'];
       for (let y = BASE_Y, r = 0; y < H; y += 12, r++) {
         for (let x = STAGE_X + Math.floor((x0 - STAGE_X) / 20) * 20, k = Math.floor((x0 - STAGE_X) / 20); x < x1; x += 20, k++) {
           const v = ((k * 7 + r * 13 + (t >> 4)) % 9);
           if (v < 2) { g.fillStyle = cols[(k + r + (t >> 4)) % 4]; g.fillRect(x - cx, y, 20, 12); }
         }
       }
+      for (let i = 0; i < 30; i++) {
+        const bx = STAGE_X + 30 + i * 37 + ((i * 13) % 11), sx = bx - cx;
+        if (sx < -24 || sx > W + 24) continue;
+        const ph = t * (0.14 + (i % 3) * 0.02) + i * 1.7, bob = Math.round(Math.sin(ph) * 2), sway = Math.round(Math.sin(ph * 0.5) * 2);
+        const up = ((t >> 5) + i) % 5 === 0, y0 = 177 - (i % 3) * 2, bw = 12 + (i % 4 === 1 ? 4 : 0), hgt = 60 + ((i * 7) % 9);
+        const rim = ['#ff40a0', '#40e0ff', '#ffe040'][(i + (t >> 5)) % 3];
+        const legH = Math.round(hgt * 0.45), torso = Math.round(hgt * 0.36), top = y0 - legH - torso + bob;
+        g.fillStyle = i % 2 ? '#140c1c' : '#1c1026';
+        g.fillRect(sx - 5, y0 - legH, 4, legH); g.fillRect(sx + 1, y0 - legH + (bob > 0 ? 1 : 0), 4, legH);
+        g.fillRect(sx - bw / 2 + sway, top, bw, torso + 2);
+        g.beginPath(); g.arc(sx + sway, top - 7, 6, 0, 7); g.fill();
+        if (i % 4 === 2) g.fillRect(sx + sway - 7, top - 10, 14, 12); // big 80s hair
+        if (up) { g.fillRect(sx + sway - bw / 2 - 3, top - 18, 3, 20); g.fillRect(sx + sway + bw / 2, top - 18, 3, 20); }
+        else { g.fillRect(sx + sway - bw / 2 - 3, top + 2, 3, 18); g.fillRect(sx + sway + bw / 2, top + 2 - bob, 3, 16); }
+        g.fillStyle = rim; g.fillRect(sx + sway + bw / 2 - 1, top + 1, 1, torso - 2); g.fillRect(sx + sway + 4, top - 11, 1, 6);
+      }
       g.save(); g.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 3; i++) {
-        const sx = STAGE_X + 160 + i * 300 - cx, ang = Math.sin(t * 0.02 + i * 2) * 0.5;
+        const sx = PLAT0 + 60 + i * 220 - cx, ang = Math.sin(t * 0.02 + i * 2) * 0.5;
         const ex = sx + Math.sin(ang) * 230, ey = 250;
         const gr = g.createLinearGradient(sx, 40, ex, ey); gr.addColorStop(0, ['rgba(255,80,200,0.3)', 'rgba(80,220,255,0.3)', 'rgba(255,230,120,0.3)'][i]); gr.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = gr; g.beginPath(); g.moveTo(sx - 3, 40); g.lineTo(sx + 3, 40); g.lineTo(ex + 34, ey); g.lineTo(ex - 34, ey); g.closePath(); g.fill();
@@ -390,32 +633,57 @@
       g.restore();
     }
   }
+  // dark, soft-edged furniture right up against the camera
+  function foreTable(g, sx) {
+    g.fillStyle = '#0a0608';
+    g.beginPath(); g.ellipse(sx, 246, 26, 6, 0, 0, 7); g.fill();
+    g.fillRect(sx - 3, 246, 6, 30); g.fillRect(sx - 14, 266, 28, 4);
+    g.fillRect(sx + 30, 252, 18, 4); g.fillRect(sx + 37, 256, 3, 20); // a stool
+    R(g, 'rgba(255,200,140,0.35)', sx - 24, 244, 30, 1);
+    R(g, 'rgba(255,220,160,0.5)', sx - 8, 236, 4, 8); R(g, 'rgba(255,240,200,0.6)', sx - 8, 236, 4, 1); // pint
+  }
+  let VIG = null;
+  function vignette() {
+    if (VIG) return VIG;
+    VIG = Y.mkCanvas(W, H); const g = VIG.getContext('2d');
+    const gr = g.createRadialGradient(W / 2, H * 0.55, 120, W / 2, H * 0.55, 330);
+    gr.addColorStop(0, 'rgba(10,0,20,0)'); gr.addColorStop(1, 'rgba(10,0,20,0.5)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    return VIG;
+  }
   function fore(g, cx, t) {
-    // pendant lamps hanging in front of the action (bar + game room)
-    for (let x = DOOR_X + 140; x < STAGE_X; x += 220) {
-      const sx = Math.round((x - cx) * 1.15 - 30);
-      if (sx < -30 || sx > W + 30) continue;
-      R(g, '#0a0606', sx, 0, 1, 14);
-      poly(g, '#1a3a2a', [sx - 9, 22, sx + 10, 22, sx + 4, 13, sx - 3, 13]);
-      R(g, '#fff0c0', sx - 7, 22, 15, 2);
-      glow(g, sx, 26, 26, 'rgba(255,220,150,0.35)');
-    }
-    // disco ball over the dance floor
-    const dx = STAGE_X + 520 - cx;
-    if (dx > -40 && dx < W + 40) {
-      R(g, '#2a2a2a', dx, 0, 1, 16);
-      g.fillStyle = '#c8ccd8'; g.beginPath(); g.arc(dx, 24, 9, 0, 7); g.fill();
-      for (let k = 0; k < 12; k++) { const a = k * 0.52 + t * 0.05; R(g, (k + (t >> 3)) % 3 ? '#e8ecf4' : '#8a8ea0', dx + Math.cos(a) * 6 - 1, 24 + Math.sin(a * 1.3) * 6 - 1, 2, 2); }
-      glow(g, dx, 24, 22, 'rgba(255,255,255,0.4)');
-      g.save(); g.globalAlpha = 0.8;
-      for (let k = 0; k < 16; k++) {
-        const a = k * 0.39 + t * 0.012, r = 60 + (k % 4) * 45;
-        const px = dx + Math.cos(a) * r * 1.6, py = 120 + Math.sin(a * 1.7) * 70;
-        if (py < 30 || py > H) continue;
-        g.fillStyle = ['#ffffff', '#ff80e0', '#80e0ff'][k % 3]; g.fillRect(Math.round(px), Math.round(py), 2, 2);
+    if (cx >= INT_X - 10) {
+      // pendant lamps hanging in front of the action (bar + game room)
+      for (let x = BAR0 + 140; x < STAGE_X; x += 220) {
+        const sx = Math.round((x - cx) * 1.15 - 30);
+        if (sx < -30 || sx > W + 30) continue;
+        R(g, '#0a0606', sx, 0, 1, 14);
+        poly(g, '#1a3a2a', [sx - 9, 22, sx + 10, 22, sx + 4, 13, sx - 3, 13]);
+        R(g, '#fff0c0', sx - 7, 22, 15, 2);
+        glow(g, sx, 26, 26, 'rgba(255,220,150,0.35)');
       }
-      g.restore();
+      for (const x of [BAR0 + 330, ROOM_X + 280, STAGE_X + 260]) {
+        const sx = Math.round((x - cx) * 1.3 - 80);
+        if (sx > -60 && sx < W + 60) foreTable(g, sx);
+      }
+      // disco ball over the dance floor
+      const dx = (PLAT0 + PLAT1) / 2 - 20 - cx;
+      if (dx > -40 && dx < W + 40) {
+        R(g, '#2a2a2a', dx, 0, 1, 16);
+        g.fillStyle = '#c8ccd8'; g.beginPath(); g.arc(dx, 24, 9, 0, 7); g.fill();
+        for (let k = 0; k < 12; k++) { const a = k * 0.52 + t * 0.05; R(g, (k + (t >> 3)) % 3 ? '#e8ecf4' : '#8a8ea0', dx + Math.cos(a) * 6 - 1, 24 + Math.sin(a * 1.3) * 6 - 1, 2, 2); }
+        glow(g, dx, 24, 22, 'rgba(255,255,255,0.4)');
+        g.save(); g.globalAlpha = 0.8;
+        for (let k = 0; k < 16; k++) {
+          const a = k * 0.39 + t * 0.012, r = 60 + (k % 4) * 45;
+          const px = dx + Math.cos(a) * r * 1.6, py = 120 + Math.sin(a * 1.7) * 70;
+          if (py < 30 || py > H) continue;
+          g.fillStyle = ['#ffffff', '#ff80e0', '#80e0ff'][k % 3]; g.fillRect(Math.round(px), Math.round(py), 2, 2);
+        }
+        g.restore();
+      }
     }
+    g.drawImage(vignette(), 0, 0);
   }
 
   Y.BG_THEMES = Y.BG_THEMES || {};
@@ -426,8 +694,10 @@
       sky: buildSky(),
       layers: [{ c: buildRidge(), par: PAR.ridge }, { c: buildFar(), par: PAR.far }, { c: buildMid(), par: PAR.mid }],
       near, neon: neon.map((n, i) => Object.assign(n, { seed: i * 37 })),
-      pigeons: [{ x: 300, y: 184 }, { x: 312, y: 189 }],
+      pigeons: [{ x: 300, y: 184 }, { x: 312, y: 189 }, { x: 820, y: 186 }],
       anim, fore,
     });
   };
+  // geometry the stage data needs (areas, door spots)
+  Y.BAR_GEO = { EXT_END, WX0, INT_X, IW0, K, LEN, doorDepth: BASE_Y + (DOOR.tx + DOOR.w / 2) / K, doorTx: DOOR.tx + DOOR.w / 2 };
 })(window.Y);

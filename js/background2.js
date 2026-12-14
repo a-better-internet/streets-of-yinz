@@ -3,7 +3,7 @@
 // wholesale warehouses and the long produce terminal loading docks.
 (function (Y) {
   const W = Y.W, H = Y.H, LEN = 5200;
-  const { R, poly, glow, windows, brickTex, stoneTex, grime, winDetail, poster, graffiti, BASE_Y, CURB_Y } = Y.BGU;
+  const { R, poly, glow, windows, brickTex, stoneTex, grime, winDetail, poster, graffiti, baseShadow, shopper, bunting, makeGrade, BASE_Y, CURB_Y } = Y.BGU;
   const PAR = { ridge: 0.08, far: 0.22, mid: 0.5 };
   const LIT = ['#fff6d8', '#f0f4ff', '#ffe8b0'];
 
@@ -325,6 +325,14 @@
     R(g, '#3a3a3a', x - 8, 120, 3, 46); R(g, '#3a3a3a', x - 16, 162, 12, 2);
     g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(x + 6, 164, 5, 0, 7); g.arc(x + 21, 164, 5, 0, 7); g.fill();
   }
+  function crates(g, rnd, x) {
+    const P = ['#e8a020', '#c02020', '#40a030', '#f0d040', '#8a3aa0', '#e86020'];
+    for (let k = 0; k < 3; k++) {
+      const cx = x + (k % 2) * 16 + (k === 2 ? 8 : 0), cy = BASE_Y + 2 - (k === 2 ? 9 : 0), col = P[Math.floor(rnd() * P.length)];
+      R(g, '#8a6a40', cx, cy - 8, 15, 9); R(g, '#6a4e2e', cx, cy - 4, 15, 1); R(g, '#a8844e', cx, cy - 8, 15, 1);
+      for (let i = 0; i < 6; i++) { g.fillStyle = Y.shade(col, 0.85 + rnd() * 0.3); g.beginPath(); g.arc(cx + 2 + i * 2.2, cy - 9 - (i % 2), 1.8, 0, 7); g.fill(); }
+    }
+  }
   function lampPost(g, x) {
     R(g, '#2a3a2a', x - 1, 60, 3, BASE_Y + 14 - 60); R(g, '#2a3a2a', x - 3, BASE_Y + 8, 7, 6);
     R(g, '#2a3a2a', x - 4, 58, 9, 3); poly(g, '#2a3a2a', [x - 4, 58, x + 5, 58, x + 0.5, 52]);
@@ -419,6 +427,14 @@
     tent(g, rnd, 1140, 70, { sign: "YINZ T'S", c1: '#e8e8e8', c2: '#2a4a8a', cloth: '#2a4a8a', goods: GOODS.shirts });
     tent(g, rnd, 1420, 64, { sign: 'CANNOLI', c1: '#f4f4f0', c2: '#2a8a3a', cloth: '#c02020', goods: GOODS.cannoli });
     tent(g, rnd, 1700, 76, { sign: 'PRODUCE', c1: '#f0e0a0', c2: '#a04010', cloth: '#6a4a2a', goods: GOODS.produce });
+    // crates of produce out front, bunting between the lamps, Saturday shoppers
+    for (const x of [252, 530, 985, 1310, 1600, 1890]) crates(g, rnd, x);
+    const lamps = [];
+    for (let x = 120; x < 1960; x += 230) if (![1000, 1960].some((cx) => Math.abs(cx + 40 - x) < 70)) lamps.push(x);
+    for (let i = 0; i + 1 < lamps.length; i++) if (lamps[i + 1] - lamps[i] < 300) bunting(g, lamps[i] + 1, lamps[i + 1] + 1, 63, ['#ffb612', '#141414', '#f4f4f0'], 9);
+    baseShadow(g, 0, w);
+    for (const x of [30, 64, 96, 210, 330, 372, 470, 640, 668, 760, 905, 1120, 1176, 1265, 1455, 1488, 1560, 1735, 1780, 1860])
+      shopper(g, rnd, x, BASE_Y + 4 + Math.floor(rnd() * 3), { fade: 0.88 });
     foodTruck(g, 2120);
     for (let x = 2300; x < 3400; x += 150 + rnd() * 60) pallets(g, rnd, x);
     forklift(g, 2980);
@@ -447,6 +463,7 @@
     sky: buildSky(),
     layers: [{ c: buildRidge(), par: PAR.ridge }, { c: buildFar(), par: PAR.far }, { c: buildMid(), par: PAR.mid }],
     near: buildNear(),
+    grade: makeGrade({ top: 'rgba(255,190,110,0.14)', vig: 'rgba(30,16,0,0.22)' }),
     pigeons: [{ x: 260, y: 182 }, { x: 272, y: 188 }, { x: 900, y: 184 }, { x: 1600, y: 186 }, { x: 1612, y: 181 }, { x: 2600, y: 188 }, { x: 3200, y: 184 }, { x: 3900, y: 186 }],
     anim,
   });

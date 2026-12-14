@@ -13,12 +13,28 @@
     A.ctx = new AC();
     A.master = A.ctx.createGain(); A.master.gain.value = A.muted ? 0 : 0.8; A.master.connect(A.ctx.destination);
     A.sfxGain = A.ctx.createGain(); A.sfxGain.gain.value = 0.7; A.sfxGain.connect(A.master);
-    A.musGain = A.ctx.createGain(); A.musGain.gain.value = 0.32; A.musGain.connect(A.master);
+    A.musFilt = A.ctx.createBiquadFilter(); A.musFilt.type = 'lowpass'; A.musFilt.frequency.value = A.muffled ? 420 : 20000; A.musFilt.Q.value = 0.7;
+    A.musFilt.connect(A.master);
+    A.musGain = A.ctx.createGain(); A.musGain.gain.value = A.muffled ? 0.2 : 0.32; A.musGain.connect(A.musFilt);
     const len = A.ctx.sampleRate;
     A.noise = A.ctx.createBuffer(1, len, A.ctx.sampleRate);
     const d = A.noise.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     if (A.wanted) A.music(A.wanted, true);
+  };
+
+  // Muffle the music, as if it's coming through a wall (outside the bar). 'instant'
+  // snaps; otherwise it opens up over 'secs' seconds (the door swinging open).
+  A.muffle = function (on, instant, secs) {
+    A.muffled = !!on;
+    if (!A.ctx || !A.musFilt) return;
+    const t = A.ctx.currentTime, f = on ? 420 : 20000, gv = on ? 0.2 : 0.32;
+    A.musFilt.frequency.cancelScheduledValues(t); A.musGain.gain.cancelScheduledValues(t);
+    if (instant) { A.musFilt.frequency.setValueAtTime(f, t); A.musGain.gain.setValueAtTime(gv, t); return; }
+    A.musFilt.frequency.setValueAtTime(A.musFilt.frequency.value, t);
+    A.musFilt.frequency.exponentialRampToValueAtTime(f, t + (secs || 1));
+    A.musGain.gain.setValueAtTime(A.musGain.gain.value, t);
+    A.musGain.gain.linearRampToValueAtTime(gv, t + (secs || 1));
   };
 
   A.toggleMute = function () {
@@ -76,6 +92,7 @@
     hurt() { tone(300, 0.12, 'square', 0.15, 150); },
     stomp() { tone(60, 0.18, 'sine', 0.5, 30); },
     tick() { tone(1200, 0.03, 'square', 0.06); },
+    door() { tone(170, 0.45, 'sawtooth', 0.05, 240); tone(120, 0.3, 'triangle', 0.08, 150); noise(0.12, 0.35, 'lowpass', 500); },
   };
 
   A.sfx = function (name) {
@@ -157,6 +174,60 @@
       ],
       chords: [[52, 55, 59], [48, 52, 55], [55, 59, 62], [50, 54, 57]],
       drums: 'k...s...k.k.s..hk...s...k.k.s.ss',
+    },
+    // Stage 4: a quick tarantella in A minor
+    bloomfield: {
+      bpm: 150,
+      bass: [
+        45, 0, 0, 52, 0, 0, 45, 0, 0, 52, 0, 0, 45, 0, 52, 0,
+        38, 0, 0, 45, 0, 0, 38, 0, 0, 45, 0, 0, 38, 0, 45, 0,
+        40, 0, 0, 47, 0, 0, 40, 0, 0, 47, 0, 0, 40, 0, 44, 0,
+        45, 0, 0, 52, 0, 0, 45, 0, 0, 52, 0, 0, 40, 0, 44, 0,
+      ],
+      lead: [
+        76, -1, -1, 77, 76, 74, 72, -1, -1, 74, 72, 71, 69, -1, 72, -1,
+        74, -1, -1, 77, -1, -1, 81, -1, -1, 77, -1, -1, 74, -1, 77, -1,
+        76, -1, -1, 80, -1, -1, 83, -1, -1, 80, -1, -1, 76, -1, 74, -1,
+        72, -1, 71, -1, 72, -1, 74, -1, 72, -1, 71, -1, 69, -1, -1, -1,
+      ],
+      chords: [[57, 60, 64], [57, 62, 65], [56, 59, 64], [57, 60, 64]],
+      drums: 'k..h.hs..h.hk..h.hs..h.hk.hs.hs.',
+    },
+    // Stage 5: slow and spooky, D minor
+    cemetery: {
+      bpm: 92,
+      bass: [
+        38, 0, 0, 0, 0, 0, 0, 0, 38, 0, 0, 0, 37, 0, 0, 0,
+        34, 0, 0, 0, 0, 0, 0, 0, 34, 0, 0, 0, 33, 0, 0, 0,
+        31, 0, 0, 0, 0, 0, 0, 0, 31, 0, 0, 0, 34, 0, 0, 0,
+        33, 0, 0, 0, 0, 0, 0, 0, 33, 0, 0, 0, 37, 0, 0, 0,
+      ],
+      lead: [
+        74, -1, -1, -1, 77, -1, -1, -1, 76, -1, -1, -1, 73, -1, -1, -1,
+        70, -1, -1, -1, 74, -1, -1, -1, 69, -1, -1, -1, -1, -1, 0, 0,
+        67, -1, 70, -1, 74, -1, 79, -1, 77, -1, -1, -1, 74, -1, -1, -1,
+        73, -1, -1, -1, 76, -1, 79, -1, 81, -1, -1, -1, -1, -1, 0, 0,
+      ],
+      chords: [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]],
+      drums: 'k.......s.......k..k....s.....h.',
+    },
+    // Final stage: driving rock in E minor
+    bridge: {
+      bpm: 144,
+      bass: [
+        40, 0, 40, 0, 52, 0, 40, 0, 40, 0, 52, 0, 40, 0, 50, 0,
+        36, 0, 36, 0, 48, 0, 36, 0, 36, 0, 48, 0, 36, 0, 47, 0,
+        38, 0, 38, 0, 50, 0, 38, 0, 38, 0, 50, 0, 38, 0, 45, 0,
+        35, 0, 35, 0, 47, 0, 35, 0, 35, 0, 47, 0, 42, 0, 47, 0,
+      ],
+      lead: [
+        79, -1, -1, 78, -1, -1, 76, -1, 71, -1, -1, -1, 74, -1, 76, -1,
+        72, -1, -1, 71, -1, -1, 69, -1, 67, -1, -1, -1, 72, -1, 71, -1,
+        74, -1, -1, 76, -1, -1, 78, -1, 81, -1, -1, -1, 79, -1, 78, -1,
+        75, -1, -1, -1, 78, -1, -1, -1, 83, -1, -1, -1, -1, -1, 0, 0,
+      ],
+      chords: [[52, 55, 59], [48, 52, 55], [50, 54, 57], [47, 51, 54]],
+      drums: 'k.h.s.h.k.k.s.h.k.h.s.h.k.kss.s.',
     },
     title: {
       bpm: 104,

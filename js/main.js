@@ -21,8 +21,8 @@
   // dev shortcuts: ?stage=N  ?section=N  ?boss  ?god — jump straight into the action
   const qs = new URLSearchParams(location.search);
   if (qs.has('stage') || qs.has('boss') || qs.has('section')) {
-    const si = Math.max(0, Math.min(2, (+qs.get('stage') || 1) - 1));
-    const S = [Y.STAGE1, Y.STAGE2, Y.STAGE3][si];
+    const si = Math.max(0, Math.min(Y.STAGE_LIST().length - 1, (+qs.get('stage') || 1) - 1));
+    const S = Y.STAGE_LIST()[si];
     const sec = qs.has('boss') ? S.sections.length - 1 : (qs.has('section') ? Math.min(+qs.get('section') || 0, S.sections.length - 1) : -1);
     game.warpTo(si, sec, qs.has('god'));
   }

@@ -22,7 +22,7 @@
       'THE DINER IS OPEN. THE FIGHT IS ON.',
     ],
     storyTitle: ['SHARPSBURG', 'MAIN STREET, 2 A.M.'],
-    clearLine: 'NO MORE PICKLES. BUT HALF THE BARRELS ARE GONE.',
+    clearLine: 'PETE CRACKS: THE OLD MAN. THE RESERVOIR. SUNUP.',
     sections: [
       { at: 200, waves: [ // Main Street
         [['darlene', 'R'], ['jagoff', 'L'], ['hank', 'R']],

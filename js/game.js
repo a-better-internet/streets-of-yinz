@@ -24,7 +24,7 @@
     };
     return { P, at };
   }
-  const STAGES = Y.STAGE_LIST = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3, Y.STAGE4, Y.STAGE5, Y.STAGE6, Y.STAGE7, Y.STAGE8, Y.STAGE9, Y.STAGE10, Y.STAGE11, Y.STAGE12].filter(Boolean);
+  const STAGES = Y.STAGE_LIST = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3, Y.STAGE4, Y.STAGE5, Y.STAGE6, Y.STAGE7, Y.STAGE8, Y.STAGE9, Y.STAGE10, Y.STAGE11, Y.STAGE12, Y.STAGE13, Y.STAGE14].filter(Boolean);
   let curStage = 0;
   const STAGE = () => STAGES()[curStage];
   const bgCache = {};
@@ -711,12 +711,12 @@
       });
       // stage preview strip
       STAGES().forEach((st, i) => {
-        const x = 22 + (i % 4) * 111, y = 150 + Math.floor(i / 4) * 26, on = i === w.stage;
-        ctx.fillStyle = on ? '#ffb612' : '#3a3a4a'; ctx.fillRect(x - 2, y - 2, 104, 24);
-        ctx.fillStyle = st.swatch || '#202030'; ctx.fillRect(x, y, 100, 20);
-        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x, y + 9, 100, 11);
-        Y.signText(ctx, st.subtitle, x, y + 1, 100, 9, { col: '#ffffff', padY: 1 });
-        Y.signText(ctx, st.short || st.name, x, y + 10, 100, 10, { col: on ? '#ffb612' : '#e8e8f0', padY: 1, wrap: false });
+        const x = 16 + (i % 5) * 91, y = 140 + Math.floor(i / 5) * 25, on = i === w.stage;
+        ctx.fillStyle = on ? '#ffb612' : '#3a3a4a'; ctx.fillRect(x - 2, y - 2, 88, 24);
+        ctx.fillStyle = st.swatch || '#202030'; ctx.fillRect(x, y, 84, 20);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x, y + 9, 84, 11);
+        Y.signText(ctx, st.subtitle, x, y + 1, 84, 9, { col: '#ffffff', padY: 1 });
+        Y.signText(ctx, st.short || st.name, x, y + 10, 84, 10, { col: on ? '#ffb612' : '#e8e8f0', padY: 1, wrap: false });
       });
       Y.text(ctx, 'UP/DOWN: ROW   LEFT/RIGHT: CHANGE   ENTER: GO!   K: BACK', W / 2, 240, '#9a9aa8', 1, 'center');
       if ((this.frame >> 4) % 2) Y.text(ctx, 'PRESS ENTER TO WARP', W / 2, 254, '#ffb612', 1, 'center');
@@ -725,13 +725,13 @@
       const t = this.endT;
       ctx.fillStyle = '#07050f'; ctx.fillRect(0, 0, W, H);
       const lines = [
-        'THE SUN COMES UP OVER THE RESERVOIR.',
+        'THE SUN COMES UP OVER THE MON VALLEY.',
         '',
         'BOTH JAGGERBUSHES, BIG SAL, KEYTAR KENNY,',
         'BOCCE VITO, GRAVEDIGGER GUS, BIG RUSTY,',
-        'BRUNO, PICKLE PETE, DEMO DOM, THE HERMIT',
-        "AND VINYL VIC ARE SPLITTIN' A CELL BLOCK",
-        'DAHN AT THE COUNTY.',
+        'BRUNO, PICKLE PETE, DEMO DOM, THE HERMIT,',
+        "VINYL VIC AND ROAD RAGE RANDY ARE SPLITTIN'",
+        'A CELL BLOCK DAHN AT THE COUNTY.',
         '',
         'THE LOOT IS BACK IN EVERY NEIGHBORHOOD.',
         'STOSH BUYS A ROUND FER THE WHOLE CITY.',

@@ -80,6 +80,11 @@
     micSwing: A({ dur: 32, active: [14, 18], dmg: 12, kd: true, kb: 3.4, lift: 3.6, r: [6, 52], zr: [0, 84], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 6, depth: 14 }),
     accordionBash: A({ dur: 34, active: [15, 19], dmg: 10, stun: 26, r: [6, 34], pose: 'swing', wind: 'swingWind', sfx: 'bong', hs: 6 }),
     crowbarSwing: A({ dur: 30, active: [13, 17], dmg: 13, stun: 24, r: [6, 50], zr: [10, 86], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 7, depth: 14 }),
+    signSwing: A({ dur: 40, active: [18, 22], dmg: 11, kd: true, kb: 3, r: [8, 48], pose: 'swing', wind: 'swingWind', sfx: 'bong', hs: 6 }),
+    rebarSwing: A({ dur: 30, active: [13, 17], dmg: 9, stun: 24, r: [6, 46], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 5 }),
+    tireSwing: A({ dur: 30, active: [13, 17], dmg: 13, stun: 24, r: [6, 48], zr: [10, 86], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 7, depth: 14 }),
+    barSwing: A({ dur: 32, active: [14, 18], dmg: 14, kd: true, kb: 3.6, lift: 3.8, r: [6, 58], zr: [0, 86], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 7, depth: 14 }),
+    barSpin: A({ dmg: 10, kd: true, kb: 3.8, lift: 3.8, r: [-52, 52], zr: [0, 84], pose: 'spin', sfx: 'clang', hs: 5, depth: 15, omni: true }),
     staffSwing: A({ dur: 32, active: [14, 18], dmg: 12, stun: 26, r: [6, 58], zr: [10, 86], pose: 'swing', wind: 'swingWind', sfx: 'thwack', hs: 7, depth: 14 }),
     mtbRam: A({ dmg: 11, kd: true, kb: 4, lift: 4.2, r: [-4, 34], zr: [0, 48], pose: 'grab', sfx: 'crash', hs: 6, depth: 12 }),
   };
@@ -94,6 +99,9 @@
     record: { vx: 5.4, z: 32, spin: true, atk: { dmg: 8, stun: 20, sfx: 'slash', hs: 4 }, trail: 'rgba(200,200,220,0.25)' },
     nail: { vx: 7.4, z: 30, n: 3, spread: 7, atk: { dmg: 5, stun: 16, sfx: 'slash' }, trail: 'rgba(220,220,230,0.45)' },
     note: { vx: 3.2, z: 30, n: 2, spread: 10, wave: true, atk: { dmg: 7, stun: 20, sfx: 'tick', hs: 3 } },
+    mug: { arc: true, T: 40, vz: 2.0, grav: 0.17, z: 36, atk: { dmg: 8, stun: 22, sfx: 'thwack' } },
+    spraycan: { arc: true, T: 40, vz: 2.2, grav: 0.18, z: 38, atk: { dmg: 7, stun: 22, sfx: 'clang' } },
+    slag: { arc: true, T: 46, vz: 2.4, grav: 0.17, z: 40, atk: { dmg: 11, kd: true, kb: 2.8, lift: 3.2, sfx: 'thwack', hs: 5 } },
   };
   const THROWN_HIT = A({ dmg: 10, kd: true, kb: 3, lift: 3.4, sfx: 'hit', hs: 5 });
   // sitting astride a moped / motorbike, hands on the bars
@@ -1174,7 +1182,7 @@
         case 'floodWind': { // Brewmaster Bruno busts a fermenter: a wave of beer rolls the whole floor (jump it!)
           this.facing = sign(p.x - this.x) || f;
           this.tint = this.t % 6 < 3 ? '#ffe080' : null;
-          if (this.t === 1) G.bubble(this, choice(['FLOOD WARNING!', 'ON THE HOUSE!', 'IT\'S A KEG PARTY!']), 60);
+          if (this.t === 1) G.bubble(this, choice(C.floodLines || ['FLOOD WARNING!', 'ON THE HOUSE!', 'IT\'S A KEG PARTY!']), 60);
           if (this.t % 6 === 0 && this.t < 30) Y.Audio.sfx('tick');
           const waves = this.hp < this.maxHp * 0.5 ? [30, 62] : [30];
           const wi = waves.indexOf(this.t);
@@ -1182,7 +1190,7 @@
             Y.Audio.sfx('crash'); G.shakeIt(6);
             const b = G.bounds(), fromBack = wi === 1, dir = fromBack ? -this.facing : this.facing;
             const x0 = fromBack ? (dir > 0 ? b.l - 20 : b.r + 20) : this.x + this.facing * 26;
-            G.spawnProj({ kind: 'foam', x: x0, y: (Y.FLOOR_TOP + Y.FLOOR_BOT) / 2, z: 0, vx: dir * 3.4, team: 'enemy', pierce: true, life: 190, depth: (Y.FLOOR_BOT - Y.FLOOR_TOP) / 2 + 4,
+            G.spawnProj({ kind: 'foam', lava: C.floodKind === 'lava', x: x0, y: (Y.FLOOR_TOP + Y.FLOOR_BOT) / 2, z: 0, vx: dir * 3.4, team: 'enemy', pierce: true, life: 190, depth: (Y.FLOOR_BOT - Y.FLOOR_TOP) / 2 + 4,
               atk: A({ dmg: 11, kd: true, kb: 3.4, lift: 4.2, sfx: 'crash', hs: 5 }) });
           }
           if (this.t >= waves[waves.length - 1] + 26) { this.set('idle'); this.cool = 20; }
@@ -1526,6 +1534,16 @@
         ctx.fillStyle = '#b02a1a'; ctx.fillRect(-4, -7, 2, 2); ctx.fillRect(2, -7, 2, 2); ctx.fillRect(-1, -5, 2, 2);
         ctx.fillStyle = '#a86020'; ctx.fillRect(-10, -10, 20, 2);
         break;
+      case 'jumbo': // fried jumbo (bologna) on white bread
+        ctx.fillStyle = '#e8d4a8'; ctx.fillRect(-8, -9, 16, 3); ctx.fillRect(-8, -3, 16, 3);
+        ctx.fillStyle = '#d87a8a'; ctx.fillRect(-9, -6, 18, 3); ctx.fillStyle = '#8a3a2a'; ctx.fillRect(-9, -5, 18, 1);
+        ctx.fillStyle = '#f0c020'; ctx.fillRect(-5, -6, 6, 1); ctx.fillStyle = '#c8a060'; ctx.fillRect(-8, -10, 16, 1);
+        break;
+      case 'chipchop': // chipped chopped ham in a deli wrap
+        ctx.fillStyle = '#f4f0e4'; ctx.fillRect(-9, -6, 18, 6); ctx.fillStyle = '#e8a0a8'; ctx.fillRect(-7, -9, 14, 4);
+        ctx.fillStyle = '#d07880'; for (let k = -6; k < 7; k += 3) ctx.fillRect(k, -8, 2, 1);
+        ctx.fillStyle = '#c02a2a'; ctx.fillRect(-9, -4, 18, 1);
+        break;
       case 'pop': // glass bottle of pop
         ctx.fillStyle = '#7a3a12'; ctx.fillRect(-2, -12, 4, 12); ctx.fillRect(-1, -15, 2, 3);
         ctx.fillStyle = '#e8e0c0'; ctx.fillRect(-2, -8, 4, 3); ctx.fillStyle = '#c02020'; ctx.fillRect(-1, -16, 2, 1);
@@ -1542,7 +1560,7 @@
   class Prop {
     constructor(type, x, y, drop) {
       this.type = type; this.x = x; this.y = y; this.z = 0; this.drop = drop; this.team = 'prop';
-      this.hp = type === 'crate' || type === 'keg' || type === 'amp' || type === 'toolbox' || type === 'toilet' || type === 'bin' || type === 'stump' ? 2 : 1; this.flash = 0; this.shk = 0; this.remove = false; this.state = 'idle';
+      this.hp = type === 'crate' || type === 'keg' || type === 'amp' || type === 'drum' || type === 'turntable' || type === 'toolbox' || type === 'toilet' || type === 'bin' || type === 'stump' ? 2 : 1; this.flash = 0; this.shk = 0; this.remove = false; this.state = 'idle';
       this.h = 40; this.w = type === 'crate' ? 12 : 9; // tall hit area so punches connect
     }
     hittable() { return !this.remove; }
@@ -1555,7 +1573,8 @@
       const cols = { trash: ['#8a9098', '#6a7078', '#c8ccd0'], news: ['#2a5ab0', '#e8e8e8', '#1a3a80'], crate: ['#a8743a', '#8a5a28', '#c89050'], barrel: ['#ff6a10', '#f4f4f4'],
         produce: ['#a8743a', '#d82a1a', '#3a9a2a'], icebox: ['#2a6aa0', '#e8f4ff', '#8fb0c4'], keg: ['#9aa2aa', '#c8d0d8', '#e0a020'], amp: ['#1a1a1a', '#c8b070', '#3a3a3a'],
         planter: ['#a8a090', '#c02424', '#3a8a3a', '#5a3a1e'], toolbox: ['#c02424', '#9aa0a8', '#2a2a2a'], urn: ['#6a6a62', '#8a8a80', '#5a3a1e', '#a03060'],
-        toilet: ['#f4f4f0', '#e8b0c0', '#c8ccd2'], bin: ['#8a5a30', '#141418', '#e04020', '#40a0e0'], stump: ['#5a3a20', '#c89a60', '#4a7a3a'] }[this.type];
+        toilet: ['#f4f4f0', '#e8b0c0', '#c8ccd2'], bin: ['#8a5a30', '#141418', '#e04020', '#40a0e0'], stump: ['#5a3a20', '#c89a60', '#4a7a3a'],
+        drum: ['#7a3a1a', '#3a1e10', '#c87a30'], turntable: ['#2a2a2e', '#c03020', '#e8c040'] }[this.type];
       G.debris(this.x, this.y, 12, cols, 12);
       if (this.type === 'trash') G.debris(this.x, this.y, 10, ['#e8e0c0', '#7a6a50', '#4a8a3a'], 6);
       if (this.drop) G.dropItem(this.drop[0], this.drop[1], this.x, this.y + 2, null, 12);
@@ -1628,6 +1647,14 @@
           ctx.strokeStyle = C('#9a6a38'); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.ellipse(x, y - 13, 6, 1.8, 0, 0, 7); ctx.stroke();
           R('#4a7a3a', -10, -8, 3, 7); R('#5a8a3a', -11, -4, 3, 4);
           break;
+        case 'drum': // rusty 55-gallon drum
+          R('#3a1e10', -8, -22, 16, 22); R('#7a3a1a', -7, -22, 12, 22); R('#9a5a2a', -5, -22, 3, 22); R('#3a1e10', -8, -15, 16, 1); R('#3a1e10', -8, -7, 16, 1);
+          R('#5a2a14', -8, -24, 16, 2); R('#c87a30', 1, -12, 3, 2);
+          break;
+        case 'turntable': // listening-station turntable cart
+          R('#2a2a2e', -11, -16, 22, 16); R('#4a4a52', -10, -15, 20, 2); R('#1a1a1e', -9, -20, 18, 4); R('#141414', -7, -21, 11, 2); R('#c8ccd2', 5, -22, 1, 3);
+          for (let i = 0; i < 6; i++) R(['#c03020', '#e8c040', '#2a5aa0'][i % 3], -9 + i * 3, -11, 2, 9);
+          break;
         case 'amp': // guitar amp
           R('#1a1a1a', -10, -22, 20, 22); R('#3a3a3a', -8, -16, 16, 14); R('#c8b070', -9, -21, 18, 3);
           for (let i = 0; i < 4; i++) R('#2a2a2a', -8, -14 + i * 3, 16, 1);
@@ -1666,6 +1693,14 @@
         for (let k = -7; k < 9; k += 4) R('#a07a10', k, -14, 2, 12);
         for (let k = -8; k < 9; k += 2) R(k % 4 ? '#141418' : '#2a2a30', k, -22, 2, 6);
         R('#e04020', -3, -23, 4, 2); R('#40a0e0', 4, -22, 3, 1); break;
+      case 'ingot': // pig iron, still warm
+        R('#2a1a14', -12, -9, 24, 9); R('#5a3a2a', -11, -8, 22, 7); R('#7a5038', -10, -8, 20, 2); R('#ff7a20', -8, -3, 16, 1); R('#3a2418', -4, -8, 1, 7); R('#3a2418', 4, -8, 1, 7); break;
+      case 'girder': // short length of rusted I-beam
+        R('#3a1e10', -18, -12, 36, 3); R('#3a1e10', -18, -3, 36, 3); R('#5a3018', -2, -10, 4, 7); R('#8a4a22', -18, -12, 36, 1); R('#8a4a22', -18, -3, 36, 1);
+        for (let k = -15; k < 18; k += 6) R('#2a140a', k, -11, 1, 1); R('#a86a30', -10, -12, 6, 1); break;
+      case 'scrap': // tangle of scrap metal
+        g.strokeStyle = '#6a4a30'; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, -2); g.lineTo(8, -16); g.moveTo(-6, -16); g.lineTo(12, -3); g.moveTo(-14, -9); g.lineTo(14, -10); g.stroke();
+        R('#4a3a30', -8, -8, 14, 6); R('#8a6a4a', -7, -8, 12, 1); R('#9aa0a8', 2, -14, 6, 4); break;
       case 'speaker': // PA speaker cabinet
         R('#0c0c0c', -11, -30, 22, 30); R('#2a2a2a', -10, -29, 20, 28);
         g.fillStyle = '#141414'; g.beginPath(); g.arc(0, -10, 7, 0, 7); g.fill(); g.fillStyle = '#4a4a4a'; g.beginPath(); g.arc(0, -10, 3, 0, 7); g.fill();
@@ -1691,7 +1726,8 @@
       if (this.z <= 0) {
         this.remove = true; G.shakeIt(5); Y.Audio.sfx(this.wtype === 'branch' || this.wtype === 'rock' ? 'thud' : 'crash'); G.dust(this.x - 10, this.y); G.dust(this.x + 10, this.y);
         const cols = { door: ['#8a5a30', '#c8a070', '#e8e0d0'], toilet: ['#f4f4f0', '#c8ccd2', '#a8d0e0'], sink: ['#e8e4dc', '#c8ccd2', '#9aa0a8'], branch: ['#4a3020', '#3a6a2a', '#6a8a3a'],
-          rock: ['#7a7a70', '#5a5a52', '#4a6a3a'], crate: ['#d0a020', '#1a1a1a', '#e04020'], speaker: ['#1a1a1a', '#3a3a3a', '#c8b070'] }[this.wtype] || ['#9aa0a8', '#555555'];
+          rock: ['#7a7a70', '#5a5a52', '#4a6a3a'], crate: ['#d0a020', '#1a1a1a', '#e04020'], speaker: ['#1a1a1a', '#3a3a3a', '#c8b070'],
+          ingot: ['#5a3a2a', '#ff7a20', '#2a1a14'], girder: ['#5a3018', '#8a4a22', '#3a1e10'], scrap: ['#6a4a30', '#9aa0a8', '#4a3a30'] }[this.wtype] || ['#9aa0a8', '#555555'];
         G.debris(this.x, this.y, 4, cols, 14);
         if (this.wtype === 'crate') for (let k = 0; k < 3; k++) G.spawnProj({ kind: 'weapon', wtype: 'record', x: this.x, y: this.y, z: 6, vx: rand(-2.5, 2.5), vy: rand(-0.6, 0.6), vz: rand(1.5, 2.6), grav: 0.2, team: 'none', spin: true, life: 60 });
       }
@@ -1707,7 +1743,7 @@
       if (this.t > this.life || this.x < G.camX - 90 || this.x > G.camX + Y.W + 90) { this.remove = true; return; }
       if (this.kind === 'shock' && this.t % 4 === 0) G.dust(this.x, this.y, true);
       if (this.kind === 'roll' && this.t % 8 === 0) G.dust(this.x - sign(this.vx) * 6, this.y, true);
-      if (this.kind === 'foam' && this.t % 3 === 0) G.debris(this.x + rand(-6, 6), this.y + rand(-this.depth, this.depth), 4, ['#fff8e0', '#f0c040', '#e8a020'], 1);
+      if (this.kind === 'foam' && this.t % 3 === 0) G.debris(this.x + rand(-6, 6), this.y + rand(-this.depth, this.depth), 4, this.lava ? ['#fff0a0', '#ff8020', '#c02a10'] : ['#fff8e0', '#f0c040', '#e8a020'], 1);
       const targets = this.team === 'enemy' ? [G.player] : this.team === 'none' ? [] : G.enemies.concat(G.props);
       for (const t of targets) {
         if (this.hit.has(t) || !t.hittable()) continue;
@@ -1739,6 +1775,9 @@
       else if (this.wtype === 'cone') G.debris(this.x, this.y, this.z, ['#ff6a10', '#f4f4f4'], 6);
       else if (this.wtype === 'dirt') { Y.Audio.sfx('land'); G.debris(this.x, this.y, this.z, ['#5a3a1e', '#7a5430', '#3a2614'], 7); }
       else if (this.wtype === 'rivet') { Y.Audio.sfx('clang'); G.debris(this.x, this.y, this.z, ['#ffb040', '#ff6020', '#fff0a0'], 6); }
+      else if (this.wtype === 'mug') { Y.Audio.sfx('thwack'); G.debris(this.x, this.y, this.z, ['#c8ccd4', '#2a2a2a', '#6a3a1a'], 7); }
+      else if (this.wtype === 'spraycan') { Y.Audio.sfx('clang'); G.debris(this.x, this.y, this.z, ['#ff40a0', '#40e0ff', '#ffe040'], 10); }
+      else if (this.wtype === 'slag') { Y.Audio.sfx('thud'); G.debris(this.x, this.y, this.z, ['#3a3a3a', '#ff7a20', '#5a4a3a'], 9); }
       else if (this.wtype === 'lantern') { Y.Audio.sfx('glass'); G.debris(this.x, this.y, this.z, ['#ffd060', '#ff8020', '#c8ccd2'], 10); }
       else if (this.wtype) G.debris(this.x, this.y, this.z, ['#9aa0a8', '#555555', '#c99255'], 6);
     }
@@ -1796,14 +1835,15 @@
         ctx.save(); ctx.globalAlpha = Math.max(0, a);
         const top = sy - this.depth, bot = sy + this.depth;
         const R = (x1, x2, y, h) => ctx.fillRect(Math.round(Math.min(x1, x2)), Math.round(y), Math.round(Math.abs(x2 - x1)), Math.round(h));
-        ctx.fillStyle = 'rgba(232,160,32,0.28)'; R(sx - d * 70, sx - d * 20, top - 2, bot - top + 4); // wet wash behind the wave
-        ctx.fillStyle = 'rgba(255,248,224,0.35)'; for (let k = 0; k < 6; k++) R(sx - d * (30 + ((k * 23 + this.t * 2) % 40)), sx - d * (24 + ((k * 23 + this.t * 2) % 40)), top + k * (bot - top) / 6, 1);
+        const L = this.lava, P4 = L ? ['#7a1a08', '#e04a10', '#ffb040', '#fff0b0'] : ['#b86a10', '#e8a020', '#ffd050', '#fff8e0'];
+        ctx.fillStyle = L ? 'rgba(60,20,10,0.4)' : 'rgba(232,160,32,0.28)'; R(sx - d * 70, sx - d * 20, top - 2, bot - top + 4); // wet wash (or cooling crust) behind the wave
+        ctx.fillStyle = L ? 'rgba(255,120,40,0.4)' : 'rgba(255,248,224,0.35)'; for (let k = 0; k < 6; k++) R(sx - d * (30 + ((k * 23 + this.t * 2) % 40)), sx - d * (24 + ((k * 23 + this.t * 2) % 40)), top + k * (bot - top) / 6, 1);
         for (let yy = top; yy <= bot; yy += 3) { // back rows first so nearer rows overlap
           const ph = this.t * 0.35 + yy * 0.3, h = 15 + Math.sin(ph) * 3, fx = sx + d * Math.sin(ph * 0.7) * 2;
-          ctx.fillStyle = '#b86a10'; R(fx - d * 26, fx, yy - h * 0.55, h * 0.55);
-          ctx.fillStyle = '#e8a020'; R(fx - d * 20, fx, yy - h, h * 0.6);
-          ctx.fillStyle = '#ffd050'; R(fx - d * 12, fx - d * 2, yy - h + 2, 3);
-          ctx.fillStyle = '#fff8e0';
+          ctx.fillStyle = P4[0]; R(fx - d * 26, fx, yy - h * 0.55, h * 0.55);
+          ctx.fillStyle = P4[1]; R(fx - d * 20, fx, yy - h, h * 0.6);
+          ctx.fillStyle = P4[2]; R(fx - d * 12, fx - d * 2, yy - h + 2, 3);
+          ctx.fillStyle = P4[3];
           ctx.beginPath(); ctx.arc(Math.round(fx - d * 3), Math.round(yy - h), 5, 0, 7); ctx.fill();
           ctx.beginPath(); ctx.arc(Math.round(fx - d * 11), Math.round(yy - h + 1), 4, 0, 7); ctx.fill();
           ctx.beginPath(); ctx.arc(Math.round(fx + d * 2), Math.round(yy - h + 4), 3, 0, 7); ctx.fill();
@@ -1816,7 +1856,7 @@
         drawDropShape(ctx, this.wtype); ctx.restore(); return;
       }
       if (this.kind === 'roll') {
-        ctx.save(); ctx.translate(Math.round(sx), Math.round(sy - (this.wtype === 'log' ? 9 : 7))); ctx.rotate(this.rot);
+        ctx.save(); ctx.translate(Math.round(sx), Math.round(sy - (this.wtype === 'log' || this.wtype === 'tire' ? 9 : 7))); ctx.rotate(this.rot);
         Y.drawWeaponShape(ctx, this.wtype || 'cheese');
         ctx.restore();
         return;

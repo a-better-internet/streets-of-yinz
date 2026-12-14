@@ -1,87 +1,91 @@
 'use strict';
-// Stage 12 — HIGHLAND PARK RESERVOIR. Sunrise. Through the grand entrance, past the
-// Italian garden, around the reservoir to the old gatehouse — the final showdown.
+// Stage 12 — JERRY'S RECORDS. Out front on Murray Avenue, up the stairs (COME ON UP!),
+// then aisle after aisle of browser bins: the counter, rock A to Z, heavy metal and
+// punk, soul, blues and jazz, the teal new-arrival cards, soundtracks and classical by
+// the ladder, and the back corner where Vinyl Vic makes his stand.
 (function (Y) {
+  const G = Y.RECORDS_GEO;
   Y.STAGE12 = {
-    name: 'HIGHLAND PARK RESERVOIR',
-    short: 'THE RESERVOIR',
-    subtitle: 'FINAL STAGE',
-    theme: 'reservoir', length: 5400, music: 'reservoir', snow: false, swatch: '#e89a70',
-    difficulty: { dmg: 1.3, hp: 1.3, speed: 1.15, aggr: 1.3, cool: 0.78, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.78, special: 0.78 },
+    name: "JERRY'S RECORDS",
+    short: "JERRY'S RECORDS",
+    subtitle: 'STAGE 12',
+    theme: 'records', length: G.LEN, music: 'records', snow: false, swatch: '#c81e1a',
+    difficulty: { dmg: 1.28, hp: 1.28, speed: 1.14, aggr: 1.28, cool: 0.79, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.79, special: 0.79 },
     story: [
-      'SUNRISE. HIGHLAND PARK.',
+      'MONDAY MORNING. SQUIRREL HILL.',
       '',
-      'VINYL VIC KNEW THE WHOLE TRACK LISTING.',
-      '"THE OLD MAN" IS OLD MAN JAGGERBUSH,',
-      "BOSS JAGGERBUSH'S FATHER, THE BRAINS",
-      'BEHIND THE WHOLE OPERATION.',
+      "THE OLD MAN'S CASH IS STUFFED IN RECORD",
+      'SLEEVES, FILED AWAY IN A RECORD STORE',
+      'WITH A MILLION RECORDS IN IT.',
       '',
-      'HIS LIMO LEAVES THE RESERVOIR AT SUNUP.',
-      'THIS IS IT, STOSH. ONE LAST FIGHT.',
+      "VINYL VIC, THE GANG'S FENCE, IS UP THERE",
+      "WITH HIS CREW, PULLIN' 'EM OUT OF THE BINS.",
+      '',
+      'COME ON UP, STOSH.',
     ],
-    storyTitle: ['HIGHLAND PARK RESERVOIR', 'THE FINAL SHOWDOWN'],
-    clearLine: 'THE OLD MAN IS DONE. THE CITY IS YOURS, STOSH.',
+    storyTitle: ["JERRY'S RECORDS", 'SQUIRREL HILL'],
+    clearLine: "VIC SPILLS IT: THE OLD MAN'S HEADED FER THE PARKWAY.",
+    // Two places, one stage: the sidewalk out front, and (up the stairs) the store.
+    areas: [
+      { camMin: 0, camMax: G.EXT_END - 480, door: { x: G.DOOR_X, y: Y.BASE_Y + 10 } },
+      { camMin: G.INT_X, camMax: G.LEN - 480, indoor: true, enter: { x: G.INT_X + 60, y: Y.BASE_Y + 14 }, caption: ["JERRY'S RECORDS", 'COME ON UP!'] },
+    ],
     sections: [
-      { at: 160, waves: [ // the grand entrance
-        [['pam', 'R'], ['jagoff', 'L'], ['bertram', 'R']],
-        [['chip', 'R'], ['pam', 'L'], ['jagoffJr', 'R']],
+      { at: 150, waves: [ // out on the sidewalk
+        [['dave', 'R'], ['jagoff', 'L'], ['artie', 'R']],
+        [['pauline', 'R'], ['hank', 'L']],
       ] },
-      { at: 800, waves: [ // the Italian garden
-        [['bertram', 'R'], ['chip', 'L'], ['pam', 'R']],
-        [['angie', 'L'], ['nonno', 'R'], ['pam', 'R'], ['chip', 'L']],
+      { at: G.INT_X + 80, waves: [ // the counter
+        [['dave', 'R'], ['artie', 'R'], ['jagoffJr', 'R']],
+        [['pauline', 'R'], ['dave', 'R'], ['mikey', 'R']],
       ] },
-      { at: 1440, waves: [ // by the fountain
-        [['stelko', 'R'], ['bertram', 'L']],
-        [['pam', 'L'], ['chip', 'R'], ['raven', 'R'], ['darlene', 'L']],
+      { at: 1620, waves: [ // rock, A to Z
+        [['artie', 'R'], ['dave', 'L'], ['rhonda', 'R']],
+        [['pauline', 'L'], ['dave', 'R'], ['artie', 'R'], ['mikey', 'L']],
       ] },
-      { at: 2100, waves: [ // the reservoir promenade
-        [['chip', 'R'], ['chip', 'L'], ['pam', 'R']],
-        [['terry', 'L'], ['bertram', 'R'], ['skyler', 'R'], ['pam', 'L']],
+      { at: 2400, waves: [ // soul, blues, jazz
+        [['artie', 'R'], ['pauline', 'L'], ['dave', 'R']],
+        [['moe', 'L'], ['dave', 'R'], ['artie', 'R'], ['pauline', 'L']],
       ] },
-      { at: 2800, waves: [
-        [['pam', 'R'], ['pam', 'L'], ['bertram', 'R']],
-        [['moe', 'R'], ['greg', 'L'], ['chip', 'R'], ['biker', 'L']],
+      { at: 3080, waves: [ // new arrivals
+        [['dave', 'R'], ['dave', 'L'], ['artie', 'R']],
+        [['hank', 'L'], ['pauline', 'R'], ['artie', 'R'], ['dave', 'L']],
       ] },
-      { at: 3460, waves: [
-        [['chip', 'R'], ['bertram', 'L'], ['carl', 'R']],
-        [['tony', 'L'], ['pam', 'R'], ['rick', 'R'], ['chip', 'L']],
+      { at: 3700, waves: [ // soundtracks & classical
+        [['artie', 'R'], ['dave', 'L'], ['bertram', 'R']],
+        [['stelko', 'L'], ['dave', 'R'], ['pauline', 'R'], ['kevin', 'L']],
       ] },
-      { at: 4140, waves: [
-        [['terry', 'R'], ['bertram', 'L'], ['pam', 'R']],
-        [['stelko', 'L'], ['chip', 'R'], ['pam', 'R'], ['bertram', 'L'], ['skyler', 'R']],
-      ] },
-      { at: 4880, boss: true }, // the gatehouse
+      { at: 4440, boss: true }, // the back corner
     ],
     props: [
-      ['planter', 320, 186, ['food', 'coffee']],
-      ['urn', 660, 186, ['weapon', 'golfclub']],
-      ['planter', 980, 187, ['food', 'pancakes']],
-      ['urn', 1320, 186, ['food', 'cash']],
-      ['planter', 1660, 186, ['food', 'coffee']],
-      ['trash', 2040, 188, ['weapon', 'plate']],
-      ['trash', 2440, 186, ['food', 'pancakes']],
-      ['trash', 2840, 186, ['food', 'towel']],
-      ['trash', 3260, 187, ['food', 'coffee']],
-      ['trash', 3640, 186, ['weapon', 'golfclub']],
-      ['trash', 4020, 186, ['food', 'pancakes']],
-      ['trash', 4500, 187, ['food', 'sammich']],
-      ['planter', 5200, 186, ['food', 'pancakes']],
+      ['trash', 230, 186, ['food', 'coffee']],
+      ['crate', 480, 190, ['weapon', 'record']],
+      ['bin', 1300, 188, ['food', 'pizza']],
+      ['bin', 1760, 186, ['weapon', 'micstand']],
+      ['crate', 2100, 190, ['food', 'cash']],
+      ['bin', 2560, 186, ['food', 'pierogi']],
+      ['bin', 2900, 187, ['weapon', 'record']],
+      ['crate', 3260, 186, ['food', 'towel']],
+      ['bin', 3560, 188, ['food', 'pop']],
+      ['crate', 3940, 186, ['weapon', 'crate']],
+      ['bin', 4240, 187, ['food', 'pizza']],
+      ['turntable', 4800, 186, ['food', 'kielbasa']],
     ],
     items: [
-      ['weapon', 'pipe', 380, 240],
-      ['weapon', 'golfclub', 1140, 246],
-      ['weapon', 'bat', 1900, 238],
-      ['weapon', 'plate', 2700, 244],
-      ['weapon', 'chair', 3400, 240],
-      ['weapon', 'maul', 4400, 236],
+      ['weapon', 'record', 380, 240],
+      ['weapon', 'micstand', 1400, 246],
+      ['weapon', 'record', 2000, 238],
+      ['weapon', 'accordion', 2700, 244],
+      ['weapon', 'crate', 3400, 240],
+      ['weapon', 'record', 4100, 236],
     ],
     boss: {
-      id: 'elder',
+      id: 'vic',
       lines: [
-        ['OLD MAN JAGGERBUSH', 'SO YOU\'RE THE YINZER WHO\'S BEEN RUINING MY WEEK.'],
-        ['OLD MAN JAGGERBUSH', 'MY BOY, MY BREWER, MY PICKLE MAN... ALL BESTED BY A FELLOW IN A TOBOGGAN.'],
-        ['STOSH', "THE LOOT GOES BACK TO THE NEIGHBORHOODS, PAPPY. ALL OF IT."],
-        ['OLD MAN JAGGERBUSH', 'BERTRAM, MY DRIVER! ...VERY WELL. I\'LL PLAY THROUGH. FORE!'],
+        ['VINYL VIC', "WE'RE CLOSED FER INVENTORY, MAN. COME BACK SATURDAY."],
+        ['STOSH', "I'M NOT HERE TO BROWSE, VIC."],
+        ['VINYL VIC', "A MILLION RECORDS IN HERE, AND YOU WANNA BE THE B-SIDE?"],
+        ['VINYL VIC', "LET'S SEE IF YOU CAN KEEP UP WITH THE BEAT!"],
       ],
     },
   };

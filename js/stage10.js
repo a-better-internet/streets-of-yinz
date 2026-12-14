@@ -1,86 +1,91 @@
 'use strict';
-// Stage 10 — FRICK PARK. Golden hour on the nature trails: down into Fern Hollow,
-// along the creek, up the old stone steps, to the Hermit's camp in the clearing.
+// Stage 10 — CONSTRUCTION JUNCTION. Saturday afternoon inside the salvage warehouse:
+// doors, windows, plumbing, lighting, lumber, cabinets, up the forklift ramp and out
+// to the loading dock.
 (function (Y) {
   Y.STAGE10 = {
-    name: 'FRICK PARK',
-    short: 'FRICK PARK',
+    name: 'CONSTRUCTION JUNCTION',
+    short: 'CONST. JUNCTION',
     subtitle: 'STAGE 10',
-    theme: 'frick', length: 5400, music: 'frick', snow: false, swatch: '#5a8a34',
-    slope: [[1500, 2100, 0.2], [3260, 3860, -0.2]], // down into the hollow, up the far side
-    difficulty: { dmg: 1.25, hp: 1.27, speed: 1.13, aggr: 1.27, cool: 0.8, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.8, special: 0.8 },
+    theme: 'junction', length: 5200, music: 'junction', snow: false, swatch: '#e8780c',
+    slope: [[3760, 3980, -0.2]], // the forklift ramp up to the back half
+    difficulty: { dmg: 1.25, hp: 1.25, speed: 1.12, aggr: 1.25, cool: 0.8, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.8, special: 0.8 },
     story: [
-      'SUNDAY. GOLDEN HOUR. FRICK PARK.',
+      'SATURDAY AFTERNOON. POINT BREEZE.',
       '',
-      "DOM SAYS THE REST OF THE OLD MAN'S LOOT",
-      'IS BURIED DEEP IN FERN HOLLOW, GUARDED',
-      'BY A HERMIT WHO HASN\'T LEFT THE WOODS',
-      'SINCE THE STEELERS PLAYED AT THREE RIVERS.',
+      "THE OLD MAN'S LIMO WAS RIDIN' TOO LOW.",
+      'BERTRAM DUMPED THE HEAVY BARRELS AT A',
+      'SALVAGE WAREHOUSE, BEHIND A WALL OF OLD',
+      'DOORS AND TOILETS.',
       '',
-      'THE TRAILS ARE FULL OF RUNNERS, BIRDERS,',
-      'AND MOUNTAIN BIKERS. NONE OF THEM FRIENDLY.',
+      'DEMO DOM RUNS THE LOADING DOCK. HE TEARS',
+      'DOWN HOUSES FER FUN AND KEEPS THE GOOD STUFF.',
+      '',
+      'MIND THE RACKS. THINGS FALL OFF.',
     ],
-    storyTitle: ['FRICK PARK', 'THE NATURE TRAILS'],
-    clearLine: 'THE HERMIT TALKS: THE MONEY IS IN THE RECORD STACKS.',
+    storyTitle: ['CONSTRUCTION JUNCTION', 'THE SALVAGE WAREHOUSE'],
+    clearLine: "DOM'S DEMOLISHED. THE REST IS HID IN FRICK PARK.",
     sections: [
-      { at: 200, waves: [ // the nature center
-        [['trina', 'R'], ['bob', 'L'], ['jagoff', 'R']],
-        [['dustin', 'R'], ['trina', 'L'], ['bob', 'R']],
+      { at: 200, waves: [ // checkout
+        [['ruth', 'R'], ['jagoff', 'L'], ['phil', 'R']],
+        [['larry', 'R'], ['jagoffJr', 'L'], ['ruth', 'L']],
       ] },
-      { at: 820, waves: [ // into the woods
-        [['bob', 'R'], ['trina', 'L'], ['dustin', 'R']],
-        [['raven', 'L'], ['trina', 'R'], ['bob', 'R'], ['pam', 'L']],
+      { at: 760, waves: [ // the doors aisle
+        [['phil', 'R'], ['larry', 'L']],
+        [['ruth', 'L'], ['phil', 'R'], ['hank', 'R'], ['larry', 'L']],
       ] },
-      { at: 1500, waves: [ // down into the hollow
-        [['dustin', 'R'], ['dustin', 'L'], ['trina', 'R']],
-        [['bob', 'L'], ['ghoul', 'R'], ['trina', 'R'], ['dustin', 'L']],
+      { at: 1400, waves: [ // windows & stained glass
+        [['larry', 'R'], ['ruth', 'L'], ['carol', 'R']],
+        [['phil', 'L'], ['phil', 'R'], ['darlene', 'R']],
       ] },
-      { at: 2300, waves: [ // the creek and the footbridge
-        [['bob', 'R'], ['trina', 'L'], ['carl', 'R']],
-        [['stelko', 'L'], ['bob', 'R'], ['dustin', 'R'], ['trina', 'L']],
+      { at: 2060, waves: [ // plumbing: the toilet-seat wall
+        [['ruth', 'R'], ['ruth', 'L'], ['phil', 'R']],
+        [['terry', 'L'], ['larry', 'R'], ['ruth', 'R'], ['mikey', 'L']],
       ] },
-      { at: 3100, waves: [
-        [['trina', 'R'], ['trina', 'L'], ['bob', 'R']],
-        [['dustin', 'L'], ['digger', 'R'], ['bob', 'R'], ['trina', 'L']],
+      { at: 2860, waves: [ // lighting
+        [['phil', 'R'], ['larry', 'L'], ['raven', 'R']],
+        [['stelko', 'L'], ['ruth', 'R'], ['phil', 'R'], ['larry', 'L']],
       ] },
-      { at: 3800, waves: [ // up the stone steps
-        [['dustin', 'R'], ['bob', 'L'], ['trina', 'R']],
-        [['tony', 'L'], ['dustin', 'R'], ['trina', 'R'], ['bob', 'L']],
+      { at: 3480, waves: [ // lumber racks
+        [['larry', 'R'], ['larry', 'L'], ['ruth', 'R']],
+        [['phil', 'L'], ['rick', 'R'], ['larry', 'R'], ['ruth', 'L']],
       ] },
-      { at: 4300, waves: [ // the meadow
-        [['trina', 'R'], ['dustin', 'L'], ['bob', 'R'], ['raven', 'L']],
+      { at: 4120, waves: [ // cabinets & hardware, up the ramp
+        [['ruth', 'R'], ['phil', 'L'], ['larry', 'R']],
+        [['terry', 'L'], ['phil', 'R'], ['ruth', 'R'], ['larry', 'L']],
       ] },
-      { at: 4760, boss: true }, // the Hermit's camp
+      { at: 4640, boss: true }, // the loading dock
     ],
     props: [
-      ['trash', 340, 187, ['food', 'apple']],
-      ['stump', 700, 186, ['weapon', 'branch']],
-      ['stump', 1100, 188, ['food', 'trailmix']],
-      ['stump', 1640, 186, ['food', 'cash']],
-      ['stump', 2000, 190, ['weapon', 'pinecone']],
-      ['stump', 2460, 186, ['food', 'pbj']],
-      ['stump', 2900, 187, ['food', 'towel']],
-      ['stump', 3340, 186, ['weapon', 'branch']],
-      ['stump', 3700, 188, ['food', 'apple']],
-      ['stump', 4180, 186, ['food', 'pierogi']],
-      ['stump', 4500, 187, ['food', 'trailmix']],
-      ['stump', 5100, 186, ['food', 'pbj']],
+      ['crate', 360, 186, ['food', 'coffee']],
+      ['toilet', 700, 188, ['weapon', 'toiletseat']],
+      ['trash', 1060, 187, ['food', 'donut']],
+      ['crate', 1500, 186, ['weapon', 'crowbar']],
+      ['toilet', 1960, 186, ['food', 'cash']],
+      ['toilet', 2240, 190, ['weapon', 'plunger']],
+      ['toolbox', 2600, 186, ['food', 'hotdog']],
+      ['crate', 3000, 186, ['food', 'towel']],
+      ['crate', 3440, 187, ['weapon', 'lumber']],
+      ['toolbox', 3700, 186, ['food', 'pierogi']],
+      ['toilet', 4300, 187, ['food', 'pizza']],
+      ['crate', 4980, 186, ['food', 'pop']],
     ],
     items: [
-      ['weapon', 'branch', 460, 240],
-      ['weapon', 'pinecone', 1240, 246],
-      ['weapon', 'stick', 1900, 238],
-      ['weapon', 'branch', 2700, 244],
-      ['weapon', 'shovel', 3560, 240],
-      ['weapon', 'pinecone', 4100, 236],
+      ['weapon', 'toiletseat', 420, 240],
+      ['weapon', 'plunger', 1160, 246],
+      ['weapon', 'lumber', 1900, 238],
+      ['weapon', 'toiletseat', 2400, 250],
+      ['weapon', 'crowbar', 3200, 244],
+      ['weapon', 'pipe', 3600, 240],
+      ['weapon', 'wrench', 4400, 236],
     ],
     boss: {
-      id: 'hermit',
+      id: 'dom',
       lines: [
-        ['THE HERMIT', 'HALT. YOU STAND IN FERN HOLLOW. FEW WHO ENTER EVER FIND THE BUS STOP AGAIN.'],
-        ['STOSH', "I'M JUST HERE FER THE LOOT, BUDDY."],
-        ['THE HERMIT', 'THE OLD MAN PAYS ME IN TRAIL MIX AND SILENCE. I WILL NOT BETRAY HIM.'],
-        ['THE HERMIT', 'THE FOREST FIGHTS WITH ME!'],
+        ['DEMO DOM', "WE'RE CLOSED, PAL. DONATIONS ONLY TILL FOUR."],
+        ['STOSH', "I'M HERE FER WHAT WAS IN PETE'S BARRELS."],
+        ['DEMO DOM', "EVERYTHING IN HERE GOT A SECOND LIFE. EXCEPT YOU."],
+        ['DEMO DOM', 'TIME FER A GUT REHAB!'],
       ],
     },
   };

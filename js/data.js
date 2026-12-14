@@ -287,6 +287,45 @@
       sleeves: 'long', sleeveColor: '#5a2a7a', pants: '#1a1a1e', shoes: '#f4f4f4', shoeSole: '#c02020', torso: 'furcoat', chain: true, rings: true,
       head: { hair: 'pomp', hairColor: '#1a1a1a', shades: true, stache: true, stacheColor: '#1a1a1a', headphones: true, phonesColor: '#c02020', phonesAccent: '#f4f4f4' },
     },
+    // ---- Squirrel Hill Tunnel
+    connie: {
+      scale: 0.98, bulk: 0.94, skin: '#e8b898', shirt: '#2a3a5a', inner: '#f4f0e8', sleeves: 'long', torso: 'jacket', pants: '#2a3a5a', shoes: '#f4f4f4', shoeSole: '#c8c8c8',
+      head: { hair: 'ponytail', hairColor: '#5a3418', lipstick: true, lashes: true, earring: true, glasses: true },
+    },
+    roy: {
+      scale: 1.06, bulk: 1.12, belly: 0.7, skin: '#d8a078', shirt: '#6a6a6a', vest: '#e8ff30', vestStyle: 'pockets', sleeves: 'long', torso: 'vest', pants: '#3a4a6a', shoes: '#6a4a2a',
+      gloves: '#c8a050', belt: '#2a1a0c',
+      head: { hair: 'buzz', hairColor: '#4a3020', hat: 'hardhat', hatColor: '#f4f4f0', beard: true, beardColor: '#6a4a2a', shades: true },
+    },
+    lou: {
+      scale: 1.0, bulk: 1.0, skin: '#f0c8a8', shirt: '#1a1a1a', sleeves: 'long', torso: 'leather', pants: '#2a2a34', shoes: '#141414', gloves: '#1a1a1a', kneePatch: '#3a3a3a',
+      head: { hair: 'slick', hairColor: '#2a1a10', hat: 'helmet', hatColor: '#c02020', shades: true, stubble: true },
+    },
+    randy: {
+      scale: 1.56, bulk: 1.45, belly: 1.2, skin: '#e8a888', shirt: '#c02a2a', sleeves: 'long', torso: 'flannel', pants: '#3a4a6a', shoes: '#6a4a20',
+      gloves: '#8a5a2a', tattoo: '#2a3a5a', belt: '#2a1a0c',
+      head: { hair: 'mullet', hairColor: '#8a5a2a', hat: 'cap', hatColor: '#1a1a1a', capLogo: '#ffb612', backwards: true, shades: true, stache: true, stacheColor: '#8a5a2a' },
+    },
+    // ---- Carrie Furnace
+    sasha: {
+      scale: 0.97, bulk: 0.9, skin: '#c88a5a', shirt: '#3a7a5a', sleeves: 'long', torso: 'hoodie', pants: '#2a2a2a', shoes: '#f4f4f4', shoeSole: '#ff40a0', gloves: '#1a1a1a',
+      stains: '#ff40a0',
+      head: { hair: 'long', hairColor: '#1a1a1a', hat: 'beanie', hatColor: '#ff40a0', lashes: true, earring: true },
+    },
+    scott: {
+      scale: 1.02, bulk: 1.02, skin: '#e8b898', shirt: '#5a6a4a', sleeves: 'long', torso: 'hoodie', pants: '#4a4a3a', shoes: '#3a2a1a', gloves: '#c8a050', kneePatch: '#6a6a5a',
+      head: { hair: 'buzz', hairColor: '#6a4a2a', hat: 'beanie', hatColor: '#3a3a3a', stubble: true },
+    },
+    sid: {
+      scale: 1.14, bulk: 1.35, belly: 0.9, skin: '#d89a74', shirt: '#4a4a4a', coat: '#b8bcc4', fur: '#9aa0a8', inner: '#3a3a3a', sleeves: 'long', sleeveColor: '#b8bcc4', torso: 'longcoat',
+      pants: '#2a2a2a', shoes: '#2a1a0c', gloves: '#c8a050',
+      head: { hair: 'bald', hairColor: '#3a2a1a', hat: 'hardhat', hatColor: '#c8ccd2', beard: true, beardColor: '#5a4a3a', glasses: true },
+    },
+    elderF: {
+      scale: 1.58, bulk: 1.38, belly: 1.15, skin: '#ecc0a0', shirt: '#1a1418', coat: '#b8bcc4', fur: '#8a8e96', inner: '#6a0e18',
+      sleeves: 'long', sleeveColor: '#b8bcc4', pants: '#18181c', shoes: '#0c0c0c', torso: 'furcoat', chain: true, rings: true, stains: '#3a3a3a',
+      head: { hair: 'slick', hairColor: '#e8e8e8', hat: 'tophat', stache: true, stacheColor: '#f0f0f0', glasses: true, cigar: true },
+    },
   };
 
   // ------------------------------------------------------------------ weapons
@@ -333,6 +372,16 @@
     micstand: { name: 'MIC STAND',      dmg: 14, reach: 50, uses: 8,  dur: 28, active: [11, 16], kd: true, sfx: 'clang', throwDmg: 0 },
     accordion: { name: 'ACCORDION',    dmg: 14, reach: 30, uses: 5,  dur: 28, active: [11, 16], kd: true, sfx: 'bong', throwDmg: 18 },
     crate:   { name: 'MILK CRATE',      dmg: 17, reach: 32, uses: 3,  dur: 30, active: [12, 17], kd: true, sfx: 'crash', throwDmg: 20 },
+    // Squirrel Hill Tunnel
+    tireiron: { name: 'TIRE IRON',      dmg: 14, reach: 36, uses: 10, dur: 24, active: [9, 13], kd: false, stun: 26, sfx: 'clang', throwDmg: 0 },
+    stopsign: { name: 'STOP/SLOW PADDLE', dmg: 13, reach: 50, uses: 7, dur: 28, active: [11, 16], kd: true, sfx: 'bong', throwDmg: 0 },
+    hubcap:  { name: 'HUBCAP',          dmg: 10, reach: 26, uses: 4,  dur: 18, active: [6, 9], kd: false, stun: 22, sfx: 'bong', throwDmg: 18 },
+    mug:     { name: 'TRAVEL MUG',      dmg: 8,  reach: 22, uses: 2,  dur: 16, active: [5, 8], kd: false, stun: 18, sfx: 'thwack', throwDmg: 14, shatter: true },
+    // Carrie Furnace
+    rebar:   { name: 'REBAR',           dmg: 14, reach: 48, uses: 9,  dur: 26, active: [10, 15], kd: false, stun: 26, sfx: 'clang', throwDmg: 0 },
+    spraycan: { name: 'SPRAY PAINT',    dmg: 7,  reach: 22, uses: 2,  dur: 16, active: [5, 8], kd: false, stun: 18, sfx: 'clang', throwDmg: 14, shatter: true },
+    slag:    { name: 'SLAG CHUNK',      dmg: 12, reach: 24, uses: 2,  dur: 20, active: [7, 10], kd: true, sfx: 'thwack', throwDmg: 20, shatter: true },
+    tapbar:  { name: 'TAPPING BAR',     dmg: 16, reach: 54, uses: 6,  dur: 30, active: [12, 17], kd: true, sfx: 'clang', throwDmg: 0 },
   };
   Y.WEAPONS.bottle.shatter = true;
 
@@ -363,6 +412,8 @@
     pbj: { name: 'PB&J', heal: 35 },
     pizza: { name: 'SLICE O\' PIZZA', heal: 40 },
     pop: { name: 'BOTTLE O\' POP', heal: 15 },
+    jumbo: { name: 'FRIED JUMBO SAMMICH', heal: 45 },
+    chipchop: { name: 'CHIPPED CHOPPED HAM', heal: 30 },
   };
 
   // ------------------------------------------------------------------ enemy roster
@@ -485,6 +536,24 @@
                 attacks: ['accordionBash', 'slap'], weapon: 'accordion', ranged: 'note', quips: ['IN HEAVEN THERE IS NO BEER!', 'OOM-PAH-PAH!', 'ROLL OUT THE BARREL, HON!'] },
     vic:      { name: 'VINYL VIC', style: 'vic', hp: 560, speed: 1.1, range: 42, aggr: 1, cool: [28, 66], score: 80000,
                 attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
+    // ---- Squirrel Hill Tunnel
+    connie:   { name: 'COMMUTER CONNIE', style: 'connie', hp: 42, speed: 1.15, range: 24, aggr: 0.35, cool: [45, 90], score: 850,
+                attacks: ['slap', 'slap', 'kick'], ranged: 'mug', keepAway: true, quips: ['I HAVE A FIVE O\'CLOCK!', 'ZIPPER MERGE, JAGOFF!', 'EVERY. SINGLE. DAY.'] },
+    roy:      { name: 'ROAD CREW ROY', style: 'roy', hp: 56, speed: 0.9, range: 40, aggr: 0.5, cool: [55, 105], score: 900,
+                attacks: ['signSwing'], weapon: 'stopsign', ranged: 'cone', quips: ['SLOW!', 'LEFT LANE CLOSED!', 'ORANGE BARRELS FOREVER!'] },
+    lou:      { name: 'LANE SPLITTER LOU', style: 'lou', hp: 46, speed: 1.3, range: 24, aggr: 0.5, cool: [45, 85], score: 900,
+                attacks: ['punch', 'hook', 'kick'], vehicle: 'bike', quips: ['BETWEEN THE LANES, BABY!', 'MOVE IT OR LOSE IT!', 'VROOOM!'] },
+    randy:    { name: 'ROAD RAGE RANDY', style: 'randy', hp: 580, speed: 1.1, range: 40, aggr: 1, cool: [28, 64], score: 90000,
+                attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
+    // ---- Carrie Furnace
+    sasha:    { name: 'SPRAY CAN SASHA', style: 'sasha', hp: 42, speed: 1.35, range: 22, aggr: 0.4, cool: [40, 80], score: 900,
+                attacks: ['punch', 'kick'], ranged: 'spraycan', keepAway: true, leap: true, quips: ['THIS WALL\'S MY CANVAS!', 'TAG, YER IT!', 'IT\'S ART, JAGOFF!'] },
+    scott:    { name: 'SCRAPPER SCOTT', style: 'scott', hp: 52, speed: 1.0, range: 40, aggr: 0.5, cool: [50, 95], score: 950,
+                attacks: ['rebarSwing', 'rebarSwing', 'punch'], weapon: 'rebar', combo: true, quips: ['SCRAP\'S UP A NICKEL!', 'THAT COPPER\'S MINE!', 'FINDERS KEEPERS!'] },
+    sid:      { name: 'SLAG HEAP SID', style: 'sid', hp: 130, speed: 0.8, range: 32, aggr: 0.5, cool: [65, 115], score: 2000,
+                attacks: ['axe', 'hug'], armor: true, heavy: true, charge: true, ranged: 'slag', quips: ['I POURED IRON THIRTY YEARS!', 'HOT METAL COMIN\' THRU!', 'HNNNGH!'] },
+    elderF:   { name: 'OLD MAN JAGGERBUSH', style: 'elderF', hp: 640, speed: 1.12, range: 44, aggr: 1, cool: [26, 60], score: 150000,
+                attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
   };
 
   // ------------------------------------------------------------------ bosses
@@ -523,5 +592,14 @@
       volleyType: 'record', volleyLines: ['SPIN THIS!', 'B-SIDES!', 'NEW RELEASES!'], sonicLines: ['BASS DROP!', 'TURN IT UP!'],
       dropTypes: ['crate', 'crate', 'speaker'], dropLines: ['CRATE DIG THIS!', 'STACKS ON STACKS!'],
       summons: [['dave', 'artie', 'pauline'], ['pauline', 'dave', 'artie', 'hank']], summonLine: 'DROP THE NEEDLE, BOYS!', dizzy: 42, portrait: 'vic', color: '#c060ff' },
+    randy: { weapon: 'tireiron', combo: ['bossJab', 'tireSwing', 'tireSwing', 'bossUpper'], moves: { sonic: 0.45, toss: 0.4, roll: 0.4, charge: 0.35, slam: 0.25 }, chargeSpeed: 5.8,
+      sonicLines: ['HONNNNK!', 'LAY ON THE HORN!', 'GREEN MEANS GO!'],
+      rollType: 'tire', rollLines: ['SPARE TIRE!', 'ROLL WITH IT!'], tossType: 'hubcap', tossLines: ['HUBCAPS!', 'NICE RIMS, HUH?'],
+      summons: [['connie', 'roy', 'lou'], ['lou', 'roy', 'connie', 'terry']], summonLine: 'EVERYBODY OUTTA THE CARS!', dizzy: 42, portrait: 'randy', color: '#e04030' },
+    elderF: { weapon: 'tapbar', combo: ['bossJab', 'barSwing', 'barSwing', 'bossUpper'], moves: { drop: 0.45, roll: 0.4, cash: 0.35, spin: 0.35, flood: 0.25, charge: 0.3, slam: 0.3 }, chargeSpeed: 6.0,
+      dropTypes: ['ingot', 'girder', 'ingot', 'scrap'], dropLines: ['DROP THE ORE BRIDGE!', 'PIG IRON, PAL!', 'HEAVY METAL!'],
+      rollType: 'slagball', rollLines: ['HOT SLAG!', 'MIND THE POUR!'], tossType: 'cashbag', tossLines: ['KEEP THE CHANGE!', 'I CAN BUY A NEW CITY!'],
+      spinAtk: 'barSpin', spinLines: ['STOKE THE FIRE!', 'IRON AND FIRE!'], floodKind: 'lava', floodLines: ['TAP THE FURNACE!', 'HOT METAL, HOT METAL!'],
+      summons: [['sasha', 'scott', 'sid'], ['stelko', 'bertram', 'scott', 'sasha']], summonLine: 'BERTRAM! EVERYONE! TO ME!', dizzy: 38, portrait: 'elder', color: '#ff6a20' },
   };
 })(window.Y);

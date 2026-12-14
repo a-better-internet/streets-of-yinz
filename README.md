@@ -5,7 +5,7 @@ the classic arcade brawlers: you walk the street, the camera locks, waves of thu
 clear them to move on. Every character, background, sound and song is original. The art is drawn in
 code and the audio is synthesized, so there are no image or audio files.
 
-There are twelve stages. Stage 1 is gentle, and each stage after it hits harder, throws more enemies at
+There are fourteen stages. Stage 1 is gentle, and each stage after it hits harder, throws more enemies at
 you at once, and gives you less time between attacks.
 
 **Stage 1: Dahntahn.** A December night in downtown Pittsburgh, from the storefront blocks through the
@@ -55,7 +55,14 @@ roaring overhead and skaters on the ramps, along the riverfront, and into the ya
 works with its ghost signs and neon pickle. Pickle Pete lobs jars of brine that leave slick puddles,
 and rolls pickle barrels at you.
 
-**Stage 9: Construction Junction.** Saturday afternoon inside the salvage warehouse, under the roof
+**Stage 9: Highland Park Reservoir.** Sunrise. In through the grand entrance between the granite
+columns and bronze statues, past the Italian garden's hedges, pergola and fountain, then around the
+reservoir on the promenade, with the fountain jet catching the light and geese overhead. At the old
+gatehouse, with his limo waiting, Old Man Jaggerbush, the brains behind everything, drives golf balls at
+you, tosses bags of cash, spins his club and calls in his butler and the country club set. You beat him,
+but he limps to the limo and gets away with half the loot.
+
+**Stage 10: Construction Junction.** Saturday afternoon inside the salvage warehouse, under the roof
 trusses and skylight sunbeams full of sawdust. Orange-and-blue pallet racks of doors, windows and
 stained glass, a plumbing aisle with a whole pegboard of toilet seats, chandeliers, lumber racks,
 cabinets and avocado-green appliances, a wall of hardware bins, then up the forklift ramp to the
@@ -63,25 +70,41 @@ loading dock. Toilet seats, plungers, 2x4s and crowbars are all fair game. Demo 
 toilets and sinks down off the racks onto you (watch for the shadows), rolls paint cans and throws
 toilet seats.
 
-**Stage 10: Frick Park.** Golden hour on the nature trails. From the nature center and the stone
+**Stage 11: Frick Park.** Golden hour on the nature trails. From the nature center and the stone
 gate posts, along the trail into the woods (oaks, beeches with initials carved in them, sycamores,
 ferns, rhododendron, mossy boulders and fallen logs), down into Fern Hollow, along the creek past the
 footbridge (a deer bolts when you get close), up the old stone steps, through the meadow to the
 Hermit's camp. The Hermit brings branches and rocks down from the canopy, rolls logs and pelts you
 with pinecones.
 
-**Stage 11: Jerry's Records.** After hours inside the record store: bins and bins of LPs with divider
-cards, walls of album covers under a pressed-tin ceiling and slow fans, the rock, jazz and soul
-sections, the listening station, the polka and Pittsburgh section and the dollar crates, the classical
-shelves with the rolling ladder, a back hall of unpriced crates, and the vault. Vinyl records are
-thrown weapons. Vinyl Vic flings fans of records, drops crates and speakers, and hits you with a bass
-drop.
+**Stage 12: Jerry's Records.** Monday morning in Squirrel Hill. It starts on the sidewalk out front:
+the tan corrugated storefront under the brick, the big hand-painted JERRY'S FINE USED RECORDS / BUY
+SELL TRADE sign, the WE PAY $ CASH $ FOR RECORDS poster, 78s in the window and COME ON UP! over the
+door. Once the sidewalk is clear, walk to the door and you go up the stairs into the store: a long,
+bright room under a white-painted steel deck, silver ducts and fluorescent tubes; white walls lined with
+wooden shelves packed with LPs and boxes stacked on top; T-shirts and jerseys strung from the ceiling;
+row after row of browser bins with hand-lettered divider cards (ROCK, HEAVY METAL, ALTERNATIVE/PUNK,
+SOUL, BLUES + R&B, JAZZ, the teal "vinyl GOOD NEW ARRIVALS" cards, SEALED GOOD STUFF, IMPORTS, SOUND
+TRACKS, CLASSICAL, FOLK, POLKA); a grey concrete floor with a carpet runner down the main aisle; the
+ladder, the 45s rack and a cardboard standee in the back corner, where Vinyl Vic makes his stand.
+Vinyl records are thrown weapons. Vic flings fans of records, drops crates and speakers, and hits you
+with a bass drop.
 
-**Stage 12: Highland Park Reservoir (final stage).** Sunrise. In through the grand entrance between the
-granite columns and bronze statues, past the Italian garden's hedges, pergola and fountain, then
-around the reservoir on the promenade, with the fountain jet catching the light and geese overhead.
-At the old gatehouse, with his limo waiting, Old Man Jaggerbush, the brains behind everything, drives
-golf balls at you, tosses bags of cash, spins his club and calls in his butler and the country club set.
+**Stage 13: The Squirrel Hill Tunnel.** Outbound on the Parkway East at rush hour. Past the TURN ON
+HEADLIGHTS and NO LANE CHANGE signs at dusk, in through the west portal, then half a mile of tiled bore
+under sodium lights: lane-control signals, emergency phones, fire cabinets and cross-passage doors, the
+catwalk along the wall, and both lanes jammed solid. Nobody is moving: brake lights, exhaust, drivers
+leaning on the horn, a moving truck, a bus full of commuters and the Old Man's empty limo. Commuters,
+road crew and a lane-splitting motorcyclist climb out to fight. Road Rage Randy waits by the far
+portal: he lays on the horn (a shockwave you jump), rolls spare tires and flings hubcaps.
+
+**Stage 14: Carrie Blast Furnace (final stage).** Monday night in Rankin. Through the chain-link and
+the ore yard (murals on the bin walls, the great ore bridge overhead, a deer's head welded out of scrap
+on the slag hill, hopper cars on the siding), past the brick engine house, under the hot-blast stoves
+and the two furnaces (one of them lit again, flames at the top), and into the cast house, where iron
+runs glowing down the sand trough. At the taphole of No. 7 the Old Man is back for the final fight: he
+drops pig iron and girders from the ore bridge, rolls balls of molten slag, sends a wave of hot metal
+across the floor (jump it), spins a tapping bar, throws cash and calls in everyone he has left.
 
 ## Play it
 
@@ -118,7 +141,7 @@ WARP and QUIT TO TITLE.
 
 **Warp (stage select, for testing).** Up and down pick a row, and left and right change it:
 
-- **Stage:** 1 through 12.
+- **Stage:** 1 through 14.
 - **Start at:** the start, any area, or straight to the boss.
 - **God mode:** take no damage.
 
@@ -193,16 +216,24 @@ and gold jersey over a thermal, jeans and work boots, with a gold towel over his
 | Rehab Ruth | Flannel, bandana, glasses | Keeps away and throws toilet seats |
 | Lumber Larry | Red flannel, orange beanie, beard | Slow two-handed 2x4 swings that knock you down |
 | Flipper Phil | Hi-vis vest, backwards cap, shades | Punch-kick combos, sprays nails from his nail gun |
-| **Demo Dom** (stage 9) | Huge, in a hard hat and overalls, crowbar | Crowbar combos, things falling off the racks, thrown toilet seats, rolling paint cans, charges, slams, and calls in the crew |
+| **Demo Dom** (stage 10) | Huge, in a hard hat and overalls, crowbar | Crowbar combos, things falling off the racks, thrown toilet seats, rolling paint cans, charges, slams, and calls in the crew |
 | Trail Runner Trina | Tank top, headband, running shoes | Very fast; dashes and leaping kicks |
 | Birder Bob | Bucket hat, birding vest, shorts | Keeps away and lobs pinecones three at a time |
 | Downhill Dustin | Helmet, jersey, mountain bike | Rides you down on his bike |
-| **The Hermit** (stage 10) | Long coat, long white beard, bucket hat, staff | Staff combos, branches and rocks from the canopy, rolling logs, pinecones, charges, slams, and calls in the creatures of the glen |
+| **The Hermit** (stage 11) | Long coat, long white beard, bucket hat, staff | Staff combos, branches and rocks from the canopy, rolling logs, pinecones, charges, slams, and calls in the creatures of the glen |
 | Crate Digger Dave | Beanie, glasses, beard | Keeps away and skims records at you |
 | Audiophile Artie | Sweater vest, headphones, mustache | Two-handed mic-stand swings |
 | Polka Pauline | Blonde beehive, embroidered vest, accordion | Accordion bashes, floats polka notes at you |
-| **Vinyl Vic** (stage 11) | Purple fur coat, headphones, shades, mic stand | Mic-stand combos, fans of records, a bass-drop sonic wave, falling crates and speakers, a power slide, and calls in the regulars |
-| **Old Man Jaggerbush** (final boss) | Fur coat, top hat, white mustache, glasses, cigar, golf club | Club combos, driven golf balls, tossed bags of cash, a spinning club whirlwind, charges, slams, and calls in the hired help |
+| **Vinyl Vic** (stage 12) | Purple fur coat, headphones, shades, mic stand | Mic-stand combos, fans of records, a bass-drop sonic wave, falling crates and speakers, a power slide, and calls in the regulars |
+| **Old Man Jaggerbush** (stage 9) | Fur coat, top hat, white mustache, glasses, cigar, golf club | Club combos, driven golf balls, tossed bags of cash, a spinning club whirlwind, charges, slams, and calls in the hired help |
+| Commuter Connie | Navy suit, glasses, ponytail | Keeps away and lobs travel mugs |
+| Road Crew Roy | Hi-vis vest, white hard hat, STOP/SLOW paddle | Paddle swings, and throws traffic cones |
+| Lane Splitter Lou | Leather jacket, red helmet, motorcycle | Rides you down between the lanes |
+| **Road Rage Randy** (stage 13) | Huge, red flannel, backwards cap, mullet, tire iron | Tire-iron combos, a horn blast shockwave, rolling spare tires, flung hubcaps, charges, slams, and calls everybody out of their cars |
+| Spray Can Sasha | Green hoodie, pink beanie | Leaping kicks, keeps away and throws spray cans |
+| Scrapper Scott | Hoodie, beanie, rebar | Rebar combos |
+| Slag Heap Sid | Old furnace hand in a silver heat coat | Heavy: armor, slam, bear hug, charge, lobs chunks of slag |
+| **Old Man Jaggerbush** (final boss) | Silver furnace coat, top hat, cigar, tapping bar | Bar combos, pig iron and girders dropped from above, rolling molten slag, a wave of hot metal across the floor, a spinning bar, tossed cash, and calls in everyone he has left |
 
 Every fighter now has an outline, shaded limbs and torso, expressions (gritted teeth when attacking,
 wincing when hit) and blinking. The walk cycle follows distance covered, so feet don't skate. Idle
@@ -214,11 +245,12 @@ beer pitcher, plus a rolling pin, bocce balls (thrown), a cane, a grave spade, a
 on impact), a wrench, a growler, a sledgehammer, a fishing rod, a serving tray, a pickle jar, a tow chain,
 a golf club and fine china plates (thrown), plus a toilet seat, a plunger, a 2x4, a crowbar, a fallen
 branch, pinecones (thrown), vinyl records (thrown, they shatter), a mic stand, an accordion and a milk
-crate.
+crate, plus a tire iron, a STOP/SLOW paddle, hubcaps and travel mugs (thrown), rebar, spray cans and
+chunks of slag (thrown), and the Old Man's tapping bar.
 
 **Food and goodies:** pierogies, the cookie table, a chipped ham sammich, a sammich with fries on it
 (full heal), cannoli, bar wings, a fish sammich, a meatball hoagie, biscotti, haluski, city chicken, a soft
-pretzel, kielbasa, fries, a stack of pancakes, coffee, a box of donuts, a hot dog, an apple, trail mix, a PB&J, a slice of pizza, a bottle of pop, a jagoff's
+pretzel, kielbasa, fries, a stack of pancakes, coffee, a box of donuts, a hot dog, an apple, trail mix, a PB&J, a slice of pizza, a bottle of pop, a fried jumbo sammich, chipped chopped ham, a jagoff's
 wallet (points) and a gold towel (1-up).
 
 **Signs.** Store and street signs are set in a range of lettering (pixel, tall, bold, serif, italic,
@@ -244,10 +276,12 @@ js/background5.js   Allegheny Cemetery (stage 5)
 js/background6.js   the 40th Street Bridge (stage 6)
 js/background7.js   Millvale (stage 7)
 js/background8.js   Sharpsburg (stage 8)
-js/background9.js   Construction Junction (stage 9)
-js/background10.js  Frick Park (stage 10)
-js/background11.js  Jerry's Records (stage 11)
-js/background12.js  Highland Park Reservoir (stage 12)
+js/background9.js   Highland Park Reservoir (stage 9)
+js/background10.js  Construction Junction (stage 10)
+js/background11.js  Frick Park (stage 11)
+js/background12.js  Jerry's Records, out front and upstairs (stage 12)
+js/background13.js  the Squirrel Hill Tunnel (stage 13)
+js/background14.js  the Carrie Blast Furnaces (stage 14)
 js/entities.js      player, enemy AI, bosses, items, breakables, projectiles, super move
 js/stage1.js        stage 1: difficulty, story, sections, waves, breakables, boss dialogue
 js/stage2.js        stage 2
@@ -260,7 +294,9 @@ js/stage8.js        stage 8
 js/stage9.js        stage 9
 js/stage10.js       stage 10
 js/stage11.js       stage 11
-js/stage12.js       stage 12 (the final stage)
+js/stage12.js       stage 12 (two areas joined by a door)
+js/stage13.js       stage 13
+js/stage14.js       stage 14 (the final stage)
 js/game.js          game flow, camera locks, waves, effects, HUD, menus
 js/main.js          boot and fixed-timestep loop
 ```

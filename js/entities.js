@@ -67,9 +67,26 @@
     wrenchSpin: A({ dmg: 9, kd: true, kb: 3.8, lift: 3.6, r: [-44, 44], zr: [0, 80], pose: 'spin', sfx: 'clang', hs: 5, depth: 15, omni: true }),
     mopedRam: A({ dmg: 9, kd: true, kb: 3.6, lift: 3.8, r: [-4, 34], zr: [0, 44], pose: 'grab', sfx: 'crash', hs: 6, depth: 12 }),
     bikeRam: A({ dmg: 12, kd: true, kb: 4.2, lift: 4.2, r: [-4, 38], zr: [0, 48], pose: 'grab', sfx: 'crash', hs: 7, depth: 12 }),
+    boardRam: A({ dmg: 10, kd: true, kb: 3.8, lift: 4, r: [-4, 30], zr: [0, 50], pose: 'charge', sfx: 'hit', hs: 6, depth: 12 }),
+    maulSwing: A({ dur: 50, active: [24, 28], dmg: 15, kd: true, kb: 3.6, r: [8, 46], zr: [0, 70], pose: 'slamHit', wind: 'slam', sfx: 'clang', hs: 8, depth: 13 }),
+    rodWhip: A({ dur: 30, active: [12, 16], dmg: 7, stun: 22, r: [10, 60], pose: 'swing', wind: 'swingWind', sfx: 'whoosh', hs: 4 }),
+    traySwing: A({ dur: 24, active: [9, 12], dmg: 8, stun: 24, r: [6, 34], pose: 'swing', wind: 'swingWind', sfx: 'bong', hs: 5 }),
+    chainSwing: A({ dur: 44, active: [20, 25], dmg: 14, kd: true, kb: 3.4, r: [8, 56], zr: [0, 70], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 7, depth: 13 }),
+    clubSwing: A({ dur: 30, active: [13, 17], dmg: 12, kd: true, kb: 3.4, lift: 3.6, r: [6, 50], zr: [0, 84], pose: 'swing', wind: 'swingWind', sfx: 'thwack', hs: 6, depth: 14 }),
+    paddleSwing: A({ dur: 34, active: [15, 19], dmg: 13, stun: 26, r: [6, 54], zr: [10, 86], pose: 'swing', wind: 'swingWind', sfx: 'thwack', hs: 7, depth: 14 }),
+    clubSpin: A({ dmg: 10, kd: true, kb: 3.8, lift: 3.8, r: [-48, 48], zr: [0, 84], pose: 'spin', sfx: 'thwack', hs: 5, depth: 15, omni: true }),
+    reelYank: A({ dmg: 5, stun: 34, kb: 5, sfx: 'whoosh', hs: 4 }),
+  };
+  // thrown things the enemies lob (arc) or fling (straight)
+  const RANGED = {
+    growler: { arc: true, T: 42, vz: 2.0, grav: 0.17, z: 36, atk: { dmg: 9, stun: 22, sfx: 'glass' } },
+    jar: { arc: true, T: 42, vz: 2.0, grav: 0.17, z: 36, atk: { dmg: 9, stun: 22, sfx: 'glass' } },
+    plate: { vx: 4.8, z: 34, spin: true, atk: { dmg: 7, stun: 20, sfx: 'glass' } },
+    golfball: { vx: 6.4, z: 30, atk: { dmg: 8, stun: 22, sfx: 'thwack', hs: 4 }, trail: 'rgba(255,255,255,0.35)' },
   };
   const THROWN_HIT = A({ dmg: 10, kd: true, kb: 3, lift: 3.4, sfx: 'hit', hs: 5 });
   // sitting astride a moped / motorbike, hands on the bars
+  const BOARD = Object.assign({}, Y.POSES.idle, { lean: 0.12, bob: 4, ll1: -0.35, ll2: 0.45, rl1: 0.4, rl2: 0.35, la1: -0.9, la2: 0.3, ra1: 1.1, ra2: 0.4, head: 0.05 });
   const RIDE = Object.assign({}, Y.POSES.idle, { lean: 0.22, bob: 9, ll1: 1.35, ll2: -0.05, rl1: 1.2, rl2: 0.05, la1: 1.15, la2: 1.5, ra1: 1.3, ra2: 1.55, head: 0.05 });
   const STAMPEDE_HIT = A({ dmg: 40, kd: true, kb: 5, lift: 5, sfx: 'hit', hs: 3 });
   const RESPAWN_HIT = A({ dmg: 4, kd: true, kb: 3.5, lift: 4, sfx: 'hit', hs: 2 });
@@ -530,6 +547,11 @@
     releaseToken() { this.token = false; }
     draw(ctx, cam, G) {
       super.draw(ctx, cam, G);
+      if (this.state === 'cast' && this.castLen > 0) {
+        const sx = Math.round(this.x - cam), sy = Math.round(this.y - 40 * this.scale), ex = sx + this.facing * this.castLen, ey = Math.round(this.y - 26);
+        ctx.strokeStyle = 'rgba(235,235,245,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx + this.facing * 14, sy); ctx.quadraticCurveTo((sx + ex) / 2, sy - 18, ex, ey); ctx.stroke();
+        ctx.fillStyle = '#e02020'; ctx.fillRect(ex - 2, ey - 2, 4, 3); ctx.fillStyle = '#f4f4f4'; ctx.fillRect(ex - 2, ey + 1, 4, 2);
+      }
       if (this.state === 'cartWind' || this.state === 'cart') {
         const V = this.T.vehicle;
         if (V) drawRide(ctx, V, Math.round(this.x - cam), Math.round(this.y), this.facing, this.t, this.state === 'cart');
@@ -613,7 +635,7 @@
     }
     trySpecial(G, dx, dy) {
       const T = this.T, r = Math.random();
-      if (T.ranged && this.projCool <= 0 && dx > 80 && dx < 260 && dy < (['bottle', 'cone', 'can', 'bocce', 'dirt'].includes(T.ranged) ? 40 : 10)) {
+      if (T.ranged && this.projCool <= 0 && dx > 80 && dx < 260 && dy < (['bottle', 'cone', 'can', 'bocce', 'dirt'].includes(T.ranged) || (RANGED[T.ranged] && RANGED[T.ranged].arc) ? 40 : 10)) {
         if (T.ranged === 'chair' && !this.weapon) return false;
         if (r < 0.7) { this.startThrow(G, T.ranged); return true; }
       }
@@ -626,6 +648,7 @@
       if (T.charge && dx > 90 && dy < 10 && r < 0.45) return go('chargeWind', 180, 280);
       if ((T.cart || T.vehicle) && dx > 70 && dx < 260 && dy < 8 && r < 0.5) return go('cartWind', 140, 220);
       if (T.skate && dx > 60 && dx < 220 && dy < 9 && r < 0.55) return go('skateWind', 110, 190);
+      if (T.reel && dx > 64 && dx < 170 && dy < 9 && r < 0.5) return go('castWind', 130, 210);
       return false;
     }
     chooseAttack(G) {
@@ -679,6 +702,10 @@
           for (const oy of [-14, 0, 14]) G.spawnProj({ kind: 'weapon', wtype: 'dirt', x: this.x + f * 14, y: this.y, z: 30, vx: clamp(dist / T, -4, 4) * (0.85 + Math.random() * 0.3), vy: clamp((p.y + oy - this.y) / T, -1.2, 1.2), vz: 2.0, grav, team: 'enemy', spin: true, atk: A({ dmg: 5, stun: 18, sfx: 'land' }) });
         } else if (this.projKind === 'rivet') {
           G.spawnProj({ kind: 'weapon', wtype: 'rivet', x: this.x + f * 12, y: this.y, z: 34, vx: f * 5.4, team: 'enemy', atk: A({ dmg: 8, stun: 20, sfx: 'clang' }) });
+        } else if (RANGED[this.projKind]) {
+          const R = RANGED[this.projKind], w = this.projKind;
+          if (R.arc) G.spawnProj({ kind: 'weapon', wtype: w, x: this.x + f * 10, y: this.y, z: R.z, vx: clamp(dist / R.T, -4, 4), vy: clamp((p.y - this.y) / R.T, -1, 1), vz: R.vz, grav: R.grav, team: 'enemy', spin: true, atk: A(R.atk) });
+          else G.spawnProj({ kind: 'weapon', wtype: w, x: this.x + f * 12, y: this.y, z: R.z, vx: f * R.vx, team: 'enemy', spin: !!R.spin, trail: R.trail, atk: A(R.atk) });
         } else if (this.projKind === 'chair' && this.weapon) {
           this.weapon = null;
           G.spawnProj({ kind: 'weapon', wtype: 'chair', x: this.x + f * 12, y: this.y, z: 34, vx: f * 4.4, vz: 0.6, grav: 0.05, team: 'enemy', spin: true, dropAs: 'chair', atk: A({ dmg: 12, kd: true, kb: 3, sfx: 'crash', hs: 6 }) });
@@ -736,22 +763,40 @@
         case 'recover': if (this.t >= 30) this.afterAttack(); break;
         case 'cartWind': { // Coupon Carol rams a shopping cart; Gino and the bikers ride theirs
           const V = this.T.vehicle || 'cart';
-          if (this.t === 1) this.bubbleSay(G, choice(V === 'moped' ? ['BEEP BEEP!', 'CIAO, JAGOFF!'] : V === 'bike' ? ['VROOOM!', 'EAT ASPHALT!'] : ['OUTTA MY WAY!', 'CLEANUP ON AISLE YOU!']));
+          if (this.t === 1) this.bubbleSay(G, choice(V === 'moped' ? ['BEEP BEEP!', 'CIAO, JAGOFF!'] : V === 'bike' ? ['VROOOM!', 'EAT ASPHALT!'] : V === 'board' ? ['KICKFLIP!', 'GRIND TIME!'] : ['OUTTA MY WAY!', 'CLEANUP ON AISLE YOU!']));
           this.tint = this.t % 6 < 3 ? '#ffffff' : null;
           if (V !== 'cart' && this.t % 4 === 0) Y.Audio.sfx('tick');
-          if (this.t >= (V === 'bike' ? 30 : 22)) { this.set('cart'); this.atk = Y.EATK[V === 'moped' ? 'mopedRam' : V === 'bike' ? 'bikeRam' : 'cartRam']; Y.Audio.sfx(V === 'cart' ? 'whoosh' : 'roar'); }
+          if (this.t >= (V === 'bike' ? 30 : V === 'board' ? 16 : 22)) { this.set('cart'); this.atk = Y.EATK[V === 'moped' ? 'mopedRam' : V === 'bike' ? 'bikeRam' : V === 'board' ? 'boardRam' : 'cartRam']; Y.Audio.sfx(V === 'cart' || V === 'board' ? 'whoosh' : 'roar'); }
           break;
         }
         case 'cart': {
           const V = this.T.vehicle || 'cart';
-          this.vx = f * (V === 'bike' ? 5.2 : V === 'moped' ? 4.4 : 3.9); this.vy = 0; this.move(); G.hits(this, this.atk);
+          this.vx = f * (V === 'bike' ? 5.2 : V === 'moped' ? 4.4 : V === 'board' ? 4.8 : 3.9); this.vy = 0; this.move(); G.hits(this, this.atk);
           if (this.t % 5 === 0) Y.Audio.sfx('tick');
           if (V !== 'cart' && this.t % 4 === 0) G.dust(this.x - f * 18, this.y, true);
           const b = G.bounds();
           if (this.t > 70 || this.x < b.l + 14 || this.x > b.r - 14) {
             this.set('recover'); this.vx = 0; Y.Audio.sfx('crash');
-            G.debris(this.x + f * 20, this.y, 10, V === 'moped' ? ['#e8e4d8', '#1e8a3a', '#c02424'] : V === 'bike' ? ['#1a1a1a', '#c8ccd2', '#c02020'] : ['#c8ccd2', '#9aa0a8', '#e83030'], 8);
+            G.debris(this.x + f * 20, this.y, 10, V === 'moped' ? ['#e8e4d8', '#1e8a3a', '#c02424'] : V === 'board' ? ['#c8a060', '#2a2a2a', '#40c0c0'] : V === 'bike' ? ['#1a1a1a', '#c8ccd2', '#c02020'] : ['#c8ccd2', '#9aa0a8', '#e83030'], 8);
           }
+          break;
+        }
+        case 'castWind': // Catfish Carl casts his line...
+          this.facing = sign(p.x - this.x) || f;
+          if (this.t === 1) this.bubbleSay(G, choice(['FISH ON!', 'HERE FISHY FISHY']));
+          if (this.t === 18) Y.Audio.sfx('whoosh');
+          if (this.t >= 20) { this.set('cast'); this.castLen = 0; this.castHit = false; }
+          break;
+        case 'cast': { // ...and reels Stosh in if the bobber lands on him
+          this.castLen = Math.min(170, this.castLen + 14);
+          if (!this.castHit && p.hittable() && p.z < 20 && Math.abs(p.y - this.y) < 10) {
+            const d = (p.x - this.x) * this.facing;
+            if (d > 20 && d < this.castLen + 6) {
+              this.castHit = true; p.takeHit(Y.EATK.reelYank, this, -this.facing, G);
+              this.bubbleSay(G, choice(['GOT ONE!', 'REEL \'IM IN!'])); Y.Audio.sfx('tick');
+            }
+          }
+          if (this.t >= 26) { this.castLen = 0; this.afterAttack(); this.cool = this.castHit ? 4 : this.cool; }
           break;
         }
         case 'skateWind':
@@ -807,9 +852,11 @@
         case 'hug': return Object.assign(Y.copyPose(P.hug), { ra1: 1.3 + Math.sin(t * 0.3) * 0.1, la1: 1.2 });
         case 'intro': return Y.walkPose(this.wph);
         case 'taunt': return P.taunt;
-        case 'cartWind': return this.T.vehicle ? RIDE : P.crouch;
-        case 'cart': return this.T.vehicle ? RIDE : Y.lerpPose(P.grab, Y.walkPose(this.anim * 0.45, 0.7, 0.4), 0.45);
+        case 'cartWind': return this.T.vehicle === 'board' ? BOARD : this.T.vehicle ? RIDE : P.crouch;
+        case 'cart': return this.T.vehicle === 'board' ? BOARD : this.T.vehicle ? RIDE : Y.lerpPose(P.grab, Y.walkPose(this.anim * 0.45, 0.7, 0.4), 0.45);
         case 'skateWind': return P.crouch;
+        case 'castWind': return P.swingWind;
+        case 'cast': return P.swing;
         case 'skate': return Object.assign(Y.copyPose(P.charge), { ll1: -0.9, ll2: -0.7, rl1: 0.5, rl2: 0.3, head: 0 });
         case 'skateStop': return P.land;
         default: return super.targetPose();
@@ -910,7 +957,11 @@
       if (M.dirt && dx > 60 && Math.random() < M.dirt) return go('dirtWind', 140, 210);
       if (M.dig && dx > 50 && Math.random() < M.dig) return go('digDown', 200, 280);
       if (M.spin && dx < 170 && Math.random() < M.spin) return go('spinWind', 170, 250);
-      if (M.rivets && dx > 80 && Math.random() < M.rivets) return go('rivetWind', 150, 220);
+      if (M.rivets && dx > 80 && Math.random() < M.rivets) { this.shot = 'rivet'; return go('rivetWind', 150, 220); }
+      if (M.drive && dx > 80 && Math.random() < M.drive) { this.shot = 'golfball'; return go('rivetWind', 140, 210); }
+      if (M.cash && dx > 70 && Math.random() < M.cash) return go('tossWind', 140, 210);
+      if (M.flood && Math.random() < M.flood) return go('floodWind', 200, 280);
+      if (M.brine && dx > 50 && Math.random() < M.brine) return go('brineWind', 170, 250);
       if (M.sonic && dx > 60 && Math.random() < M.sonic) return go('sonicWind', 150, 230);
       if (M.slam && Math.random() < M.slam) return go('slamWind', 160, 240);
     }
@@ -972,13 +1023,13 @@
         case 'slamLand': if (this.t >= 28) { this.set('idle'); this.cool = 20; } break;
         case 'rollWind': // Big Sal bowls cheese wheels along the floor
           this.facing = sign(p.x - this.x) || f;
-          if (this.t === 1) G.bubble(this, choice(['SAY CHEESE!', 'IMPORTED, JAGOFF!']), 50);
+          if (this.t === 1) G.bubble(this, choice(C.rollLines || ['SAY CHEESE!', 'IMPORTED, JAGOFF!']), 50);
           if (this.t === 20) {
             Y.Audio.sfx('throw');
             const two = this.hp < this.maxHp * 0.5;
             const lanes = two ? [-14, 14] : [0];
             for (const dy of lanes) {
-              G.spawnProj({ kind: 'roll', wtype: 'cheese', x: this.x + this.facing * 18, y: clamp(this.y + dy, Y.FLOOR_TOP + 2, Y.FLOOR_BOT - 2), z: 0, vx: this.facing * 3.4,
+              G.spawnProj({ kind: 'roll', wtype: C.rollType || 'cheese', x: this.x + this.facing * 18, y: clamp(this.y + dy, Y.FLOOR_TOP + 2, Y.FLOOR_BOT - 2), z: 0, vx: this.facing * 3.4,
                 team: 'enemy', spin: true, pierce: true, life: 200, depth: 11, atk: A({ dmg: 11, kd: true, kb: 3, lift: 3.6, sfx: 'thwack', hs: 5 }) });
             }
           }
@@ -1000,12 +1051,12 @@
           break;
         case 'tossWind': { // Bocce Vito lobs bocce balls in a spread
           this.facing = sign(p.x - this.x) || f;
-          if (this.t === 1) G.bubble(this, choice(['BOCCE!', 'WHO WANTS A POINT?', 'KISS THE PALLINO!']), 50);
+          if (this.t === 1) G.bubble(this, choice(C.tossLines || ['BOCCE!', 'WHO WANTS A POINT?', 'KISS THE PALLINO!']), 50);
           const at = this.hp < this.maxHp * 0.5 ? [16, 26, 36, 46] : [18, 30, 42], i = at.indexOf(this.t);
           if (i >= 0) {
             Y.Audio.sfx('throw');
             const oy = [-18, 18, 0, 0][i], T = 40, dist = p.x - this.x;
-            G.spawnProj({ kind: 'weapon', wtype: 'bocce', x: this.x + this.facing * 16, y: this.y, z: 50, vx: clamp(dist / T * (0.8 + i * 0.12), -5, 5), vy: clamp((p.y + oy - this.y) / T, -1.4, 1.4), vz: 2.4, grav: 0.2,
+            G.spawnProj({ kind: 'weapon', wtype: C.tossType || 'bocce', x: this.x + this.facing * 16, y: this.y, z: 50, vx: clamp(dist / T * (0.8 + i * 0.12), -5, 5), vy: clamp((p.y + oy - this.y) / T, -1.4, 1.4), vz: 2.4, grav: 0.2,
               team: 'enemy', spin: true, atk: A({ dmg: 10, kd: true, kb: 3, lift: 3.4, sfx: 'thwack', hs: 5 }) });
           }
           if (this.t >= at[at.length - 1] + 14) { this.set('idle'); this.cool = 25; }
@@ -1050,8 +1101,8 @@
           break;
         case 'spinWind': // Big Rusty winds up the wrench cyclone
           this.tint = this.t % 6 < 3 ? '#ffb080' : null;
-          if (this.t === 1) G.bubble(this, choice(['WRENCH TIME!', 'TIGHTEN UP!']), 50);
-          if (this.t >= 22) { this.set('spin'); this.atk = Y.EATK.wrenchSpin; }
+          if (this.t === 1) G.bubble(this, choice(C.spinLines || ['WRENCH TIME!', 'TIGHTEN UP!']), 50);
+          if (this.t >= 22) { this.set('spin'); this.atk = Y.EATK[C.spinAtk || 'wrenchSpin']; }
           break;
         case 'spin': {
           const dx = p.x - this.x, dy = p.y - this.y, sp = this.hp < this.maxHp * 0.5 ? 2.9 : 2.3;
@@ -1065,15 +1116,46 @@
         }
         case 'rivetWind': { // hot rivets, three lanes
           this.facing = sign(p.x - this.x) || f;
-          if (this.t === 1) G.bubble(this, choice(['HOT RIVETS!', 'CATCH, JAGOFF!']), 50);
+          const golf = this.shot === 'golfball';
+          if (this.t === 1) G.bubble(this, choice(golf ? ['FORE!', 'GRIP IT AND RIP IT!'] : ['HOT RIVETS!', 'CATCH, JAGOFF!']), 50);
           const at = this.hp < this.maxHp * 0.5 ? [14, 22, 30, 38, 46] : [16, 26, 36], i = at.indexOf(this.t);
           if (i >= 0) {
             Y.Audio.sfx('throw');
             const oy = [-14, 14, 0, -7, 7][i];
-            G.spawnProj({ kind: 'weapon', wtype: 'rivet', x: this.x + this.facing * 18, y: this.y, z: 44, vx: this.facing * 5.6, vy: clamp((p.y + oy - this.y) / 50, -0.8, 0.8),
-              team: 'enemy', atk: A({ dmg: 9, stun: 22, sfx: 'clang', hs: 4 }) });
+            G.spawnProj({ kind: 'weapon', wtype: golf ? 'golfball' : 'rivet', x: this.x + this.facing * 18, y: this.y, z: golf ? 30 : 44, vx: this.facing * (golf ? 6.6 : 5.6), vy: clamp((p.y + oy - this.y) / 50, -0.8, 0.8),
+              team: 'enemy', trail: golf ? 'rgba(255,255,255,0.4)' : null, atk: A({ dmg: 9, stun: 22, sfx: golf ? 'thwack' : 'clang', hs: 4 }) });
           }
           if (this.t >= at[at.length - 1] + 14) { this.set('idle'); this.cool = 20; }
+          break;
+        }
+        case 'floodWind': { // Brewmaster Bruno busts a fermenter: a wave of beer rolls the whole floor (jump it!)
+          this.facing = sign(p.x - this.x) || f;
+          this.tint = this.t % 6 < 3 ? '#ffe080' : null;
+          if (this.t === 1) G.bubble(this, choice(['FLOOD WARNING!', 'ON THE HOUSE!', 'IT\'S A KEG PARTY!']), 60);
+          if (this.t % 6 === 0 && this.t < 30) Y.Audio.sfx('tick');
+          const waves = this.hp < this.maxHp * 0.5 ? [30, 62] : [30];
+          const wi = waves.indexOf(this.t);
+          if (wi >= 0) {
+            Y.Audio.sfx('crash'); G.shakeIt(6);
+            const b = G.bounds(), fromBack = wi === 1, dir = fromBack ? -this.facing : this.facing;
+            const x0 = fromBack ? (dir > 0 ? b.l - 20 : b.r + 20) : this.x + this.facing * 26;
+            G.spawnProj({ kind: 'foam', x: x0, y: (Y.FLOOR_TOP + Y.FLOOR_BOT) / 2, z: 0, vx: dir * 3.4, team: 'enemy', pierce: true, life: 190, depth: (Y.FLOOR_BOT - Y.FLOOR_TOP) / 2 + 4,
+              atk: A({ dmg: 11, kd: true, kb: 3.4, lift: 4.2, sfx: 'crash', hs: 5 }) });
+          }
+          if (this.t >= waves[waves.length - 1] + 26) { this.set('idle'); this.cool = 20; }
+          break;
+        }
+        case 'brineWind': { // Pickle Pete lobs jars that leave slick brine puddles
+          this.facing = sign(p.x - this.x) || f;
+          if (this.t === 1) G.bubble(this, choice(['BRINE TIME!', 'MIND THE FLOOR, HON!', 'SLIPPERY WHEN DILL!']), 50);
+          const at = this.hp < this.maxHp * 0.5 ? [16, 26, 36, 46] : [18, 30, 42], i = at.indexOf(this.t);
+          if (i >= 0) {
+            Y.Audio.sfx('throw');
+            const tx = p.x + [-30, 30, 0, 50][i] * (i % 2 ? 1 : -1) * 0.6, ty = clamp(p.y + [-14, 14, 0, -8][i], Y.FLOOR_TOP + 4, Y.FLOOR_BOT - 4), T = 40;
+            G.spawnProj({ kind: 'weapon', wtype: 'jar', puddle: true, x: this.x + this.facing * 16, y: this.y, z: 50, vx: clamp((tx - this.x) / T, -5, 5), vy: clamp((ty - this.y) / T, -1.6, 1.6), vz: 2.6, grav: 0.195,
+              team: 'enemy', spin: true, atk: A({ dmg: 8, stun: 22, sfx: 'glass', hs: 4 }) });
+          }
+          if (this.t >= at[at.length - 1] + 16) { this.set('idle'); this.cool = 22; }
           break;
         }
         case 'summon':
@@ -1097,7 +1179,9 @@
         case 'summon': return P.whistle;
         case 'rollWind': return this.t < 20 ? P.pickup : P.throwRel;
         case 'sonicWind': return Object.assign(Y.copyPose(P.taunt), { ra2: 2.9 + Math.sin(this.t * 0.9) * 0.25, lean: -0.15 });
-        case 'tossWind': case 'rivetWind': return (this.t % 10) < 5 ? P.throwWind : P.throwRel;
+        case 'tossWind': case 'brineWind': return (this.t % 10) < 5 ? P.throwWind : P.throwRel;
+        case 'rivetWind': return this.shot === 'golfball' ? ((this.t % 10) < 6 ? P.swingWind : P.swing) : ((this.t % 10) < 5 ? P.throwWind : P.throwRel);
+        case 'floodWind': return this.t < 26 ? P.crouch : P.upper;
         case 'dirtWind': return (this.t % 16) < 10 ? P.swingWind : P.swing;
         case 'digDown': case 'dig': case 'digWarn': return P.crouch;
         case 'digUp': return P.upper;
@@ -1185,7 +1269,12 @@
       ctx.fillStyle = '#8a8a90'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.45, 0, 7); ctx.fill();
       const a = moving ? t * 0.6 : 0; ctx.fillStyle = '#d8d8e0'; ctx.fillRect(cx + Math.cos(a) * r * 0.6 - 0.5, cy + Math.sin(a) * r * 0.6 - 0.5, 1.5, 1.5);
     };
-    if (V === 'moped') {
+    if (V === 'board') { // skateboard deck with griptape
+      wheel(-9, -2, 2); wheel(9, -2, 2);
+      R('#1a1a1a', -14, -5, 28, 2); R('#c8a060', -14, -3, 28, 1); R('#40c0c0', -6, -3, 12, 1);
+      R('#1a1a1a', -15, -6, 2, 1); R('#1a1a1a', 13, -6, 2, 1);
+      if (moving && (t >> 1) % 2) { ctx.fillStyle = 'rgba(255,220,120,0.8)'; ctx.fillRect(-16 - (t % 4), -2, 2, 1); }
+    } else if (V === 'moped') {
       wheel(-14, -5, 5); wheel(15, -5, 5);
       ctx.fillStyle = '#100c0c'; ctx.beginPath(); ctx.ellipse(-10, -15, 13, 9, 0, 0, 7); ctx.fill();
       ctx.fillStyle = '#e8e4d8'; ctx.beginPath(); ctx.ellipse(-10, -15, 12, 8, 0, 0, 7); ctx.fill();
@@ -1278,6 +1367,32 @@
         ctx.fillStyle = '#e8e8f0'; ctx.beginPath(); ctx.ellipse(0, -3, 10, 4, 0, 0, Math.PI); ctx.fill(); ctx.fillRect(-10, -5, 20, 2);
         ctx.fillStyle = '#f0d890'; for (let i = 0; i < 6; i++) ctx.fillRect(-8 + i * 3, -8 + (i % 2), 3, 2);
         ctx.fillStyle = '#a8c880'; ctx.fillRect(-5, -8, 3, 2); ctx.fillRect(3, -9, 3, 2);
+        break;
+      case 'pretzel': // big soft pretzel with salt
+        ctx.strokeStyle = '#a8642a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-3, -6, 4, 0.3, Math.PI * 1.9); ctx.stroke(); ctx.beginPath(); ctx.arc(3, -6, 4, Math.PI * 1.1, Math.PI * 2.7); ctx.stroke();
+        ctx.fillStyle = '#f4f4f4'; ctx.fillRect(-5, -9, 1, 1); ctx.fillRect(2, -10, 1, 1); ctx.fillRect(5, -6, 1, 1); ctx.fillRect(-2, -3, 1, 1);
+        break;
+      case 'kielbasa': // kielbasa on a bed of kraut
+        plate();
+        ctx.fillStyle = '#e8e0a0'; for (let i = 0; i < 7; i++) ctx.fillRect(-9 + i * 3, -6 + (i % 2), 3, 1);
+        ctx.fillStyle = '#8a2a1a'; ctx.beginPath(); ctx.ellipse(0, -8, 10, 2.6, -0.1, 0, 7); ctx.fill();
+        ctx.fillStyle = '#b84a2a'; ctx.fillRect(-7, -10, 12, 1); ctx.fillStyle = '#5a1a0e'; ctx.fillRect(-4, -8, 1, 2); ctx.fillRect(2, -8, 1, 2);
+        break;
+      case 'fries': // paper boat of fries + ketchup
+        ctx.fillStyle = '#f4f4f0'; ctx.fillRect(-7, -6, 14, 5); ctx.fillStyle = '#c02020'; ctx.fillRect(-7, -6, 14, 1);
+        ctx.fillStyle = '#f0c040'; for (let i = 0; i < 6; i++) ctx.fillRect(-6 + i * 2.2, -12 + (i % 3), 1.6, 7);
+        ctx.fillStyle = '#c01818'; ctx.beginPath(); ctx.ellipse(3, -9, 3, 1.4, 0, 0, 7); ctx.fill();
+        break;
+      case 'pancakes': // stack with butter and syrup
+        plate();
+        for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#d8a050' : '#e8b868'; ctx.fillRect(-8, -6 - i * 2, 16, 2); }
+        ctx.fillStyle = '#9a4a10'; ctx.fillRect(-8, -14, 16, 1); ctx.fillRect(-6, -13, 2, 4); ctx.fillRect(4, -13, 2, 3);
+        ctx.fillStyle = '#fff2a0'; ctx.fillRect(-2, -16, 4, 2);
+        break;
+      case 'coffee': // diner mug, steaming
+        ctx.fillStyle = '#f4f4f0'; ctx.fillRect(-4, -9, 8, 8); ctx.strokeStyle = '#f4f4f0'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(5, -5, 2.4, -1.4, 1.4); ctx.stroke();
+        ctx.fillStyle = '#4a2a14'; ctx.fillRect(-3, -9, 6, 1.5); ctx.fillStyle = '#c02020'; ctx.fillRect(-4, -6, 8, 1);
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.35 + 0.25 * Math.sin(t * 0.1)) + ')'; ctx.fillRect(-1, -13 - (t >> 3) % 3, 1, 3); ctx.fillRect(1, -14 + (t >> 3) % 2, 1, 3);
         break;
       case 'citychicken': // cubes on skewers, breaded
         plate();
@@ -1388,11 +1503,12 @@
       this.t++;
       this.x += this.vx; this.y += this.vy; this.vz -= this.grav; this.z += this.vz;
       if (this.spin) this.rot += 0.35 * sign(this.vx);
-      const ground = this.kind === 'shock' || this.kind === 'roll' || this.kind === 'sonic';
+      const ground = this.kind === 'shock' || this.kind === 'roll' || this.kind === 'sonic' || this.kind === 'puddle' || this.kind === 'foam';
       if (!ground && this.z <= 0) { this.z = 0; this.land(G); return; }
       if (this.t > this.life || this.x < G.camX - 90 || this.x > G.camX + Y.W + 90) { this.remove = true; return; }
       if (this.kind === 'shock' && this.t % 4 === 0) G.dust(this.x, this.y, true);
       if (this.kind === 'roll' && this.t % 8 === 0) G.dust(this.x - sign(this.vx) * 6, this.y, true);
+      if (this.kind === 'foam' && this.t % 3 === 0) G.debris(this.x + rand(-6, 6), this.y + rand(-this.depth, this.depth), 4, ['#fff8e0', '#f0c040', '#e8a020'], 1);
       const targets = this.team === 'enemy' ? [G.player] : G.enemies.concat(G.props);
       for (const t of targets) {
         if (this.hit.has(t) || !t.hittable()) continue;
@@ -1407,6 +1523,11 @@
     }
     shatter(G) {
       this.remove = true;
+      if (this.puddle) G.spawnProj({ kind: 'puddle', x: this.x, y: clamp(this.y, Y.FLOOR_TOP + 4, Y.FLOOR_BOT - 4), z: 0, team: 'enemy', pierce: true, life: 420, depth: 9, atk: A({ dmg: 4, kd: true, kb: 1.4, lift: 2.6, sfx: 'land', hs: 3 }) });
+      if (this.wtype === 'cashbag') { Y.Audio.sfx('pickup'); G.debris(this.x, this.y, this.z, ['#ffd23a', '#c8b07a', '#3a8a3a'], 12); if (this.team === 'enemy' && Math.random() < 0.3) G.dropItem('food', 'cash', this.x, this.y, 0, 0); return; }
+      if (this.wtype === 'growler' || this.wtype === 'jar') { Y.Audio.sfx('glass'); G.debris(this.x, this.y, this.z, this.wtype === 'jar' ? ['#c8f0d0', '#4a7a2a', '#e8f4e8'] : ['#5a2e0e', '#f0c040', '#fff8e0'], 10); return; }
+      if (this.wtype === 'plate') { Y.Audio.sfx('glass'); G.debris(this.x, this.y, this.z, ['#f4f4f0', '#3a5aa8', '#e0c060'], 10); return; }
+      if (this.wtype === 'golfball') { Y.Audio.sfx('thwack'); G.debris(this.x, this.y, this.z, ['#f8f8f8', '#c8c8d0'], 3); return; }
       if (this.wtype === 'bottle') { Y.Audio.sfx('glass'); G.debris(this.x, this.y, this.z, ['#6b3a12', '#a86a30', '#e8d6a0'], 10); }
       else if (this.wtype === 'pitcher') { Y.Audio.sfx('glass'); G.debris(this.x, this.y, this.z, ['#d8e0e8', '#e0a020', '#fffbe8'], 12); }
       else if (this.wtype === 'can') { Y.Audio.sfx('clang'); G.debris(this.x, this.y, this.z, ['#c8ccd4', '#c02030', '#f0e0a0'], 6); }
@@ -1418,7 +1539,7 @@
       else if (this.wtype) G.debris(this.x, this.y, this.z, ['#9aa0a8', '#555555', '#c99255'], 6);
     }
     land(G) {
-      if (this.wtype === 'can' || this.wtype === 'dirt' || this.wtype === 'rivet' || (this.wtype && Y.WEAPONS[this.wtype] && Y.WEAPONS[this.wtype].shatter)) { this.shatter(G); return; }
+      if (this.wtype === 'can' || this.wtype === 'dirt' || this.wtype === 'rivet' || this.wtype === 'cashbag' || this.wtype === 'golfball' || (this.wtype && Y.WEAPONS[this.wtype] && Y.WEAPONS[this.wtype].shatter)) { this.shatter(G); return; }
       if (this.wtype === 'bocce' && this.team === 'enemy' && !this.dropAs) { this.remove = true; Y.Audio.sfx('land'); G.dust(this.x, this.y, true); return; }
       this.remove = true;
       if (this.team === 'player' && this.wtype && this.uses > 0) { G.dropItem('weapon', this.wtype, this.x, this.y, this.uses, 0); return; }
@@ -1426,7 +1547,7 @@
       if (this.wtype === 'cone') { G.debris(this.x, this.y, 0, ['#ff6a10', '#f4f4f4'], 4); Y.Audio.sfx('land'); }
     }
     drawShadow(ctx, cam) {
-      if (this.kind === 'shock' || this.kind === 'sonic') return;
+      if (this.kind === 'shock' || this.kind === 'sonic' || this.kind === 'puddle' || this.kind === 'foam') return;
       ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(Math.round(this.x - cam), Math.round(this.y), 6, 2, 0, 0, 7); ctx.fill();
     }
     draw(ctx, cam, G) {
@@ -1452,13 +1573,40 @@
         ctx.restore();
         return;
       }
+      if (this.kind === 'puddle') { // slick of pickle brine — slip on it and down you go
+        const a = Math.min(1, (this.life - this.t) / 40, this.t / 8);
+        ctx.save(); ctx.globalAlpha = Math.max(0, a);
+        ctx.fillStyle = 'rgba(150,200,90,0.55)'; ctx.beginPath(); ctx.ellipse(sx, sy, 16, 5, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(200,240,150,0.7)'; ctx.beginPath(); ctx.ellipse(sx - 4, sy - 1, 6, 1.5, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#4a7a2a'; ctx.fillRect(Math.round(sx + 5), Math.round(sy - 1), 4, 2);
+        ctx.restore(); return;
+      }
+      if (this.kind === 'foam') { // a rolling wall of beer and foam — jump it!
+        const d = sign(this.vx), a = Math.min(1, (this.life - this.t) / 30);
+        ctx.save(); ctx.globalAlpha = Math.max(0, a);
+        const top = sy - this.depth, bot = sy + this.depth;
+        const R = (x1, x2, y, h) => ctx.fillRect(Math.round(Math.min(x1, x2)), Math.round(y), Math.round(Math.abs(x2 - x1)), Math.round(h));
+        ctx.fillStyle = 'rgba(232,160,32,0.28)'; R(sx - d * 70, sx - d * 20, top - 2, bot - top + 4); // wet wash behind the wave
+        ctx.fillStyle = 'rgba(255,248,224,0.35)'; for (let k = 0; k < 6; k++) R(sx - d * (30 + ((k * 23 + this.t * 2) % 40)), sx - d * (24 + ((k * 23 + this.t * 2) % 40)), top + k * (bot - top) / 6, 1);
+        for (let yy = top; yy <= bot; yy += 3) { // back rows first so nearer rows overlap
+          const ph = this.t * 0.35 + yy * 0.3, h = 15 + Math.sin(ph) * 3, fx = sx + d * Math.sin(ph * 0.7) * 2;
+          ctx.fillStyle = '#b86a10'; R(fx - d * 26, fx, yy - h * 0.55, h * 0.55);
+          ctx.fillStyle = '#e8a020'; R(fx - d * 20, fx, yy - h, h * 0.6);
+          ctx.fillStyle = '#ffd050'; R(fx - d * 12, fx - d * 2, yy - h + 2, 3);
+          ctx.fillStyle = '#fff8e0';
+          ctx.beginPath(); ctx.arc(Math.round(fx - d * 3), Math.round(yy - h), 5, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(Math.round(fx - d * 11), Math.round(yy - h + 1), 4, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(Math.round(fx + d * 2), Math.round(yy - h + 4), 3, 0, 7); ctx.fill();
+        }
+        ctx.restore(); return;
+      }
       if (this.kind === 'roll') {
         ctx.save(); ctx.translate(Math.round(sx), Math.round(sy - 7)); ctx.rotate(this.rot);
-        Y.drawWeaponShape(ctx, 'cheese');
+        Y.drawWeaponShape(ctx, this.wtype || 'cheese');
         ctx.restore();
         return;
       }
-      if (this.wtype === 'rivet') { ctx.fillStyle = 'rgba(255,150,40,0.35)'; ctx.fillRect(Math.round(sx - sign(this.vx) * 10), Math.round(sy - 1), 10, 2); }
+      if (this.wtype === 'rivet' || this.trail) { ctx.fillStyle = this.trail || 'rgba(255,150,40,0.35)'; ctx.fillRect(Math.round(sx - sign(this.vx) * 10), Math.round(sy - 1), 10, 2); }
       ctx.save(); ctx.translate(Math.round(sx), Math.round(sy));
       ctx.rotate(this.spin ? this.rot : (this.vx > 0 ? -Math.PI / 2 : Math.PI / 2));
       ctx.translate(0, -8);

@@ -163,6 +163,69 @@
       pants: '#2a3a5a', shoes: '#3a2010', gloves: '#6a4a24',
       head: { hair: 'buzz', hairColor: '#c05a1a', hat: 'hardhat', hatColor: '#ffb612', beard: true, beardColor: '#c05a1a' },
     },
+    // ---- Millvale
+    greg: {
+      scale: 1.02, bulk: 1.05, belly: 0.7, skin: '#f0c4a0', shirt: '#2e4a6a', coat: '#6a4426', sleeves: 'long', torso: 'apron', stains: '#e0a020',
+      pants: '#2a2a30', shoes: '#4a2e18',
+      head: { hair: 'long', hairColor: '#8a4a1e', hat: 'beanie', hatColor: '#c86a1a', beard: true, beardColor: '#8a4a1e', glasses: true },
+    },
+    rick: {
+      scale: 1.06, bulk: 1.15, belly: 0.6, skin: '#d8a070', shirt: '#4a5a6a', vest: '#ff7a10', sleeves: 'long', torso: 'vest',
+      pants: '#2a3448', shoes: '#3a2414', gloves: '#c8a050',
+      head: { hair: 'buzz', hairColor: '#3a2a1a', hat: 'cap', hatColor: '#3a4a7a', capLogo: '#f4f4f4', stache: true, stacheColor: '#3a2a1a' },
+    },
+    carl: {
+      scale: 1.0, bulk: 1.05, belly: 0.8, skin: '#e0a882', shirt: '#8a3a2a', sleeves: 'long', torso: 'overalls', vest: '#2e4a32',
+      pants: '#2e4a32', shoes: '#2e4a32',
+      head: { hair: 'buzz', hairColor: '#9a9a90', hat: 'cap', hatColor: '#5a6a3a', beard: true, beardColor: '#a8a8a0' },
+    },
+    bruno: {
+      scale: 1.62, bulk: 1.5, belly: 1.2, skin: '#f0c0a0', shirt: '#d8d0c0', coat: '#5a3a1e', sleeves: 'short', torso: 'apron', stains: '#e0a020',
+      pants: '#22262e', shoes: '#1a1a1a', gloves: '#2a2a2a', tattoo: '#3a5a8a',
+      head: { hair: 'bald', hairColor: '#c05a1a', beard: true, beardColor: '#c05a1a', earring: true },
+    },
+    // ---- Sharpsburg
+    skyler: {
+      scale: 0.96, bulk: 0.88, skin: '#f0c8a8', shirt: '#2a8a8a', sleeves: 'long', torso: 'hoodie', shorts: true,
+      pants: '#3a3a44', shoes: '#f4f4f4', shoeSole: '#c02020',
+      head: { hair: 'long', hairColor: '#d8b060', hat: 'cap', hatColor: '#c02020', backwards: true },
+    },
+    darlene: {
+      scale: 1.0, bulk: 1.0, belly: 0.4, skin: '#e8b090', shirt: '#141418', inner: '#e8e0d0', sleeves: 'short', torso: 'jacket',
+      pants: '#1e2a4a', shoes: '#1a1a1a', tattoo: '#5a2a6a',
+      head: { hair: 'ponytail', hairColor: '#c03a1a', lipstick: true, earring: true, lashes: true, calm: false },
+    },
+    terry: {
+      scale: 1.12, bulk: 1.45, belly: 1.0, skin: '#d8a070', shirt: '#c8c0a8', vest: '#1e2a4a', sleeves: 'short', torso: 'overalls',
+      pants: '#1e2a4a', shoes: '#2a1a0c', gloves: '#5a5a5a', tattoo: '#3a3a6a',
+      head: { hair: 'buzz', hairColor: '#2a1a10', hat: 'cap', hatColor: '#d0a020', beard: true, beardColor: '#2a1a10' },
+    },
+    pete: {
+      scale: 1.6, bulk: 1.5, belly: 1.25, skin: '#f0c0a0', shirt: '#f4f4f0', coat: '#3a8a3a', sleeves: 'short', torso: 'apron', stains: '#8ac040',
+      pants: '#2a2a30', shoes: '#f4f4f4', gloves: '#e8e4d8',
+      head: { hair: 'buzz', hairColor: '#2a1a10', hat: 'toque', stache: true, stacheColor: '#2a1a10' },
+    },
+    // ---- Highland Park
+    pam: {
+      scale: 0.98, bulk: 0.92, skin: '#f0c8a8', shirt: '#c040a0', sleeves: 'long', torso: 'track', pants: '#c040a0',
+      shoes: '#f4f4f4', shoeSole: '#40c0ff',
+      head: { hair: 'ponytail', hairColor: '#e8c860', hat: 'visor', hatColor: '#ffffff', lipstick: true, lashes: true, earring: true },
+    },
+    bertram: {
+      scale: 1.04, bulk: 0.9, skin: '#f0d0b8', shirt: '#141418', inner: '#f4f4f4', sleeves: 'long', torso: 'longcoat', gloves: '#f4f4f4',
+      pants: '#141418', shoes: '#0a0a0a',
+      head: { hair: 'slick', hairColor: '#b8b8b0', stache: true, stacheColor: '#b8b8b0', calm: true },
+    },
+    chip: {
+      scale: 1.0, bulk: 0.98, skin: '#f4c8a0', shirt: '#f4f4f0', vest: '#3a6a9a', sleeves: 'short', torso: 'vest',
+      pants: '#d8cca0', shoes: '#f4f4f4', shoeSole: '#3a2a1a', gloves: '#f4f4f4',
+      head: { hair: 'slick', hairColor: '#c8a060', hat: 'cap', hatColor: '#f4f4f4', capLogo: '#3a6a9a', shades: true },
+    },
+    elder: {
+      scale: 1.55, bulk: 1.35, belly: 1.15, skin: '#ecc0a0', shirt: '#1a1418', coat: '#2a1a2e', fur: '#e8e0d0', inner: '#6a0e18',
+      sleeves: 'long', sleeveColor: '#2a1a2e', pants: '#18181c', shoes: '#0c0c0c', torso: 'furcoat', chain: true, rings: true,
+      head: { hair: 'slick', hairColor: '#e8e8e8', hat: 'tophat', stache: true, stacheColor: '#f0f0f0', glasses: true, cigar: true },
+    },
   };
 
   // ------------------------------------------------------------------ weapons
@@ -188,6 +251,14 @@
     spade:   { name: 'GRAVE SPADE',     dmg: 14, reach: 46, uses: 8,  dur: 28, active: [11, 16], kd: true, sfx: 'clang', throwDmg: 0 },
     lantern: { name: 'OIL LANTERN',     dmg: 10, reach: 26, uses: 2,  dur: 18, active: [6, 9], kd: false, stun: 20, sfx: 'clang', throwDmg: 20, breakSfx: 'glass', shatter: true },
     wrench:  { name: 'PIPE WRENCH',     dmg: 15, reach: 36, uses: 9,  dur: 26, active: [10, 14], kd: true, sfx: 'clang', throwDmg: 0 },
+    growler: { name: 'GROWLER',         dmg: 11, reach: 26, uses: 2,  dur: 18, active: [6, 9], kd: false, stun: 22, sfx: 'thwack', throwDmg: 18, breakSfx: 'glass', shatter: true },
+    maul:    { name: 'SPIKE MAUL',      dmg: 19, reach: 38, uses: 6,  dur: 34, active: [14, 19], kd: true, sfx: 'clang', throwDmg: 0 },
+    rod:     { name: 'FISHING ROD',     dmg: 9,  reach: 58, uses: 8,  dur: 24, active: [9, 14], kd: false, stun: 22, sfx: 'whoosh', throwDmg: 0 },
+    tray:    { name: 'BAR TRAY',        dmg: 11, reach: 30, uses: 7,  dur: 20, active: [7, 11], kd: false, stun: 24, sfx: 'bong', throwDmg: 16 },
+    jar:     { name: 'PICKLE JAR',      dmg: 11, reach: 24, uses: 2,  dur: 18, active: [6, 9], kd: false, stun: 22, sfx: 'thwack', throwDmg: 18, breakSfx: 'glass', shatter: true },
+    chain:   { name: 'TOW CHAIN',       dmg: 14, reach: 50, uses: 8,  dur: 30, active: [12, 17], kd: true, sfx: 'clang', throwDmg: 0 },
+    golfclub: { name: 'GOLF DRIVER',    dmg: 14, reach: 44, uses: 8,  dur: 24, active: [9, 13], kd: true, sfx: 'thwack', throwDmg: 0 },
+    plate:   { name: 'FINE CHINA',      dmg: 8,  reach: 22, uses: 2,  dur: 16, active: [5, 8], kd: false, stun: 18, sfx: 'thwack', throwDmg: 16, breakSfx: 'glass', shatter: true, multiThrow: true },
   };
   Y.WEAPONS.bottle.shatter = true;
 
@@ -206,6 +277,11 @@
     biscotti: { name: 'BISCOTTI', heal: 15 },
     haluski: { name: 'HALUSKI', heal: 35 },
     citychicken: { name: 'CITY CHICKEN', heal: 45 },
+    pretzel: { name: 'SOFT PRETZEL', heal: 20 },
+    kielbasa: { name: 'KIELBASA & KRAUT', heal: 45 },
+    fries: { name: 'FRIES W/ KETCHUP', heal: 30 },
+    pancakes: { name: 'PANCAKE STACK', heal: 60 },
+    coffee: { name: 'HOT COFFEE', heal: 15 },
   };
 
   // ------------------------------------------------------------------ enemy roster
@@ -274,6 +350,33 @@
                 attacks: ['punch', 'hook'], ranged: 'rivet', quips: ['HOT RIVET COMIN\' THRU!', 'I BUILT THIS BRIDGE, PAL', 'CATCH!'] },
     rusty:    { name: 'BIG RUSTY', style: 'rusty', hp: 460, speed: 1.05, range: 40, aggr: 1, cool: [30, 70], score: 50000,
                 attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
+    // ---- Millvale
+    greg:     { name: 'GROWLER GREG', style: 'greg', hp: 40, speed: 1.0, range: 26, aggr: 0.3, cool: [50, 95], score: 700,
+                attacks: ['punch', 'hook'], ranged: 'growler', keepAway: true, quips: ['IT\'S A HAZY IPA, BRO', 'NOTES OF CITRUS AND PAIN', 'SMALL BATCH, JAGOFF'] },
+    rick:     { name: 'RAIL YARD RICK', style: 'rick', hp: 54, speed: 0.85, range: 34, aggr: 0.5, cool: [60, 110], score: 750,
+                attacks: ['maulSwing'], weapon: 'maul', quips: ['ALL ABOARD!', 'NEXT STOP: THE FLOOR', 'CLEAR THE TRACKS!'] },
+    carl:     { name: 'CATFISH CARL', style: 'carl', hp: 46, speed: 0.95, range: 46, aggr: 0.45, cool: [50, 95], score: 700,
+                attacks: ['rodWhip', 'rodWhip', 'punch'], weapon: 'rod', reel: true, quips: ['GOT ONE!', 'REEL \'IM IN!', 'BIGGEST ONE IN THE ALLEGHENY'] },
+    bruno:    { name: 'BREWMASTER BRUNO', style: 'bruno', hp: 480, speed: 1.05, range: 40, aggr: 1, cool: [30, 70], score: 55000,
+                attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
+    // ---- Sharpsburg
+    skyler:   { name: 'SK8 SKYLER', style: 'skyler', hp: 36, speed: 1.4, range: 22, aggr: 0.55, cool: [40, 80], score: 650,
+                attacks: ['punch', 'kick'], combo: true, vehicle: 'board', quips: ['KICKFLIP!', 'SKATE OR DIE, N\'AT', 'GNARLY, DUDE'] },
+    darlene:  { name: 'DIVE BAR DARLENE', style: 'darlene', hp: 44, speed: 1.2, range: 28, aggr: 0.55, cool: [40, 80], score: 700,
+                attacks: ['traySwing', 'slap'], weapon: 'tray', combo: true, quips: ['LAST CALL WAS AN HOUR AGO', 'TAB\'S DUE, HON', 'YOU\'RE CUT OFF!'] },
+    terry:    { name: 'TOW TRUCK TERRY', style: 'terry', hp: 120, speed: 0.8, range: 34, aggr: 0.5, cool: [65, 115], score: 1800,
+                attacks: ['chainSwing', 'hug'], weapon: 'chain', armor: true, heavy: true, charge: true, quips: ['YER PARKED IN A TOW ZONE', 'HOOKED!', 'THAT\'LL BE TWO HUNNERT'] },
+    pete:     { name: 'PICKLE PETE', style: 'pete', hp: 500, speed: 1.05, range: 40, aggr: 1, cool: [30, 70], score: 60000,
+                attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
+    // ---- Highland Park
+    pam:      { name: 'POWER WALKER PAM', style: 'pam', hp: 40, speed: 1.65, range: 22, aggr: 0.65, cool: [30, 62], score: 700,
+                attacks: ['slap', 'slap', 'kick'], dash: true, quips: ['FOUR MILES BEFORE BREAKFAST!', 'ON YER LEFT!', 'PUMP THOSE ARMS!'] },
+    bertram:  { name: 'BERTRAM THE BUTLER', style: 'bertram', hp: 42, speed: 1.0, range: 24, aggr: 0.3, cool: [50, 95], score: 750,
+                attacks: ['slap', 'punch'], ranged: 'plate', keepAway: true, quips: ['THE MASTER IS NOT RECEIVING', 'MIND THE CHINA, SIR', 'HOW DREADFULLY YINZER'] },
+    chip:     { name: 'COUNTRY CLUB CHIP', style: 'chip', hp: 48, speed: 1.05, range: 40, aggr: 0.45, cool: [50, 95], score: 800,
+                attacks: ['clubSwing'], weapon: 'golfclub', ranged: 'golfball', quips: ['FORE!', 'NICE SHOES. DID YOUR MOM BUY THEM?', 'MEMBERS ONLY, PAL'] },
+    elder:    { name: 'OLD MAN JAGGERBUSH', style: 'elder', hp: 560, speed: 1.1, range: 42, aggr: 1, cool: [28, 64], score: 100000,
+                attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
   };
 
   // ------------------------------------------------------------------ bosses
@@ -291,5 +394,14 @@
       summons: [['raven', 'ghoul'], ['digger', 'raven', 'ghoul']], summonLine: 'RISE AND SHINE, YINZ!', dizzy: 55, portrait: 'gus', color: '#9ad080' },
     rusty: { weapon: 'wrench', combo: ['bossJab', 'wrenchSwing', 'wrenchSwing', 'bossUpper'], moves: { spin: 0.45, rivets: 0.4, charge: 0.35, slam: 0.3 }, chargeSpeed: 5.6,
       summons: [['biker', 'riveter', 'vinny'], ['moe', 'biker', 'raven', 'riveter']], summonLine: 'CLOCK IN, BOYS! OVERTIME!', dizzy: 45, portrait: 'rusty', color: '#ff7030' },
+    bruno: { weapon: 'paddle', combo: ['bossJab', 'paddleSwing', 'paddleSwing', 'bossUpper'], moves: { flood: 0.45, roll: 0.4, toss: 0.3, charge: 0.3, slam: 0.25 }, chargeSpeed: 5.4,
+      rollType: 'keg', rollLines: ['ROLL OUT THE BARREL!', 'KEG STAND!'], tossType: 'growler', tossLines: ['FRESH FROM THE TAP!', 'TASTING FLIGHT!'],
+      summons: [['greg', 'carl', 'rick'], ['rick', 'greg', 'biker', 'carl']], summonLine: 'LAST CALL, LADS!', dizzy: 45, portrait: 'bruno', color: '#e0a030' },
+    pete: { weapon: 'jar', combo: ['bossJab', 'bossJab', 'vitoHook', 'bossUpper'], moves: { brine: 0.45, roll: 0.4, toss: 0.35, charge: 0.35, slam: 0.25 }, chargeSpeed: 5.6,
+      rollType: 'barrel', rollLines: ['BARREL OF PICKLES!', 'DILL WITH IT!'], tossType: 'jar', tossLines: ['IN A PICKLE NAH?', 'KOSHER DILLS!'],
+      summons: [['skyler', 'darlene', 'terry'], ['darlene', 'skyler', 'moe', 'skyler']], summonLine: 'BRINE TIME, YINZ!', dizzy: 42, portrait: 'pete', color: '#60c040' },
+    elder: { weapon: 'golfclub', combo: ['bossJab', 'clubSwing', 'clubSwing', 'bossUpper'], moves: { drive: 0.45, cash: 0.4, spin: 0.35, charge: 0.35, slam: 0.3 }, chargeSpeed: 5.8,
+      tossType: 'cashbag', tossLines: ['KEEP THE CHANGE!', 'MONEY TALKS, JAGOFF!'], spinAtk: 'clubSpin', spinLines: ['A GENTLEMAN\'S SWING!', 'FORE! FORE! FORE!'],
+      summons: [['bertram', 'chip', 'pam'], ['stelko', 'bertram', 'chip', 'pam']], summonLine: 'BERTRAM! THE HIRED HELP!', dizzy: 40, portrait: 'elder', color: '#d0b060' },
   };
 })(window.Y);

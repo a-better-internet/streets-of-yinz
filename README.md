@@ -5,7 +5,7 @@ the classic arcade brawlers: you walk the street, the camera locks, waves of thu
 clear them to move on. Every character, background, sound and song is original. The art is drawn in
 code and the audio is synthesized, so there are no image or audio files.
 
-There are six stages. Stage 1 is gentle, and each stage after it hits harder, throws more enemies at
+There are nine stages. Stage 1 is gentle, and each stage after it hits harder, throws more enemies at
 you at once, and gives you less time between attacks.
 
 **Stage 1: Dahntahn.** A December night in downtown Pittsburgh, from the storefront blocks through the
@@ -40,6 +40,24 @@ bridges, an arch with golden spheres, a through-arch and a rail truss). A towboa
 the river, the river banks drift by as you go, and the bridge is closed for steel work. Big Rusty's
 job site is at the north end.
 
+**Stage 7: Millvale.** A rainy night on the other side of the river. North Avenue's shops, with the
+high-water mark from the big flood painted on the wall, the borough building and library, a railroad
+crossing with flashing signals, the bridge over the creek, and the brewery, ending in its beer garden
+among the fermenting tanks, where Brewmaster Bruno rolls kegs, throws growlers and busts a fermenter
+to send a wave of beer across the whole street (jump it!).
+
+**Stage 8: Sharpsburg.** Two in the morning. Main Street's barber, the all-night chrome diner with its
+regulars, the dive bar and the volunteer fire hall, then under the Route 28 expressway with traffic
+roaring overhead and skaters on the ramps, along the riverfront, and into the yard of the old pickle
+works with its ghost signs and neon pickle. Pickle Pete lobs jars of brine that leave slick puddles,
+and rolls pickle barrels at you.
+
+**Stage 9: Highland Park Reservoir (final stage).** Sunrise. In through the grand entrance between the
+granite columns and bronze statues, past the Italian garden's hedges, pergola and fountain, then
+around the reservoir on the promenade, with the fountain jet catching the light and geese overhead.
+At the old gatehouse, with his limo waiting, Old Man Jaggerbush, the brains behind everything, drives
+golf balls at you, tosses bags of cash, spins his club and calls in his butler and the country club set.
+
 ## Play it
 
 Open `index.html` in a browser. There's no build step and no server is needed.
@@ -70,7 +88,7 @@ WARP and QUIT TO TITLE.
 
 **Warp (stage select, for testing).** Up and down pick a row, and left and right change it:
 
-- **Stage:** 1 through 6.
+- **Stage:** 1 through 9.
 - **Start at:** the start, any area, or straight to the boss.
 - **God mode:** take no damage.
 
@@ -129,6 +147,18 @@ and gold jersey over a thermal, jeans and work boots, with a gold towel over his
 | **Bocce Vito** (stage 4) | Black track suit, gold chain and rings, slicked hair | Hook combos, volleys of bocce balls, charges, slams, and calls in the family |
 | **Gravedigger Gus** (stage 5) | Giant in overalls, gray beard, spade | Digs underground and bursts up under you (watch for the mound and the "!"), flings fans of dirt, slams and charges |
 | **Big Rusty** (stage 6) | Huge red-bearded ironworker, hard hat, wrench | Wrench combos, a long spinning wrench whirlwind, rivet volleys, charges and slams, and calls in the crew |
+| Growler Greg | Beanie, beard, apron | Keeps away and lobs growlers |
+| Rail Yard Rick | Safety vest, cap, sledgehammer | Big, slow maul swings that knock you down |
+| Catfish Carl | Waders, cap, gray beard, fishing rod | Rod whips, and casts his line to reel you in from across the street |
+| Sk8 Skyler | Hoodie, shorts, backwards cap | Fast combos, and rams you on a skateboard |
+| Dive Bar Darlene | Jacket, red ponytail, serving tray | Tray swings and slaps |
+| Tow Truck Terry | Big guy in overalls, chain | Heavy: armor, chain swings, bear hug, charge |
+| Power Walker Pam | Pink track suit, visor | Very fast dashing attacks |
+| Bertram the Butler | Long tailcoat | Keeps away and skims china plates at you |
+| Country Club Chip | Sweater vest, white cap, shades | Golf-club swings and chip shots |
+| **Brewmaster Bruno** (stage 7) | Huge bald brewer, red beard, leather apron, mash paddle | Paddle combos, rolling kegs, thrown growlers, a beer flood across the whole floor (two when angry, one from behind), charges, slams, and calls in the brewery crew |
+| **Pickle Pete** (stage 8) | Big, in a green apron and chef's toque | Hook combos, jars of brine that leave slippery puddles, rolling pickle barrels, charges, slams, and calls in the night crowd |
+| **Old Man Jaggerbush** (final boss) | Fur coat, top hat, white mustache, glasses, cigar, golf club | Club combos, driven golf balls, tossed bags of cash, a spinning club whirlwind, charges, slams, and calls in the hired help |
 
 Every fighter now has an outline, shaded limbs and torso, expressions (gritted teeth when attacking,
 wincing when hit) and blinking. The walk cycle follows distance covered, so feet don't skate. Idle
@@ -137,11 +167,12 @@ fighters breathe, and hair and the towel trail behind as you move. Strikes leave
 **Weapons:** lead pipe, baseball bat, hockey stick, knife, cast-iron skillet, parking chair, beer
 bottle, snow shovel, frozen fish, hard salami, pool cue, bar stool, darts (thrown one at a time) and a
 beer pitcher, plus a rolling pin, bocce balls (thrown), a cane, a grave spade, an oil lantern (shatters
-on impact) and a wrench.
+on impact), a wrench, a growler, a sledgehammer, a fishing rod, a serving tray, a pickle jar, a tow chain,
+a golf club and fine china plates (thrown).
 
 **Food and goodies:** pierogies, the cookie table, a chipped ham sammich, a sammich with fries on it
-(full heal), cannoli, bar wings, a fish sammich, a meatball hoagie, biscotti, haluski, city chicken, a jagoff's
-wallet (points) and a gold towel (1-up).
+(full heal), cannoli, bar wings, a fish sammich, a meatball hoagie, biscotti, haluski, city chicken, a soft
+pretzel, kielbasa, fries, a stack of pancakes, coffee, a jagoff's wallet (points) and a gold towel (1-up).
 
 ## Project layout
 
@@ -159,6 +190,9 @@ js/background3.js   Butler St and Belvedere's, outside and in (stage 3)
 js/background4.js   Bloomfield (stage 4)
 js/background5.js   Allegheny Cemetery (stage 5)
 js/background6.js   the 40th Street Bridge (stage 6)
+js/background7.js   Millvale (stage 7)
+js/background8.js   Sharpsburg (stage 8)
+js/background9.js   Highland Park Reservoir (stage 9)
 js/entities.js      player, enemy AI, bosses, items, breakables, projectiles, super move
 js/stage1.js        stage 1: difficulty, story, sections, waves, breakables, boss dialogue
 js/stage2.js        stage 2
@@ -166,6 +200,9 @@ js/stage3.js        stage 3 (two areas joined by a door)
 js/stage4.js        stage 4
 js/stage5.js        stage 5
 js/stage6.js        stage 6
+js/stage7.js        stage 7
+js/stage8.js        stage 8
+js/stage9.js        stage 9 (the final stage)
 js/game.js          game flow, camera locks, waves, effects, HUD, menus
 js/main.js          boot and fixed-timestep loop
 ```
@@ -186,7 +223,7 @@ js/main.js          boot and fixed-timestep loop
 - **Enemies:** add a look to `Y.STYLES` and an entry to `Y.ETYPES` in `js/data.js`. A new enemy is
   mostly a palette, clothes, hair and hat, plus its stats and attack list.
 - **Bosses:** add an entry to `Y.BOSSES` with the boss's combo chain, special-move weights (charge,
-  slam, roll, sonic, slide), backup waves and portrait.
+  slam, roll, sonic, slide, dig, dirt, spin, rivets, flood, brine, drive, cash), backup waves and portrait.
 - **Backgrounds:** register a theme in `Y.BG_THEMES`. It returns a `Y.ParallaxBG` with a sky, parallax
   layers (each may have its own `anim` hook, drawn at that layer's depth) and a near layer, plus
   optional neon flicker, traffic lights, pigeons, steam vents, an animation hook, a foreground hook and

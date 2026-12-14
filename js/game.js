@@ -3,7 +3,7 @@
 (function (Y) {
   const { W, H } = Y;
   const { clamp, rand, randi, choice, sign } = Y;
-  const STAGES = Y.STAGE_LIST = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3, Y.STAGE4, Y.STAGE5, Y.STAGE6].filter(Boolean);
+  const STAGES = Y.STAGE_LIST = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3, Y.STAGE4, Y.STAGE5, Y.STAGE6, Y.STAGE7, Y.STAGE8, Y.STAGE9].filter(Boolean);
   let curStage = 0;
   const STAGE = () => STAGES()[curStage];
   const bgCache = {};
@@ -655,34 +655,34 @@
       });
       // stage preview strip
       STAGES().forEach((st, i) => {
-        const x = 75 + (i % 3) * 115, y = 162 + Math.floor(i / 3) * 38, on = i === w.stage;
-        ctx.fillStyle = on ? '#ffb612' : '#3a3a4a'; ctx.fillRect(x - 2, y - 2, 104, 34);
-        ctx.fillStyle = st.swatch || '#202030'; ctx.fillRect(x, y, 100, 30);
-        Y.text(ctx, st.subtitle, x + 50, y + 5, '#ffffff', 1, 'center');
-        Y.text(ctx, st.short || st.name, x + 50, y + 17, on ? '#ffb612' : '#c8c8d8', 1, 'center');
+        const x = 75 + (i % 3) * 115, y = 158 + Math.floor(i / 3) * 26, on = i === w.stage;
+        ctx.fillStyle = on ? '#ffb612' : '#3a3a4a'; ctx.fillRect(x - 2, y - 2, 104, 24);
+        ctx.fillStyle = st.swatch || '#202030'; ctx.fillRect(x, y, 100, 20);
+        Y.text(ctx, st.subtitle, x + 50, y + 2, '#ffffff', 1, 'center');
+        Y.text(ctx, st.short || st.name, x + 50, y + 11, on ? '#ffb612' : '#c8c8d8', 1, 'center');
       });
-      Y.text(ctx, 'UP/DOWN: ROW   LEFT/RIGHT: CHANGE   ENTER: GO!   K: BACK', W / 2, 238, '#9a9aa8', 1, 'center');
-      if ((this.frame >> 4) % 2) Y.text(ctx, 'PRESS ENTER TO WARP', W / 2, 252, '#ffb612', 1, 'center');
+      Y.text(ctx, 'UP/DOWN: ROW   LEFT/RIGHT: CHANGE   ENTER: GO!   K: BACK', W / 2, 240, '#9a9aa8', 1, 'center');
+      if ((this.frame >> 4) % 2) Y.text(ctx, 'PRESS ENTER TO WARP', W / 2, 254, '#ffb612', 1, 'center');
     }
     drawEnding(ctx) {
       const t = this.endT;
       ctx.fillStyle = '#07050f'; ctx.fillRect(0, 0, W, H);
       const lines = [
-        'THE SUN GOES DAHN OVER THE ALLEGHENY.',
+        'THE SUN COMES UP OVER THE RESERVOIR.',
         '',
-        'JAGGERBUSH, BIG SAL, KEYTAR KENNY, BOCCE VITO,',
-        "GRAVEDIGGER GUS AND BIG RUSTY ARE SPLITTIN'",
+        'BOTH JAGGERBUSHES, BIG SAL, KEYTAR KENNY,',
+        'BOCCE VITO, GRAVEDIGGER GUS, BIG RUSTY,',
+        "BREWMASTER BRUNO AND PICKLE PETE ARE SPLITTIN'",
         'A CELL BLOCK DAHN AT THE COUNTY.',
         '',
-        'THE LOOT IS BACK. THE PIEROGIES ARE SAFE.',
-        'THE BRIDGE IS OPEN ALL THE WAY TO MILLVALE.',
-        '',
+        'THE LOOT IS BACK IN EVERY NEIGHBORHOOD.',
+        'THE PIEROGIES ARE SAFE. THE PICKLES TOO.',
         'STOSH BUYS A ROUND FER THE WHOLE CITY.',
       ];
       lines.forEach((ln, i) => {
         const a = clamp((t - i * 30) / 30, 0, 1);
         if (a <= 0) return;
-        ctx.globalAlpha = a; Y.text(ctx, ln, W / 2, 16 + i * 12, i === 0 ? '#ffb612' : '#ffffff', 1, 'center');
+        ctx.globalAlpha = a; Y.text(ctx, ln, W / 2, 12 + i * 11, i === 0 ? '#ffb612' : '#ffffff', 1, 'center');
       });
       ctx.globalAlpha = clamp((t - 300) / 40, 0, 1);
       Y.drawFigure(ctx, Y.STYLES.stosh, (t >> 5) % 2 ? Y.POSES.victory : Y.POSES.taunt, W / 2, 236, 1, { time: t });

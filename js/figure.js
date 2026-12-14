@@ -274,6 +274,79 @@
         g.fillStyle = C('#ffd060'); g.fillRect(-2.6, -1, 5.2, 2);
         g.fillStyle = C('#fff0a0'); g.fillRect(-0.5, 1, 1, 4);
         break;
+      case 'growler': // brown glass jug with a handle
+        g.fillStyle = C('#5a2e0e'); g.fillRect(-3, 2, 6, 10); g.fillRect(-1.5, -2, 3, 4);
+        g.fillStyle = C('#8a4a1a'); g.fillRect(-2, 3, 1.5, 8);
+        g.fillStyle = C('#f0e0b0'); g.fillRect(-3, 5, 6, 3);
+        g.fillStyle = C('#2a2a2a'); g.fillRect(-1.6, -3, 3.2, 1.4);
+        g.strokeStyle = C('#5a2e0e'); g.lineWidth = 1.2; g.beginPath(); g.arc(3, 4, 2, -1.5, 1.5); g.stroke();
+        break;
+      case 'maul': // railroad spike maul
+        g.fillStyle = C('#8a6a3a'); g.fillRect(-1.2, -4, 2.4, 26);
+        g.fillStyle = C('#a8844a'); g.fillRect(-0.6, -3, 0.8, 24);
+        g.fillStyle = C('#3a3e44'); g.fillRect(-6, 20, 12, 5);
+        g.fillStyle = C('#5a6068'); g.fillRect(-6, 20, 12, 1.4); g.fillRect(-8, 21, 2, 3); g.fillRect(6, 21, 3, 3);
+        break;
+      case 'rod': // fishing rod with a reel and a dangling bobber
+        g.strokeStyle = C('#2a2a30'); g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -4); g.lineTo(0, 40); g.stroke();
+        g.fillStyle = C('#6a4a2a'); g.fillRect(-1.3, -4, 2.6, 9);
+        g.fillStyle = C('#9aa0a8'); circ(g, 2.2, 6, 2, C('#9aa0a8'));
+        g.strokeStyle = C('rgba(230,230,240,0.7)'); g.lineWidth = 0.5; g.beginPath(); g.moveTo(0, 40); g.lineTo(3, 44); g.stroke();
+        circ(g, 3, 45, 1.6, C('#e02020')); g.fillStyle = C('#f4f4f4'); g.fillRect(1.6, 45, 2.8, 1.2);
+        break;
+      case 'paddle': // brewer's mash paddle
+        g.fillStyle = C('#a8783a'); g.fillRect(-1.4, -4, 2.8, 22);
+        g.fillStyle = C('#c8985a'); g.fillRect(-0.6, -3, 0.8, 20);
+        g.fillStyle = C('#a8783a'); g.fillRect(-4.5, 17, 9, 14);
+        g.fillStyle = C('#7a5426'); for (let i = 0; i < 3; i++) g.fillRect(-3 + i * 2.6, 20, 1.2, 8);
+        break;
+      case 'keg': // aluminium keg, drawn centred (rolls)
+        g.fillStyle = C('#9aa0a8'); g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill();
+        g.fillStyle = C('#c8ccd2'); g.beginPath(); g.arc(0, 0, 5.2, 0, 7); g.fill();
+        g.fillStyle = C('#6a7078'); g.fillRect(-7, -1, 14, 2); g.fillRect(-1, -7, 2, 14);
+        g.fillStyle = C('#3a3e44'); g.beginPath(); g.arc(0, 0, 1.8, 0, 7); g.fill();
+        break;
+      case 'tray': // round bar tray
+        g.fillStyle = C('#6a6e76'); g.fillRect(-0.8, -4, 1.6, 6);
+        g.fillStyle = C('#b8bcc4'); g.beginPath(); g.ellipse(0, 9, 7, 7, 0, 0, 7); g.fill();
+        g.fillStyle = C('#8a8e96'); g.beginPath(); g.ellipse(0, 9, 5.2, 5.2, 0, 0, 7); g.fill();
+        g.fillStyle = C('#d8dce4'); g.fillRect(-4, 5, 3, 1);
+        break;
+      case 'jar': // pickle jar
+        g.fillStyle = C('#c8ccd2'); g.fillRect(-3.2, -1, 6.4, 2);
+        g.fillStyle = C('rgba(190,230,200,0.85)'); g.fillRect(-3.6, 1, 7.2, 10);
+        g.fillStyle = C('#4a7a2a'); g.fillRect(-2.6, 3, 2, 7); g.fillRect(0.6, 2, 2, 8);
+        g.fillStyle = C('#f0e8c8'); g.fillRect(-3.6, 5, 7.2, 3);
+        break;
+      case 'barrel': // pickle barrel, drawn centred (rolls)
+        g.fillStyle = C('#7a4a22'); g.beginPath(); g.arc(0, 0, 8, 0, 7); g.fill();
+        g.fillStyle = C('#9a6230'); g.beginPath(); g.arc(0, 0, 6, 0, 7); g.fill();
+        g.strokeStyle = C('#3a3e44'); g.lineWidth = 1.4; g.beginPath(); g.arc(0, 0, 7.2, 0, 7); g.stroke();
+        g.fillStyle = C('#5a3414'); for (let i = -4; i <= 4; i += 4) g.fillRect(i - 0.5, -6, 1, 12);
+        break;
+      case 'chain': // heavy tow chain with a hook
+        for (let i = 0; i < 7; i++) { g.strokeStyle = C(i % 2 ? '#8a8e96' : '#6a6e76'); g.lineWidth = 1.2; g.beginPath(); g.ellipse(0, i * 4.2, i % 2 ? 1.2 : 2.2, 2.6, 0, 0, 7); g.stroke(); }
+        g.strokeStyle = C('#9aa0a8'); g.lineWidth = 2; g.beginPath(); g.arc(2, 32, 3, Math.PI, 0, true); g.stroke();
+        break;
+      case 'golfclub': // driver
+        g.strokeStyle = C('#b8bcc4'); g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -4); g.lineTo(0, 30); g.stroke();
+        g.fillStyle = C('#1a1a1a'); g.fillRect(-1.3, -4, 2.6, 7);
+        g.fillStyle = C('#2a2a34'); g.beginPath(); g.ellipse(2.5, 32, 4, 2.6, 0, 0, 7); g.fill();
+        g.fillStyle = C('#8a8e96'); g.fillRect(0, 31, 5, 1);
+        break;
+      case 'golfball':
+        circ(g, 0, 2, 2.2, C('#f8f8f8')); g.fillStyle = C('#c8c8d0'); g.fillRect(-0.5, 1.5, 1, 1);
+        break;
+      case 'plate': // fine china, spinning
+        g.fillStyle = C('#f4f4f0'); g.beginPath(); g.ellipse(0, 4, 6, 6, 0, 0, 7); g.fill();
+        g.strokeStyle = C('#3a5aa8'); g.lineWidth = 0.8; g.beginPath(); g.ellipse(0, 4, 4.6, 4.6, 0, 0, 7); g.stroke();
+        g.fillStyle = C('#e0c060'); g.fillRect(-1, 3, 2, 2);
+        break;
+      case 'cashbag': // bag of money
+        g.fillStyle = C('#c8b07a'); g.beginPath(); g.ellipse(0, 6, 5.5, 5, 0, 0, 7); g.fill();
+        g.fillStyle = C('#a8905a'); g.fillRect(-2, -1, 4, 3);
+        g.fillStyle = C('#3a6a2a'); g.fillRect(-1.5, 4, 3, 1); g.fillRect(-0.5, 2.5, 1, 6);
+        break;
     }
   };
 
@@ -294,7 +367,8 @@
   // distance from the grip to the striking end of each held weapon
   Y.WEAPON_LEN = { pipe: 26, bat: 28, stick: 33, knife: 14, skillet: 22, chair: 22, bottle: 13, shovel: 34, cone: 8,
     fish: 25, salami: 22, cue: 40, stool: 25, dart: 8, pitcher: 13, can: 8, cleaver: 16, keytar: 30, mic: 9,
-    rollingpin: 26, bocce: 8, cane: 33, spade: 35, lantern: 13, wrench: 28 };
+    rollingpin: 26, bocce: 8, cane: 33, spade: 35, lantern: 13, wrench: 28,
+    growler: 12, maul: 25, rod: 42, paddle: 30, tray: 14, jar: 10, chain: 30, golfclub: 33, plate: 8, cashbag: 10, golfball: 4 };
 
   // ------------------------------------------------------------------ head
   // o: { blink, expr ('hurt' | 'grit' | 'ko'), sway }
@@ -480,6 +554,23 @@
         break;
       case 'headband':
         g.fillStyle = C(H.hatColor || '#ff40a0'); g.fillRect(-R * 1.0, -R * 0.62, R * 2.0, R * 0.26);
+        break;
+      case 'tophat': // tall silk hat with a band
+        g.fillStyle = C(H.hatColor || '#121216');
+        g.fillRect(-R * 1.35, -R * 0.5, R * 2.7, R * 0.24);
+        g.fillRect(-R * 0.82, -R * 2.3, R * 1.64, R * 1.85);
+        g.fillStyle = C(H.hatColor2 || '#7a1a2a'); g.fillRect(-R * 0.82, -R * 0.85, R * 1.64, R * 0.3);
+        g.fillStyle = C(Y.lighten(H.hatColor || '#121216', 0.25)); g.fillRect(-R * 0.6, -R * 2.2, R * 0.2, R * 1.2);
+        break;
+      case 'toque': // brewer's/cook's tall white hat
+        g.fillStyle = C(H.hatColor || '#f4f4f0');
+        g.fillRect(-R * 0.95, -R * 0.75, R * 1.9, R * 0.42);
+        circ(g, -R * 0.45, -R * 1.25, R * 0.6, C(H.hatColor || '#f4f4f0')); circ(g, R * 0.4, -R * 1.3, R * 0.62, C(H.hatColor || '#f4f4f0')); circ(g, 0, -R * 1.55, R * 0.6, C(H.hatColor || '#f4f4f0'));
+        g.fillStyle = C('#d8d8d0'); g.fillRect(-R * 0.95, -R * 0.42, R * 1.9, R * 0.1);
+        break;
+      case 'visor':
+        g.fillStyle = C(H.hatColor || '#ffffff'); g.fillRect(-R * 1.0, -R * 0.62, R * 2.0, R * 0.24);
+        g.fillRect(R * 0.5, -R * 0.5, R * 1.05, R * 0.2);
         break;
     }
   }
@@ -734,9 +825,11 @@
     } else if (T === 'apron') {
       g.save(); g.translate(hx, hy); g.rotate(p.lean);
       g.fillStyle = C(st.coat || '#f4f4f0'); g.fillRect(-hw * 0.5, -TO * 0.75, hw * 1.55, TO * 0.75 + 12 * s);
-      g.fillStyle = C('#a01818'); g.globalAlpha *= 0.7;
-      g.fillRect(hw * 0.3, -TO * 0.3, 2 * s, 1.5 * s); g.fillRect(-hw * 0.1, -TO * 0.1, 1.4 * s, 2 * s); g.fillRect(hw * 0.6, 4 * s, 2 * s, 1.2 * s);
-      g.globalAlpha /= 0.7;
+      if (st.stains !== false) {
+        g.fillStyle = C(st.stains || '#a01818'); g.globalAlpha *= 0.7;
+        g.fillRect(hw * 0.3, -TO * 0.3, 2 * s, 1.5 * s); g.fillRect(-hw * 0.1, -TO * 0.1, 1.4 * s, 2 * s); g.fillRect(hw * 0.6, 4 * s, 2 * s, 1.2 * s);
+        g.globalAlpha /= 0.7;
+      }
       g.fillStyle = C('#d8d8d0'); g.fillRect(-hw * 0.5, -TO * 0.78, hw * 1.55, 1 * s);
       g.restore();
     } else if (T === 'striped') {

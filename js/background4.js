@@ -118,7 +118,7 @@
       R(g, lit ? lc : '#3a3050', xx, yy, 10, 14); winDetail(g, rnd, xx, yy, 10, 14, lit ? lc : null);
       R(g, Y.shade(col, 0.6), xx + 4.5, yy, 1, 14); R(g, Y.shade(col, 1.2), xx - 2, yy + 14, 14, 2);
       if (rnd() < 0.18) { R(g, '#3a2a20', xx - 2, yy + 15, 14, 3); for (let k = 0; k < 4; k++) R(g, ['#c82828', '#e84040', '#3a8a3a'][k % 3], xx - 1 + k * 3, yy + 13, 2, 2); } // window box geraniums
-      if (rnd() < 0.12) for (let k = 0; k < 3; k++) R(g, TRI[k], xx + 1 + k * 3, yy + 1, 3, 8); // a flag in the window
+      if (rnd() < 0.12 && o.flags !== false) for (let k = 0; k < 3; k++) R(g, TRI[k], xx + 1 + k * 3, yy + 1, 3, 8); // a flag in the window
     }
     R(g, Y.shade(col, 0.6), x, 94, w, 4);
     R(g, o.signBg || '#1e5a30', x + 4, 98, w - 8, 14);
@@ -326,4 +326,7 @@
       grade: makeGrade({ top: 'rgba(120,60,140,0.16)', bottom: 'rgba(255,140,60,0.1)', vig: 'rgba(30,10,30,0.3)' }),
     });
   };
+  // shared with the river towns
+  Y.BGU.storefront = (g, rnd, x, w, o) => storefront(g, rnd, x, w, Object.assign({ awning: ['#5a2a2a', '#e8e0d0'], flags: false }, o));
+  Y.BGU.rowhouse = rowhouse;
 })(window.Y);

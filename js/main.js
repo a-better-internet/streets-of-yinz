@@ -18,15 +18,13 @@
   const game = new Y.Game();
   Y.game = game;
 
-  // dev shortcuts: ?boss  ?section=N  jump straight into the action
+  // dev shortcuts: ?stage=N  ?section=N  ?boss  ?god — jump straight into the action
   const qs = new URLSearchParams(location.search);
-  if (qs.has('boss') || qs.has('section')) {
-    game.beginStage();
-    const n = qs.has('boss') ? Y.STAGE1.sections.length - 1 : Math.min(+qs.get('section') || 0, Y.STAGE1.sections.length - 1);
-    const sec = Y.STAGE1.sections[n];
-    game.secI = n; game.camX = sec.at; game.player.x = sec.at + 120;
-    game.startSection(sec);
-    game.bannerT = 0;
+  if (qs.has('stage') || qs.has('boss') || qs.has('section')) {
+    const si = Math.max(0, Math.min(2, (+qs.get('stage') || 1) - 1));
+    const S = [Y.STAGE1, Y.STAGE2, Y.STAGE3][si];
+    const sec = qs.has('boss') ? S.sections.length - 1 : (qs.has('section') ? Math.min(+qs.get('section') || 0, S.sections.length - 1) : -1);
+    game.warpTo(si, sec, qs.has('god'));
   }
 
   if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
@@ -37,7 +35,7 @@
   // clicking the screen focuses the page (embedded viewers) and acts as START on menus
   canvas.addEventListener('pointerdown', () => {
     window.focus();
-    if (['title', 'story', 'continue', 'gameover', 'clear'].includes(game.state)) Y.Input._latch.start = true;
+    if (['title', 'story', 'continue', 'gameover', 'clear', 'ending'].includes(game.state)) Y.Input._latch.start = true;
   });
 
   const STEP = 1000 / 60;

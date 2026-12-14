@@ -2,10 +2,11 @@
 // Downtown Pittsburgh at dusk, in December. Everything is painted procedurally
 // into parallax layers once at startup.
 (function (Y) {
-  const W = Y.W, H = Y.H, SW = Y.STAGE_W;
+  const W = Y.W, H = Y.H, SW = 5000; // downtown stage length
   const BASE_Y = 170;      // where storefronts meet the sidewalk
   const CURB_Y = 196;      // sidewalk/street edge
   const PAR = { ridge: 0.08, far: 0.22, mid: 0.5 };
+  let NEON = null, TRAFFIC = null; // animated bits collected while a near layer is built
 
   function R(g, c, x, y, w, h) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
   function poly(g, c, pts) { g.fillStyle = c; g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.closePath(); g.fill(); }
@@ -22,6 +23,70 @@
   }
   const LIT = ['#ffd889', '#ffe7b0', '#f6c86a', '#fff2cf'];
   const LIT_FAR = ['#e8c070', '#d8b060', '#f0d090'];
+
+  // ---------------------------------------------------------------- texture kit (shared with the other stages)
+  function brickTex(g, rnd, x, y, w, h, col) {
+    R(g, Y.shade(col, 0.7), x, y, w, h); // mortar
+    for (let yy = y, row = 0; yy < y + h; yy += 3, row++) {
+      const off = (row % 2) * 3;
+      for (let xx = x - off; xx < x + w; xx += 6) {
+        const r = rnd(), f = r < 0.05 ? 0.78 : (r > 0.96 ? 1.14 : 0.93 + rnd() * 0.12);
+        const bx = Math.max(x, xx), bw = Math.min(xx + 5, x + w) - bx;
+        if (bw > 0) R(g, Y.shade(col, f), bx, yy, bw, Math.min(2, y + h - yy));
+      }
+    }
+  }
+  function stoneTex(g, rnd, x, y, w, h, col) {
+    R(g, col, x, y, w, h);
+    for (let yy = y + 6, row = 0; yy < y + h; yy += 7, row++) {
+      R(g, Y.shade(col, 0.82), x, yy, w, 1);
+      for (let xx = x + (row % 2) * 9; xx < x + w; xx += 18) R(g, Y.shade(col, 0.86), xx, yy - 6, 1, 6);
+    }
+    for (let i = 0; i < w * h * 0.025; i++) R(g, rnd() < 0.5 ? Y.shade(col, 0.9) : Y.shade(col, 1.08), x + rnd() * w, y + rnd() * h, 1, 1);
+  }
+  function grime(g, x, y, w, h, a) {
+    const gr = g.createLinearGradient(0, y, 0, y + h);
+    gr.addColorStop(0, 'rgba(10,5,10,0)'); gr.addColorStop(1, `rgba(10,5,10,${a == null ? 0.28 : a})`);
+    g.fillStyle = gr; g.fillRect(x, y, w, h);
+  }
+  // detail inside one upper window: curtains, blinds, people, plants
+  function winDetail(g, rnd, x, y, w, h, lit, frame) {
+    if (lit) {
+      const r = rnd();
+      if (r < 0.3) { R(g, Y.shade(lit, 0.62), x, y, 3, h); R(g, Y.shade(lit, 0.62), x + w - 3, y, 3, h); }
+      else if (r < 0.5) { for (let yy = y; yy < y + h * 0.55; yy += 2) R(g, Y.shade(lit, 0.82), x, yy, w, 1); }
+      else if (r < 0.65) { // someone looking out
+        R(g, '#2a1e1a', x + w / 2 - 2, y + h - 7, 5, 7); g.fillStyle = '#2a1e1a'; g.beginPath(); g.arc(x + w / 2 + 0.5, y + h - 9, 2.2, 0, 7); g.fill();
+      } else if (r < 0.75) { R(g, '#2a5a2a', x + 2, y + h - 5, w - 4, 3); R(g, '#3a7a3a', x + 3, y + h - 8, 2, 4); R(g, '#3a7a3a', x + w - 5, y + h - 7, 2, 3); }
+      else if (r < 0.82) { R(g, '#ff4040', x + 2, y + 2, 1, 1); R(g, '#40ff40', x + 5, y + 2, 1, 1); R(g, '#ffd040', x + 8, y + 2, 1, 1); }
+    } else {
+      g.globalAlpha = 0.22; poly(g, '#8a9ac8', [x + w * 0.5, y, x + w, y, x + w * 0.3, y + h, x, y + h]); g.globalAlpha = 1;
+      if (rnd() < 0.15) { R(g, '#8a8a90', x + 1, y + h - 5, w - 2, 5); R(g, '#5a5a60', x + 1, y + h - 2, w - 2, 1); } // window AC unit
+    }
+  }
+  const POSTER_COLS = ['#ffb612', '#e83a3a', '#3a8ae8', '#f4f4f4', '#40c060', '#ff70c0'];
+  function poster(g, rnd, x, y) {
+    const w = 6 + Math.floor(rnd() * 4), h = 8 + Math.floor(rnd() * 4), c = POSTER_COLS[Math.floor(rnd() * POSTER_COLS.length)];
+    R(g, c, x, y, w, h);
+    R(g, '#141414', x + 1, y + 2, w - 2, 1); R(g, Y.shade(c, 0.6), x + 1, y + 4, w - 3, 1); R(g, Y.shade(c, 0.6), x + 1, y + 6, w - 2, 1);
+    R(g, '#d8d0c0', x + w - 2, y + h - 2, 2, 2); // torn corner
+  }
+  function graffiti(g, rnd, x, y, w) {
+    const c = ['#e83ae0', '#3ae8e0', '#e8e83a', '#ff6a30', '#f4f4f4'][Math.floor(rnd() * 5)];
+    g.save(); g.globalAlpha = 0.75; g.strokeStyle = c; g.lineWidth = 1.5; g.lineCap = 'round'; g.beginPath();
+    let px = x, py = y + rnd() * 6;
+    g.moveTo(px, py);
+    for (let i = 0; i < 6 + rnd() * 5; i++) { px += 2 + rnd() * (w / 6); py = y + rnd() * 8; g.lineTo(px, py); }
+    g.stroke(); g.restore();
+  }
+  function pigeonShape(g, x, y, f, ph, flying) {
+    g.fillStyle = '#5a5e6e'; g.fillRect(x - 3, y - 4, 6, 3);
+    g.fillStyle = '#7a7e8e'; g.fillRect(x - 2, y - 5, 4, 1);
+    g.fillStyle = '#4a7a6a'; g.fillRect(x + f * 2, y - 6, 2, 2);
+    g.fillStyle = '#3a3e4a'; g.fillRect(x + f * 3, y - 7 + (flying ? 0 : (ph > 0.5 ? 2 : 0)), 2, 2);
+    if (flying) { g.fillStyle = '#6a6e7e'; const u = ph > 0.5 ? -3 : 1; g.fillRect(x - 4, y - 5 + u, 3, 2); g.fillRect(x + 1, y - 5 + u, 3, 2); }
+    else { g.fillStyle = '#d07040'; g.fillRect(x - 1, y - 1, 1, 1); g.fillRect(x + 1, y - 1, 1, 1); }
+  }
 
   // ================================================================ SKY
   function buildSky() {
@@ -52,6 +117,15 @@
     for (let x = 0; x <= w; x += 8) g.lineTo(x, 128 + Math.sin(x * 0.013) * 7 + Math.sin(x * 0.041) * 3);
     g.lineTo(w, 190); g.fill();
     for (let i = 0; i < 120; i++) { const x = rnd() * w; R(g, rnd() < 0.5 ? '#ffd080' : '#ffffff', x, 134 + Math.sin(x * 0.013) * 7 + rnd() * 30, 1, 1); }
+    // the incline climbing the hillside, with the overlook up top
+    for (const ix of [70, 330]) {
+      const top = 128 + Math.sin(ix * 0.013) * 7;
+      g.strokeStyle = '#140e20'; g.lineWidth = 2; g.beginPath(); g.moveTo(ix, 190); g.lineTo(ix + 40, top - 2); g.stroke();
+      g.strokeStyle = '#4a3a2a'; g.lineWidth = 1; g.beginPath(); g.moveTo(ix + 1, 190); g.lineTo(ix + 41, top - 2); g.stroke();
+      R(g, '#c83a2a', ix + 18, 150, 5, 4); R(g, '#ffe080', ix + 19, 151, 3, 1);
+      R(g, '#1a1424', ix + 34, top - 10, 18, 8); R(g, '#ffd080', ix + 36, top - 8, 2, 2); R(g, '#ffd080', ix + 42, top - 8, 2, 2);
+      glow(g, ix + 43, top - 6, 14, 'rgba(255,210,140,0.4)');
+    }
     return c;
   }
 
@@ -194,14 +268,12 @@
   function storefront(g, rnd, x, w, o) {
     const top = o.top != null ? o.top : 30 + rnd() * 30;
     const col = o.color;
-    R(g, col, x, top, w, BASE_Y - top);
-    // brick texture
-    if (o.brick) {
-      g.globalAlpha = 0.18;
-      for (let yy = top; yy < BASE_Y; yy += 3) for (let xx = x + ((yy / 3) % 2) * 3; xx < x + w; xx += 6) R(g, '#000000', xx, yy, 1, 1);
-      g.globalAlpha = 1;
-    }
+    if (o.brick) brickTex(g, rnd, x, top, w, BASE_Y - top, col);
+    else stoneTex(g, rnd, x, top, w, BASE_Y - top, col);
+    grime(g, x, top + (BASE_Y - top) * 0.5, w, (BASE_Y - top) * 0.5, 0.22);
     R(g, Y.shade(col, 0.7), x + w - 3, top, 3, BASE_Y - top);
+    // pilasters at the corners
+    R(g, Y.shade(col, 1.12), x, top + 8, 2, BASE_Y - top - 8);
     // cornice
     R(g, Y.shade(col, 0.55), x - 2, top, w + 4, 5); R(g, Y.shade(col, 1.25), x - 2, top + 5, w + 4, 1);
     for (let i = x; i < x + w; i += 5) R(g, Y.shade(col, 0.55), i, top + 6, 2, 2);
@@ -210,26 +282,34 @@
     const winTop = top + 14, winBot = 92;
     for (let yy = winTop; yy + 14 <= winBot; yy += 20) {
       for (let xx = x + 8; xx + 10 <= x + w - 6; xx += 17) {
-        R(g, Y.shade(col, 1.3), xx - 1, yy - 2, 12, 2);
-        const lit = rnd() < 0.42;
-        R(g, lit ? LIT[Math.floor(rnd() * 4)] : '#232a44', xx, yy, 10, 14);
-        if (!lit) { R(g, '#3a4466', xx + 1, yy + 1, 3, 12); }
-        R(g, Y.shade(col, 0.6), xx + 4.5, yy, 1, 14);
-        R(g, '#f2f2f8', xx - 1, yy + 14, 12, 1);
+        R(g, Y.shade(col, 1.3), xx - 1, yy - 2, 12, 2);           // lintel
+        R(g, Y.shade(col, 0.55), xx - 1, yy - 1, 12, 15);         // frame / reveal
+        const lit = rnd() < 0.42, lc = LIT[Math.floor(rnd() * 4)];
+        R(g, lit ? lc : '#232a44', xx, yy, 10, 14);
+        winDetail(g, rnd, xx, yy, 10, 14, lit ? lc : null);
+        R(g, Y.shade(col, 0.6), xx + 4.5, yy, 1, 14);             // mullion
+        R(g, Y.shade(col, 0.6), xx, yy + 6, 10, 1);               // transom bar
+        R(g, Y.shade(col, 1.2), xx - 2, yy + 14, 14, 2);          // sill
+        R(g, '#f2f2f8', xx - 2, yy + 13, 14, 1);                  // snow on the sill
       }
     }
     if (o.fireEscape) {
       for (let yy = winTop + 14; yy < 92; yy += 20) { R(g, '#1c1c20', x + 6, yy, w * 0.5, 2); for (let i = 0; i < w * 0.5; i += 3) R(g, '#1c1c20', x + 6 + i, yy - 6, 1, 6); }
     }
     // band between floors
-    R(g, Y.shade(col, 0.6), x, 94, w, 4);
+    R(g, Y.shade(col, 0.6), x, 94, w, 4); R(g, Y.shade(col, 1.15), x, 94, w, 1);
+    // flyers on the pier between door and window, a tag or two lower down
+    if (rnd() < 0.6) { poster(g, rnd, x + 2 + rnd() * 4, 128 + rnd() * 10); if (rnd() < 0.5) poster(g, rnd, x + w - 12, 132 + rnd() * 8); }
+    if (!o.clean && rnd() < 0.45) graffiti(g, rnd, x + 6 + rnd() * (w - 40), 158, 24 + rnd() * 10);
     // sign
     const sy = 99;
     R(g, o.signBg || '#141414', x + 6, sy, w - 12, 12);
     R(g, Y.shade(o.signBg || '#141414', 1.6), x + 6, sy, w - 12, 1);
     if (o.sign) {
       Y.text(g, o.sign, x + w / 2, sy + 3, o.signFg || '#ffb612', 1, 'center', null);
-      if (o.neon) glow(g, x + w / 2, sy + 6, w * 0.45, o.neon, 0.4);
+      if (o.neon) { glow(g, x + w / 2, sy + 6, w * 0.45, o.neon, 0.4); if (rnd() < 0.5 && NEON) NEON.push({ x: x + 6, y: sy, w: w - 12, h: 12, seed: rnd() * 1000 }); }
+      // little bracket lamps over the sign
+      R(g, '#1a1a1a', x + 10, sy - 3, 1, 3); R(g, '#1a1a1a', x + w - 11, sy - 3, 1, 3);
     }
     // awning
     const ay = 113;
@@ -260,7 +340,14 @@
       if (lit && o.display) o.display(g, px + 1, gy + 2, pw - 2, gh - 2, rnd);
       g.globalAlpha = 0.25; poly(g, '#ffffff', [px + pw * 0.2, gy + 2, px + pw * 0.35, gy + 2, px + pw * 0.1, gy + gh, px - 0.05 * pw, gy + gh]); g.globalAlpha = 1;
       R(g, '#1a1410', px + 1, gy + gh - 2, pw - 2, 4);
+      R(g, '#4a3a2a', px, gy + 1, pw, 1); R(g, '#4a3a2a', px, gy + 1, 1, gh); // mullions
+      if (lit && rnd() < 0.5) { // painted window lettering
+        g.globalAlpha = 0.85; R(g, '#f4f4f4', px + 4, gy + 6, Math.min(pw - 8, 14), 1); R(g, '#f4f4f4', px + 4, gy + 9, Math.min(pw - 10, 10), 1); g.globalAlpha = 1;
+      }
     }
+    // kick plate + address over the door
+    R(g, Y.shade(col, 0.45), x + 4, BASE_Y - 10, w - 8, 6);
+    Y.text(g, String(100 + Math.floor(rnd() * 800)), x + 6 + doorI * pw + pw / 2, gy - 6 + 0.5, '#e8d8b0', 1, 'center', null);
     if (lit) glow(g, x + w / 2, gy + gh, w * 0.6, 'rgba(255,200,120,0.18)');
     R(g, Y.shade(col, 0.5), x, BASE_Y - 4, w, 4);
     if (o.extra) o.extra(g, x, w, top);
@@ -302,8 +389,11 @@
     Y.text(g, name, x + 1, 66, '#ffffff', 1, 'center', null);
     // traffic light
     R(g, '#1a1a1a', x + 1, 40, 22, 2); R(g, '#1a1a1a', x + 18, 40, 8, 20);
-    R(g, '#401010', x + 20, 43, 4, 4); R(g, '#403a10', x + 20, 49, 4, 4); R(g, '#40ff80', x + 20, 55, 4, 4);
-    glow(g, x + 22, 57, 10, 'rgba(64,255,128,0.6)');
+    R(g, '#401010', x + 20, 43, 4, 4); R(g, '#403a10', x + 20, 49, 4, 4); R(g, '#103a20', x + 20, 55, 4, 4);
+    R(g, '#2a2a2a', x + 17, 42, 1, 16);
+    if (TRAFFIC) TRAFFIC.push({ x: x + 20, y: 43, seed: x });
+    // walk signal on the pole
+    R(g, '#1a1a1a', x - 6, 110, 8, 8); R(g, '#f0f0f0', x - 4, 112, 4, 4);
   }
   function crossStreet(g, rnd, x, w, name) {
     // looking down a side street
@@ -344,7 +434,8 @@
   }
   function deptStore(g, rnd, x, w) {
     const col = '#c8b48a';
-    R(g, col, x, -10, w, BASE_Y + 10);
+    stoneTex(g, rnd, x, -10, w, BASE_Y + 10, col);
+    grime(g, x, 60, w, BASE_Y - 60, 0.2);
     for (let yy = 4; yy < 92; yy += 18) for (let xx = x + 8; xx < x + w - 14; xx += 20) {
       R(g, Y.shade(col, 1.15), xx - 2, yy - 2, 16, 15);
       R(g, rnd() < 0.5 ? LIT[0] : '#2a3048', xx, yy, 12, 11);
@@ -372,7 +463,7 @@
   }
   function bank(g, rnd, x, w) {
     const col = '#a8a090';
-    R(g, col, x, 20, w, BASE_Y - 20);
+    stoneTex(g, rnd, x, 20, w, BASE_Y - 20, col);
     poly(g, Y.shade(col, 1.1), [x - 4, 40, x + w + 4, 40, x + w / 2, 18]);
     R(g, '#f2f2f8', x - 4, 38, w + 8, 2);
     Y.text(g, 'FIRST BANK OF YINZ', x + w / 2, 46, '#4a4232', 1, 'center', null);
@@ -513,6 +604,8 @@
     sg.addColorStop(0, '#7a7a84'); sg.addColorStop(1, '#9a9aa4');
     g.fillStyle = sg; g.fillRect(0, BASE_Y, plazaX, CURB_Y - BASE_Y);
     for (let x = 0; x < plazaX; x += 28) { g.strokeStyle = '#6a6a74'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, BASE_Y); g.lineTo(x - 8, CURB_Y); g.stroke(); }
+    R(g, '#6e6e78', 0, BASE_Y + 12, plazaX, 1);
+    sidewalkDetail(g, rnd, 0, plazaX);
     R(g, '#e8e8f0', 0, BASE_Y, plazaX, 2);
     // ---- street
     const st = g.createLinearGradient(0, CURB_Y, 0, H);
@@ -524,6 +617,7 @@
     for (let i = 0; i < 2600; i++) { const x = rnd() * plazaX, y = CURB_Y + 4 + rnd() * (H - CURB_Y - 4); R(g, rnd() < 0.5 ? '#26262e' : '#44444e', x, y, 1, 1); }
     for (let x = 0; x < plazaX; x += 6 + rnd() * 10) { R(g, '#d8dce8', x, CURB_Y + 3, 4 + rnd() * 10, 1 + rnd() * 2); }
     for (let x = 30; x < plazaX; x += 190 + rnd() * 120) { g.fillStyle = 'rgba(200,205,220,0.35)'; g.beginPath(); g.ellipse(x, 214 + rnd() * 40, 14 + rnd() * 10, 3, 0, 0, 7); g.fill(); }
+    streetDetail(g, rnd, 0, plazaX);
     // manholes
     for (let x = 340; x < plazaX; x += 640) { g.fillStyle = '#22222a'; g.beginPath(); g.ellipse(x, 246, 12, 4, 0, 0, 7); g.fill(); g.strokeStyle = '#4a4a52'; g.beginPath(); g.ellipse(x, 246, 10, 3, 0, 0, 7); g.stroke(); }
     // crosswalks at intersections
@@ -553,25 +647,69 @@
     return c;
   }
 
-  // ================================================================ public
-  class Background {
-    constructor() {
-      this.sky = buildSky();
-      this.ridge = buildRidge();
-      this.far = buildFar();
-      this.mid = buildMid();
-      this.near = buildNear();
-      this.flicker = 0;
+  // sidewalk: slab joints, cracks, gum, stains, litter
+  function sidewalkDetail(g, rnd, x0, x1, y0, y1) {
+    y0 = y0 || BASE_Y; y1 = y1 || CURB_Y;
+    for (let i = 0; i < (x1 - x0) / 9; i++) { // cracks
+      let x = x0 + rnd() * (x1 - x0), y = y0 + 3 + rnd() * (y1 - y0 - 6);
+      g.strokeStyle = 'rgba(40,40,50,0.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 3; k++) { x += rnd() * 6 - 1; y += rnd() * 4 - 2; g.lineTo(x, Math.min(y1 - 1, Math.max(y0 + 1, y))); }
+      g.stroke();
     }
-    draw(g, camX, t) {
-      g.drawImage(this.sky, 0, 0);
-      g.drawImage(this.ridge, -Math.round(camX * PAR.ridge), 0);
-      g.drawImage(this.far, -Math.round(camX * PAR.far), 0);
-      g.drawImage(this.mid, -Math.round(camX * PAR.mid), 0);
+    for (let i = 0; i < (x1 - x0) / 3; i++) R(g, rnd() < 0.7 ? '#5a5a62' : '#b0b0ba', x0 + rnd() * (x1 - x0), y0 + 2 + rnd() * (y1 - y0 - 3), 1, 1); // gum + specks
+    for (let i = 0; i < (x1 - x0) / 120; i++) { g.fillStyle = 'rgba(40,30,40,0.18)'; g.beginPath(); g.ellipse(x0 + rnd() * (x1 - x0), y0 + 6 + rnd() * (y1 - y0 - 10), 5 + rnd() * 8, 1.5 + rnd() * 2, 0, 0, 7); g.fill(); }
+    for (let i = 0; i < (x1 - x0) / 70; i++) { // litter
+      const x = x0 + rnd() * (x1 - x0), y = y0 + 4 + rnd() * (y1 - y0 - 6), r = rnd();
+      if (r < 0.4) R(g, '#e8e0d0', x, y, 3, 2);
+      else if (r < 0.6) { R(g, '#c02030', x, y, 3, 1); R(g, '#c8ccd4', x + 3, y, 1, 1); }
+      else if (r < 0.75) R(g, '#c89a50', x, y, 2, 2);
+    }
+  }
+  // asphalt: cracks, tar snakes, patches, oil, drains, worn paint
+  function streetDetail(g, rnd, x0, x1, y0, y1) {
+    y0 = y0 || CURB_Y + 4; y1 = y1 || H;
+    for (let i = 0; i < (x1 - x0) / 160; i++) { const x = x0 + rnd() * (x1 - x0), y = y0 + 8 + rnd() * (y1 - y0 - 16); g.globalAlpha = 0.35; R(g, rnd() < 0.5 ? '#18181e' : '#5a5a66', x, y, 18 + rnd() * 30, 6 + rnd() * 8); g.globalAlpha = 1; }
+    for (let i = 0; i < (x1 - x0) / 55; i++) {
+      let x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0);
+      g.strokeStyle = rnd() < 0.5 ? 'rgba(20,20,28,0.6)' : 'rgba(16,16,20,0.8)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 4; k++) { x += 3 + rnd() * 8; y += rnd() * 6 - 3; g.lineTo(x, y); }
+      g.stroke();
+    }
+    for (let i = 0; i < (x1 - x0) / 220; i++) {
+      const x = x0 + rnd() * (x1 - x0), y = y0 + 14 + rnd() * (y1 - y0 - 20);
+      g.fillStyle = 'rgba(10,10,20,0.4)'; g.beginPath(); g.ellipse(x, y, 7 + rnd() * 7, 2 + rnd() * 1.5, 0, 0, 7); g.fill();
+      g.fillStyle = 'rgba(140,90,200,0.18)'; g.beginPath(); g.ellipse(x - 2, y, 3, 1, 0, 0, 7); g.fill(); // oily sheen
+    }
+    for (let x = x0 + 150; x < x1; x += 420 + rnd() * 200) { R(g, '#18181e', x, y0 - 2, 14, 4); for (let k = 1; k < 14; k += 3) R(g, '#4a4a52', x + k, y0 - 2, 1, 4); }
+  }
+
+  // ================================================================ shared parallax renderer
+  // spec: { sky, skyPar, layers: [{ c, par, y }], near, neon, traffic, pigeons, steam, anim(g, cx, t, G), fore(g, cx, t, G) }
+  class ParallaxBG {
+    constructor(spec) { Object.assign(this, { neon: [], traffic: [], pigeons: [], steam: [] }, spec); this.pg = this.pigeons.map((p) => ({ x: p.x, y: p.y, hx: p.x, home: p.y, f: p.f || 1, fly: 0, vx: 0 })); }
+    draw(g, camX, t, G) {
+      if (this.sky) g.drawImage(this.sky, -Math.round(camX * (this.skyPar || 0)), 0);
+      for (const L of this.layers) g.drawImage(L.c, -Math.round(camX * L.par), L.y || 0);
       const cx = Math.round(camX);
       g.drawImage(this.near, cx, 0, W, H, 0, 0, W, H);
-      // steam from manholes
-      for (let x = 340; x < 4300; x += 640) {
+      // flickering neon
+      for (const n of this.neon) {
+        const sx = n.x - cx;
+        if (sx < -n.w || sx > W) continue;
+        const k = Math.floor(t / 5 + n.seed) % 97;
+        if (k === 3 || k === 5 || k === 40) { g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(sx, n.y, n.w, n.h); }
+      }
+      // traffic lights cycle
+      for (const L of this.traffic) {
+        const sx = L.x - cx;
+        if (sx < -10 || sx > W + 10) continue;
+        const ph = Math.floor((t + L.seed * 7) / 60) % 9, col = ph < 4 ? 2 : (ph < 5 ? 1 : 0);
+        const cc = ['#ff3a30', '#ffd030', '#40ff80'][col], gc = ['rgba(255,60,50,0.6)', 'rgba(255,210,50,0.6)', 'rgba(64,255,128,0.6)'][col];
+        g.fillStyle = cc; g.fillRect(sx, L.y + col * 6, 4, 4);
+        glow(g, sx + 2, L.y + col * 6 + 2, 10, gc);
+      }
+      // steam vents
+      for (const x of this.steam) {
         const sx = x - cx;
         if (sx < -40 || sx > W + 40) continue;
         for (let i = 0; i < 5; i++) {
@@ -582,8 +720,38 @@
         }
         g.globalAlpha = 1;
       }
+      // pigeons: peck about, scatter when Stosh comes near
+      const px = G && G.player && G.state === 'play' ? G.player.x : -9999;
+      for (const p of this.pg) {
+        if (!p.fly && Math.abs(px - p.x) < 46) { p.fly = 1; p.vx = (p.x > px ? 1 : -1) * (1.6 + Math.random()); p.f = Math.sign(p.vx); }
+        if (p.fly) { p.fly++; p.x += p.vx; p.y -= 1.4; if (p.fly > 400 && Math.abs(px - p.hx) > 260) { p.fly = 0; p.x = p.hx; p.y = p.home; } }
+        const sx = Math.round(p.x - cx);
+        if (sx < -10 || sx > W + 10 || p.y < -10) continue;
+        pigeonShape(g, sx, Math.round(p.y), p.f, ((t + p.x) % 40) / 40, p.fly > 0);
+      }
+      if (this.anim) this.anim(g, cx, t, G);
     }
+    drawFore(g, camX, t, G) { if (this.fore) this.fore(g, Math.round(camX), t, G); }
   }
-  Y.Background = Background;
+
+  function buildDowntown() {
+    NEON = []; TRAFFIC = [];
+    const near = buildNear();
+    const spec = {
+      sky: buildSky(),
+      layers: [{ c: buildRidge(), par: PAR.ridge }, { c: buildFar(), par: PAR.far }, { c: buildMid(), par: PAR.mid }],
+      near, neon: NEON, traffic: TRAFFIC,
+      steam: [340, 980, 1620, 2260, 2900, 3540, 4180],
+      pigeons: [{ x: 520, y: 184 }, { x: 532, y: 190 }, { x: 1280, y: 186 }, { x: 2300, y: 182 }, { x: 2312, y: 188 }, { x: 3300, y: 186 }],
+    };
+    NEON = TRAFFIC = null;
+    return spec;
+  }
+
+  Y.BGU = { R, poly, glow, windows, LIT, LIT_FAR, brickTex, stoneTex, grime, winDetail, poster, graffiti, sidewalkDetail, streetDetail, lampPost, hydrant, meter, BASE_Y, CURB_Y };
+  Y.ParallaxBG = ParallaxBG;
+  Y.BG_THEMES = Y.BG_THEMES || {};
+  Y.BG_THEMES.downtown = () => new ParallaxBG(buildDowntown());
+  Y.makeBackground = (theme) => (Y.BG_THEMES[theme] || Y.BG_THEMES.downtown)();
   Y.BASE_Y = BASE_Y;
 })(window.Y);

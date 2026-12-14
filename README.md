@@ -1,13 +1,25 @@
 # Streets of Yinz
 
-A side-scrolling beat 'em up set in downtown Pittsburgh, playable in any modern browser. It plays like
+A side-scrolling beat 'em up set in Pittsburgh, playable in any modern browser. It plays like
 the classic arcade brawlers: you walk the street, the camera locks, waves of thugs come at you, and you
 clear them to move on. Every character, background, sound and song is original. The art is drawn in
 code and the audio is synthesized, so there are no image or audio files.
 
+There are three stages. Stage 1 is gentle, and each stage after it hits harder, throws more enemies at
+you at once, and gives you less time between attacks.
+
 **Stage 1: Dahntahn.** A December night in downtown Pittsburgh, from the storefront blocks through the
 Liberty Ave construction zone, Market Square and the big department store clock, ending at the glass
 castle plaza with its giant holiday tree, where Boss Jaggerbush is waiting.
+
+**Stage 2: The Strip.** Saturday morning in the Strip District: Penn Ave vendor tents (black and gold
+jerseys, 3 fer $20), the Italian grocer, the fish market, coffee roaster and cheese shop, then the
+wholesale warehouses and forklifts, ending on the produce terminal loading docks against Big Sal.
+
+**Stage 3: Belvedere's.** Saturday night in Lawrenceville. Start out on Butler Street past the
+rowhouses and the doughboy statue, then go through the door into Belvedere's: the bar with its bottle
+wall and taps, the game room with pool tables, pinball and the jukebox, and the back room on 80s night,
+with a light-up dance floor, disco ball and spotlights, where Keytar Kenny is headlining.
 
 ## Play it
 
@@ -29,10 +41,21 @@ Then open <http://localhost:8000>.
 | Attack / pick up | J or Z | X / B |
 | Jump | K, X or Space | A |
 | Special | L or C | Y / bumpers |
-| Pause / start | Enter (or Esc, P) | Start |
+| Pause / start / menu | Enter (or Esc, P) | Start |
 | Mute | M | |
 
 On a phone or tablet, on-screen buttons appear automatically.
+
+**Menus.** On the title screen, choose START GAME or WARP (STAGE SELECT). The pause menu also has
+WARP and QUIT TO TITLE.
+
+**Warp (stage select, for testing).** Up and down pick a row, and left and right change it:
+
+- **Stage:** 1, 2 or 3.
+- **Start at:** the start, any area, or straight to the boss.
+- **God mode:** take no damage.
+
+Press Enter to warp.
 
 **Moves**
 
@@ -67,13 +90,26 @@ and gold jersey over a thermal, jeans and work boots, with a gold towel over his
 | Parking Chair Pauly | Flannel and combover | Smashes with his parking chair, then throws it |
 | Mohawk Mikey | Green mohawk, studded vest | Rushes in with a running dropkick |
 | Big Stelko | Huge steelworker in overalls | Super armor, double-axe slam, bear hug (mash to escape), shoulder charge |
-| **Boss Jaggerbush** | Fur coat, pompadour, shades, cigar | Punch combos into an uppercut, a bull-rush charge (he gets dizzy after), a jumping ground slam with shockwaves you have to jump over, and he calls in backup when hurt |
+| Fishmonger Frank | Apron, rubber boots | Swings a frozen fish and throws fish you can pick up |
+| Coupon Carol | Blonde beehive, teal windbreaker | Slaps, and rams you with a shopping cart |
+| Big Tony | Striped vendor shirt | Heavy, like Stelko: armor, slam, bear hug, charge |
+| Hipster Hank | Flannel, beard, mustard beanie | Keeps away and lobs beer cans |
+| Roller Rhonda | Roller skates, headband | Fast combos and skate-by hip checks |
+| Bouncer Moe | Black tee, shades | Heavy: armor, slam, bear hug, charge |
+| **Boss Jaggerbush** (stage 1) | Fur coat, pompadour, shades, cigar | Punch combos into an uppercut, a bull-rush charge (he gets dizzy after), a jumping ground slam with shockwaves you have to jump over, and he calls in backup when hurt |
+| **Big Sal** (stage 2) | Butcher's apron, paper hat, cleaver | Cleaver chops, bowls cheese wheels along the floor (two lanes when angry), charges, slams, calls in the market crew |
+| **Keytar Kenny** (stage 3) | Big blonde hair, headband, leather jacket, keytar | Keytar smashes, sonic waves along the floor (jump them), a knee power slide, a stage dive, and calls in the band |
+
+Every fighter now has an outline, shaded limbs and torso, expressions (gritted teeth when attacking,
+wincing when hit) and blinking. The walk cycle follows distance covered, so feet don't skate. Idle
+fighters breathe, and hair and the towel trail behind as you move. Strikes leave motion smears.
 
 **Weapons:** lead pipe, baseball bat, hockey stick, knife, cast-iron skillet, parking chair, beer
-bottle, snow shovel.
+bottle, snow shovel, frozen fish, hard salami, pool cue, bar stool, darts (thrown one at a time) and a
+beer pitcher.
 
 **Food and goodies:** pierogies, the cookie table, a chipped ham sammich, a sammich with fries on it
-(full heal), a jagoff's wallet (points) and a gold towel (1-up).
+(full heal), cannoli, bar wings, a fish sammich, a jagoff's wallet (points) and a gold towel (1-up).
 
 ## Project layout
 
@@ -84,24 +120,38 @@ js/core.js          constants, helpers, 5x7 pixel font
 js/input.js         keyboard, gamepad and touch
 js/audio.js         synthesized sound effects and chiptune music (WebAudio)
 js/figure.js        jointed character renderer, poses, weapon shapes
-js/data.js          character looks, weapons, food, enemy roster
-js/background.js    procedural downtown Pittsburgh parallax layers
-js/entities.js      player, enemy AI, boss, items, breakables, projectiles, super move
-js/stage1.js        stage 1 sections, waves, breakables, boss dialogue
+js/data.js          character looks, weapons, food, enemy roster, boss configs
+js/background.js    parallax renderer + texture kit, and downtown Pittsburgh (stage 1)
+js/background2.js   the Strip District (stage 2)
+js/background3.js   Butler St and Belvedere's (stage 3)
+js/entities.js      player, enemy AI, bosses, items, breakables, projectiles, super move
+js/stage1.js        stage 1: difficulty, story, sections, waves, breakables, boss dialogue
+js/stage2.js        stage 2
+js/stage3.js        stage 3
 js/game.js          game flow, camera locks, waves, effects, HUD, menus
 js/main.js          boot and fixed-timestep loop
 ```
 
 ### Adding the next stage
 
-- **Waves:** a stage is a data object like `Y.STAGE1`. Each section locks the camera at `at` and runs
-  its waves, given as `[enemyType, 'L' | 'R' | '?']`.
+- **Stage data:** a stage is a data object like `Y.STAGE1`, listed in `STAGES()` in `js/game.js`. It
+  sets its background theme, length, music, difficulty, story card, boss id and dialogue.
+- **Difficulty:** each stage's `difficulty` scales enemy damage, health, speed, aggression and
+  cooldowns. It also sets how many enemies may attack at once (`tokens`, and `tokensMany` once
+  `manyAt` enemies are on screen).
+- **Waves:** each section locks the camera at `at` and runs its waves, given as
+  `[enemyType, 'L' | 'R' | '?']`.
 - **Enemies:** add a look to `Y.STYLES` and an entry to `Y.ETYPES` in `js/data.js`. A new enemy is
   mostly a palette, clothes, hair and hat, plus its stats and attack list.
-- **Backgrounds:** `js/background.js` builds each layer from small painter functions (`storefront`,
-  `crossStreet`, `ppgPlaza`, ...), so a new neighborhood is a new list of those.
+- **Bosses:** add an entry to `Y.BOSSES` with the boss's combo chain, special-move weights (charge,
+  slam, roll, sonic, slide), backup waves and portrait.
+- **Backgrounds:** register a theme in `Y.BG_THEMES`. It returns a `Y.ParallaxBG` with a sky, parallax
+  layers and a near layer, plus optional neon flicker, traffic lights, pigeons, steam vents, an
+  animation hook and a foreground hook. The shared texture kit is in `Y.BGU`.
 
 ### Dev shortcuts
 
-- `index.html?boss` starts at the boss fight.
-- `index.html?section=3` starts at that section (0 is the first).
+- `index.html?stage=2` starts at stage 2.
+- `index.html?stage=3&boss` starts at that stage's boss fight.
+- `index.html?stage=1&section=3` starts at that section (0 is the first).
+- Add `&god` to any of these for god mode.

@@ -4,32 +4,50 @@
 (function (Y) {
   Y.STAGE1 = {
     name: 'DAHNTAHN',
+    short: 'DAHNTAHN',
     subtitle: 'STAGE 1',
+    theme: 'downtown', length: 5000, music: 'stage', snow: true, swatch: '#2a2440',
+    // Stage 1 is the gentle one: fewer attackers at once, softer hits, slower throws.
+    difficulty: { dmg: 0.65, hp: 0.85, speed: 0.9, aggr: 0.7, cool: 1.45, tokens: 1, tokensMany: 2, manyAt: 4, proj: 1.6, special: 1.5 },
+    story: [
+      'DECEMBER. DAHNTAHN PITTSBURGH.',
+      '',
+      'BOSS JAGGERBUSH AND HIS GANG OF JAGOFFS',
+      'HAVE TAKEN OVER THE STREETS.',
+      '',
+      "THEY'RE STEALIN' SHOVELED PARKING SPOTS,",
+      "SWIPIN' PIEROGIES, AND CUTTIN' IN LINE",
+      'AT THE WEDDING COOKIE TABLE.',
+      '',
+      'ONE YINZER HAS HAD ENOUGH.',
+    ],
+    storyTitle: ['STOSH KOWALSKI', "412 'TIL HE DIES"],
+    clearLine: "DAHNTAHN'S REDD UP... FER NAH.",
     sections: [
       { at: 240, waves: [
+        [['jagoff', 'R']],
         [['jagoff', 'R'], ['jagoff', 'L']],
-        [['jagoff', 'R'], ['jagoffJr', 'R'], ['jagoff', 'L']],
       ] },
       { at: 700, waves: [
+        [['jagoff', 'R'], ['jagoffJr', 'L']],
         [['vinny', 'R'], ['jagoff', 'L']],
-        [['nan', 'R'], ['jagoffJr', 'L'], ['jagoff', 'R']],
       ] },
       { at: 1240, waves: [ // Liberty Ave construction zone
-        [['dan', 'R'], ['jagoff', 'L']],
-        [['dan', 'L'], ['kevin', 'R'], ['jagoffJr', 'R']],
+        [['dan', 'R']],
+        [['jagoff', 'L'], ['kevin', 'R'], ['jagoffJr', 'R']],
       ] },
       { at: 2080, waves: [ // Market Square
-        [['pauly', 'R'], ['kevin', 'R']],
-        [['mikey', 'L'], ['nan', 'R'], ['jagoff', 'R']],
-        [['mikey', 'R'], ['kevin', 'L'], ['vinny', 'R']],
+        [['pauly', 'R'], ['jagoff', 'L']],
+        [['nan', 'R'], ['kevin', 'R']],
+        [['mikey', 'L'], ['jagoff', 'R'], ['vinny', 'R']],
       ] },
       { at: 3060, waves: [ // under the clock
         [['stelko', 'R']],
-        [['vinny', 'L'], ['jagoffJr', 'R'], ['pauly', 'R']],
+        [['jagoffJr', 'L'], ['pauly', 'R']],
       ] },
       { at: 3640, waves: [
-        [['stelko', 'L'], ['mikey', 'R']],
-        [['dan', 'R'], ['nan', 'L'], ['vinny', 'R'], ['kevin', 'L']],
+        [['mikey', 'R'], ['nan', 'L'], ['jagoff', 'R']],
+        [['dan', 'R'], ['vinny', 'L'], ['kevin', 'R']],
       ] },
       { at: 4520, boss: true }, // the glass castle plaza
     ],
@@ -63,6 +81,7 @@
       ['weapon', 'bat', 4350, 240],
     ],
     boss: {
+      id: 'boss',
       lines: [
         ['JAGGERBUSH', 'WELL WELL. LOOK WHO WANDERED DAHNTAHN.'],
         ['JAGGERBUSH', "THIS CITY'S MINE NAH, JAGOFF. EVERY PARKING SPOT. EVERY PIEROGI."],

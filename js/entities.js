@@ -11,6 +11,9 @@
     return a;
   }
   Y.mkAtk = A;
+  // per-stage difficulty, set by the game when a stage starts
+  const DIFF0 = { dmg: 1, hp: 1, speed: 1, aggr: 1, cool: 1, tokens: 2, tokensMany: 3, manyAt: 5, proj: 1, special: 1 };
+  const DF = () => Y.DIFF || DIFF0;
 
   // ------------------------------------------------------------------ player moves
   Y.PATK = {
@@ -47,6 +50,12 @@
     bossJab: A({ dur: 26, active: [11, 14], dmg: 9, stun: 22, r: [6, 44], zr: [20, 80], pose: 'jab', wind: 'jabWind', depth: 13 }),
     bossUpper: A({ dur: 42, active: [17, 21], dmg: 14, kd: true, kb: 3.6, lift: 4.6, r: [6, 46], zr: [10, 80], pose: 'upper', wind: 'upperWind', sfx: 'hit', hs: 8, depth: 13 }),
     bossCombo: null,
+    fishSlap: A({ dur: 30, active: [12, 16], dmg: 8, stun: 24, r: [6, 40], pose: 'swing', wind: 'swingWind', sfx: 'thwack', hs: 5 }),
+    salChop: A({ dur: 30, active: [13, 16], dmg: 10, stun: 22, r: [6, 46], zr: [10, 80], pose: 'swing', wind: 'swingWind', sfx: 'slash', hs: 6, depth: 13 }),
+    kennyJab: A({ dur: 24, active: [10, 13], dmg: 8, stun: 22, r: [6, 44], zr: [20, 80], pose: 'jab', wind: 'jabWind', depth: 13 }),
+    keytarSwing: A({ dur: 36, active: [15, 19], dmg: 13, kd: true, kb: 3.6, lift: 4.2, r: [6, 52], zr: [10, 84], pose: 'swing', wind: 'swingWind', sfx: 'crash', hs: 8, depth: 14 }),
+    cartRam: A({ dmg: 9, kd: true, kb: 3.6, lift: 3.8, r: [-4, 34], zr: [0, 40], pose: 'grab', sfx: 'crash', hs: 6, depth: 12 }),
+    skateCheck: A({ dmg: 8, kd: true, kb: 3.4, r: [-6, 26], zr: [0, 50], pose: 'charge', sfx: 'hit', hs: 5, depth: 12 }),
   };
   const THROWN_HIT = A({ dmg: 10, kd: true, kb: 3, lift: 3.4, sfx: 'hit', hs: 5 });
   const STAMPEDE_HIT = A({ dmg: 40, kd: true, kb: 5, lift: 5, sfx: 'hit', hs: 3 });
@@ -65,6 +74,7 @@
       this.style = typeof this.style === 'string' ? Y.STYLES[this.style] : this.style;
       this.scale = this.style.scale || 1; this.bulk = this.style.bulk || 1;
       this.pose = Y.copyPose(Y.POSES.idle); this.hurtPose = 'hurt';
+      this.wph = 0; this.sway = 0; this.seed = Math.random() * 6.28; this.trail = []; this.px = null; this.py = 0; this.jig = 0;
     }
     get h() { return 50 * this.scale * Y.FIG; }
     get w() { return 8 * this.scale * Y.FIG * Math.min(1.4, this.bulk); }
@@ -104,13 +114,17 @@
       }
       return false;
     }
-    stance() { return (this.anim >> 5) % 2 ? Y.POSES.idle2 : Y.POSES.idle; }
+    // idle breathing: blend the two guard poses on a slow sine, offset per fighter
+    stance() {
+      const k = 0.5 + 0.5 * Math.sin(this.anim * 0.07 + this.seed);
+      return Y.mixPose(Y.POSES.idle, Y.POSES.idle2, k, this._stance || (this._stance = {}));
+    }
     targetPose() {
       const P = Y.POSES, t = this.t;
       switch (this.state) {
-        case 'idle': return this.moving ? Y.walkPose(this.anim * 0.21 * (this.walkRate || 1)) : this.stance();
-        case 'walk': case 'enter': return Y.walkPose(this.anim * 0.21 * (this.walkRate || 1));
-        case 'run': return Y.walkPose(this.anim * 0.34, 0.95, 0.34);
+        case 'idle': return this.moving ? Y.walkPose(this.wph) : this.stance();
+        case 'walk': case 'enter': return Y.walkPose(this.wph);
+        case 'run': return Y.walkPose(this.wph, 0.95, 0.34);
         case 'attack': {
           const a = this.atk;
           if (t < a.active[0]) return P[a.wind];
@@ -131,9 +145,42 @@
       }
     }
     updatePose() {
+      // walk cycle advances with distance actually travelled, so feet don't skate
+      if (this.px == null) { this.px = this.x; this.py = this.y; }
+      const dx = this.x - this.px, dy = this.y - this.py;
+      this.px = this.x; this.py = this.y;
+      const spd = Math.min(8, Math.hypot(dx, dy));
+      this.wph += Math.max(spd, this.moving ? 0.6 : 0) * (this.state === 'run' ? 0.095 : 0.118);
+      this.sway += (clamp(dx * this.facing, -4, 4) * 0.3 - this.sway) * 0.12;
+      if (this.jig > 0) this.jig *= 0.82;
       const tp = this.targetPose();
-      const fast = this.state === 'attack' && this.atk && this.t >= this.atk.active[0] - 1;
+      const st = this.state;
+      const fast = (st === 'attack' && this.atk && this.t >= this.atk.active[0] - 1) ||
+        ((st === 'hurt' || st === 'fall' || st === 'grabbed') && this.t < 4);
       this.pose = Y.lerpPose(this.pose, tp, fast ? 0.65 : this.poseK);
+    }
+    expr() {
+      switch (this.state) {
+        case 'hurt': case 'fall': case 'thrown': case 'grabbed': case 'held': case 'dizzy': case 'recover': return 'hurt';
+        case 'down': case 'dead': return 'ko';
+        case 'attack': case 'charge': case 'lunge': case 'dash': case 'slamAir': case 'throwP': case 'throwW': case 'knee': case 'throw': return 'grit';
+        default: return null;
+      }
+    }
+    // which limb end leaves a motion smear this frame
+    strikeLimb() {
+      const a = this.atk;
+      if (this.state === 'attack' && a && !a.spin) {
+        if (this.t < a.active[0] - 2 || this.t > a.active[1] + 1) return null;
+        if (a.weapon) return 'tip';
+        if (a.pose === 'kick' || a.pose === 'jumpKick' || a.pose === 'dropkick') return 'foot';
+        if (a.pose === 'cross') return 'hand2';
+        return a.pose === 'elbow' || a.pose === 'charge' ? null : 'tip';
+      }
+      if (this.state === 'jump' && this.jk && this.jkT >= 1 && this.jkT < 12) return this.weapon ? 'tip' : 'foot';
+      if ((this.state === 'leap' && this.t > 16) || (this.state === 'dash' && this.t >= 14 && this.t < 30)) return 'foot';
+      if (this.state === 'lunge' && this.t >= 9 && this.t < 16) return 'tip';
+      return null;
     }
     drawShadow(ctx, cam) {
       const sc = Math.max(0.35, 1 - this.z / 120);
@@ -147,8 +194,31 @@
       if (this.inv > 0 && this.blinkOn && (G.frame >> 2) % 2) return;
       let x = this.x - cam;
       if (this.shakeX) x += (G.frame % 2 ? 1 : -1) * this.shakeX;
-      Y.drawFigure(ctx, this.style, this.pose, x, this.y - this.z, this.drawFace || this.facing,
-        { flash: this.flash > 0 ? '#ffffff' : this.tint || null, weapon: this.weapon && this.weapon.type, time: G.frame });
+      const o = this._fo || (this._fo = {});
+      o.flash = this.flash > 0 ? '#ffffff' : this.tint || null;
+      o.weapon = this.weapon && this.weapon.type; o.time = G.frame;
+      o.sway = this.sway; o.expr = this.expr(); o.jiggle = this.jig;
+      o.blink = ((G.frame + ((this.seed * 40) | 0)) % 170) < 6;
+      const pts = Y.drawFigure(ctx, this.style, this.pose, x, this.y - this.z, this.drawFace || this.facing, o);
+      // motion smear on strikes
+      const key = this.strikeLimb();
+      const tr = this.trail;
+      if (key && pts) {
+        tr.push(this.x + pts[key].x, this.y - this.z + pts[key].y);
+        if (tr.length > 10) tr.splice(0, 2);
+      } else if (tr.length) tr.splice(0, 4);
+      if (tr.length >= 4) {
+        ctx.save(); ctx.lineCap = 'round';
+        const n = tr.length / 2;
+        for (let i = 1; i < n; i++) {
+          const k = i / (n - 1);
+          ctx.globalAlpha = 0.18 + 0.4 * k;
+          ctx.strokeStyle = this.weapon ? '#e8f0ff' : '#fff6d8';
+          ctx.lineWidth = 1 + 4 * k * Math.min(1.5, this.scale);
+          ctx.beginPath(); ctx.moveTo(tr[i * 2 - 2] - cam, tr[i * 2 - 1]); ctx.lineTo(tr[i * 2] - cam, tr[i * 2 + 1]); ctx.stroke();
+        }
+        ctx.restore();
+      }
     }
   }
 
@@ -195,7 +265,7 @@
             Y.Audio.sfx('whoosh');
           }
           if (this.jk) { this.jkT++; if (this.jkT >= 3) { const n = G.hits(this, this.atk); if (n) this.onConnect(G, n); } }
-          if (this.move()) { this.set('land'); this.vx = this.vy = 0; this.jk = false; Y.Audio.sfx('land'); G.dust(this.x, this.y); }
+          if (this.move()) { this.set('land'); this.vx = this.vy = 0; this.jk = false; this.jig = 3; Y.Audio.sfx('land'); G.dust(this.x, this.y); }
           break;
         case 'land': if (this.t >= 6) this.set('idle'); break;
         case 'attack': this.ctlAttack(G, I); break;
@@ -308,9 +378,13 @@
     }
     releaseWeaponThrow(G) {
       if (!this.weapon) return;
-      const w = this.weapon; this.weapon = null;
-      G.spawnProj({ kind: 'weapon', wtype: w.type, uses: w.uses, x: this.x + this.facing * 14, y: this.y, z: 34, vx: this.facing * 6.4, vz: 0.5, grav: 0.035,
-        team: 'player', atk: A({ dmg: Y.WEAPONS[w.type].throwDmg, kd: true, kb: 3, sfx: Y.WEAPONS[w.type].sfx, hs: 6 }), spin: w.type !== 'knife' });
+      const w = this.weapon, W = Y.WEAPONS[w.type];
+      let uses = w.uses;
+      if (W.multiThrow && w.uses > 1) { w.uses--; uses = 0; } // darts: throw one, keep the rest
+      else this.weapon = null;
+      const straight = w.type === 'knife' || w.type === 'dart';
+      G.spawnProj({ kind: 'weapon', wtype: w.type, uses: W.multiThrow ? 0 : uses, x: this.x + this.facing * 14, y: this.y, z: 34, vx: this.facing * (straight ? 7 : 6.4), vz: 0.5, grav: straight ? 0.02 : 0.035,
+        team: 'player', atk: A({ dmg: W.throwDmg, kd: !W.multiThrow, stun: 24, kb: 3, sfx: W.sfx, hs: 6 }), spin: !straight });
     }
     tryPickup(G) {
       const it = G.items.find((i) => !i.remove && i.z <= 1 && Math.abs(i.x - this.x) < 18 && Math.abs(i.y - this.y) < 10);
@@ -398,7 +472,7 @@
     takeHit(atk, src, dir, G) {
       if (!this.hittable()) return false;
       if (this.grabbed) this.releaseGrab();
-      this.hp -= atk.dmg; this.flash = 6; this.hurtCount++; this.hurtT = 70;
+      this.hp -= Y.GOD ? 0 : Math.max(1, Math.round(atk.dmg * DF().dmg)); this.flash = 6; this.hurtCount++; this.hurtT = 70;
       G.hitstop = Math.max(G.hitstop, atk.hs); Y.Audio.sfx(atk.sfx || 'punch');
       G.spark(this.x - dir * 4, this.y, this.z + 32, atk.kd);
       if (this.hp <= 0) { this.hp = 0; this.knockDown(G, dir, 2.8, 4); G.shakeIt(6); return true; }
@@ -423,16 +497,25 @@
   // ================================================================== Enemy
   class Enemy extends Fighter {
     constructor(type, x, y) {
-      const T = Y.ETYPES[type];
+      const T0 = Y.ETYPES[type], D = DF();
+      // per-instance copy of the type, tuned by the stage difficulty
+      const T = Object.assign({}, T0, {
+        hp: Math.round(T0.hp * D.hp), speed: T0.speed * D.speed, aggr: T0.aggr * D.aggr,
+        cool: [Math.round(T0.cool[0] * D.cool), Math.round(T0.cool[1] * D.cool)],
+      });
       super({ team: 'enemy', style: T.style, x, y, hp: T.hp, maxHp: T.hp });
-      this.type = type; this.T = T; this.name = T.name; this.heavy = !!T.heavy;
+      this.type = type; this.T = T; this.name = T.name; this.heavy = !!T.heavy; this.D = D;
       this.weapon = T.weapon ? { type: T.weapon, uses: Y.WEAPONS[T.weapon].uses } : null;
-      this.thinkT = randi(10, 30); this.cool = randi(30, 70); this.projCool = randi(90, 170); this.specCool = randi(60, 140);
+      this.thinkT = randi(10, 30); this.cool = randi(30, 70) * D.cool; this.projCool = randi(90, 170) * D.proj; this.specCool = randi(60, 140) * D.special;
       this.token = false; this.tokenT = 0; this.mode = 'hover'; this.hoverOff = { x: 90, y: 0 };
       this.poise = T.armor ? (T.poiseMax || 30) : 0; this.walkRate = T.speed;
       this.set('enter'); this.moving = true;
     }
     releaseToken() { this.token = false; }
+    draw(ctx, cam, G) {
+      super.draw(ctx, cam, G);
+      if (this.state === 'cartWind' || this.state === 'cart') drawCart(ctx, Math.round(this.x - cam + this.facing * 24 * this.scale), Math.round(this.y), this.facing, this.t);
+    }
     update(G) {
       this.t++; this.anim++;
       if (this.inv > 0) this.inv--; if (this.flash > 0) this.flash--;
@@ -510,15 +593,19 @@
     }
     trySpecial(G, dx, dy) {
       const T = this.T, r = Math.random();
-      if (T.ranged && this.projCool <= 0 && dx > 80 && dx < 260 && dy < (T.ranged === 'bottle' || T.ranged === 'cone' ? 40 : 10)) {
+      if (T.ranged && this.projCool <= 0 && dx > 80 && dx < 260 && dy < (T.ranged === 'bottle' || T.ranged === 'cone' || T.ranged === 'can' ? 40 : 10)) {
         if (T.ranged === 'chair' && !this.weapon) return false;
         if (r < 0.7) { this.startThrow(G, T.ranged); return true; }
       }
       if (this.specCool > 0) return false;
-      if (this.type === 'nan' && dx > 46 && dx < 130 && dy < 14 && r < 0.45) { this.set('leap'); this.vx = this.vy = 0; this.specCool = randi(100, 180); return true; }
-      if (this.type === 'mikey' && dx > 60 && dx < 210 && dy < 8 && r < 0.55) { this.set('dash'); this.vx = this.vy = 0; this.specCool = randi(110, 190); return true; }
-      if (this.type === 'vinny' && dx > 40 && dx < 90 && dy < 7 && r < 0.4) { this.set('lunge'); this.vx = this.vy = 0; this.specCool = randi(100, 180); return true; }
-      if (this.type === 'stelko' && dx > 90 && dy < 10 && r < 0.45) { this.set('chargeWind'); this.vx = this.vy = 0; this.specCool = randi(180, 280); return true; }
+      const sc = this.D.special;
+      const go = (st, a, b) => { this.set(st); this.vx = this.vy = 0; this.specCool = randi(a, b) * sc; return true; };
+      if (T.leap && dx > 46 && dx < 130 && dy < 14 && r < 0.45) return go('leap', 100, 180);
+      if (T.dash && dx > 60 && dx < 210 && dy < 8 && r < 0.55) return go('dash', 110, 190);
+      if (T.lunge && dx > 40 && dx < 90 && dy < 7 && r < 0.4) return go('lunge', 100, 180);
+      if (T.charge && dx > 90 && dy < 10 && r < 0.45) return go('chargeWind', 180, 280);
+      if (T.cart && dx > 70 && dx < 230 && dy < 8 && r < 0.5) return go('cartWind', 140, 220);
+      if (T.skate && dx > 60 && dx < 220 && dy < 9 && r < 0.55) return go('skateWind', 110, 190);
       return false;
     }
     chooseAttack(G) {
@@ -543,9 +630,9 @@
       this.cool = randi(this.T.cool[0], this.T.cool[1]);
       if (Math.random() < 0.6) this.releaseToken();
       this.thinkT = randi(4, 12);
-      if (this.type === 'nan' && Math.random() < 0.35) { this.set('backflip'); this.vz = 4.2; this.z = 0.1; this.vx = -this.facing * 2.4; }
+      if (this.T.backflip && Math.random() < 0.35) { this.set('backflip'); this.vz = 4.2; this.z = 0.1; this.vx = -this.facing * 2.4; }
     }
-    startThrow(G, kind) { this.set('throwP'); this.projKind = kind; this.vx = this.vy = 0; this.projCool = randi(140, 240); }
+    startThrow(G, kind) { this.set('throwP'); this.projKind = kind; this.vx = this.vy = 0; this.projCool = randi(140, 240) * this.D.proj; }
     ctlThrowP(G) {
       const wind = 16, p = G.player, f = this.facing;
       if (this.t === wind) {
@@ -559,6 +646,11 @@
         } else if (this.projKind === 'cone') {
           const T = 46, grav = 0.18;
           G.spawnProj({ kind: 'weapon', wtype: 'cone', x: this.x + f * 10, y: this.y, z: 40, vx: clamp(dist / T, -4, 4), vy: clamp((p.y - this.y) / T, -1, 1), vz: 2.6, grav, team: 'enemy', spin: true, atk: A({ dmg: 7, stun: 22, sfx: 'thwack' }) });
+        } else if (this.projKind === 'can') {
+          const T = 40, grav = 0.17;
+          G.spawnProj({ kind: 'weapon', wtype: 'can', x: this.x + f * 10, y: this.y, z: 36, vx: clamp(dist / T, -4, 4), vy: clamp((p.y - this.y) / T, -1, 1), vz: 2.0, grav, team: 'enemy', spin: true, atk: A({ dmg: 7, stun: 20, sfx: 'clang' }) });
+        } else if (this.projKind === 'fish') {
+          G.spawnProj({ kind: 'weapon', wtype: 'fish', x: this.x + f * 12, y: this.y, z: 32, vx: f * 4.2, vz: 0.5, grav: 0.04, team: 'enemy', spin: true, dropAs: 'fish', atk: A({ dmg: 9, stun: 24, sfx: 'thwack' }) });
         } else if (this.projKind === 'chair' && this.weapon) {
           this.weapon = null;
           G.spawnProj({ kind: 'weapon', wtype: 'chair', x: this.x + f * 12, y: this.y, z: 34, vx: f * 4.4, vz: 0.6, grav: 0.05, team: 'enemy', spin: true, dropAs: 'chair', atk: A({ dmg: 12, kd: true, kb: 3, sfx: 'crash', hs: 6 }) });
@@ -614,6 +706,30 @@
           break;
         }
         case 'recover': if (this.t >= 30) this.afterAttack(); break;
+        case 'cartWind': // Coupon Carol grabs a shopping cart and rams it
+          if (this.t === 1) this.bubbleSay(G, choice(['OUTTA MY WAY!', 'CLEANUP ON AISLE YOU!']));
+          this.tint = this.t % 6 < 3 ? '#ffffff' : null;
+          if (this.t >= 22) { this.set('cart'); this.atk = Y.EATK.cartRam; Y.Audio.sfx('whoosh'); }
+          break;
+        case 'cart': {
+          this.vx = f * 3.9; this.vy = 0; this.move(); G.hits(this, this.atk);
+          if (this.t % 5 === 0) Y.Audio.sfx('tick');
+          const b = G.bounds();
+          if (this.t > 70 || this.x < b.l + 14 || this.x > b.r - 14) { this.set('recover'); this.vx = 0; G.debris(this.x + f * 20, this.y, 10, ['#c8ccd2', '#9aa0a8', '#e83030'], 8); Y.Audio.sfx('crash'); }
+          break;
+        }
+        case 'skateWind':
+          this.tint = this.t % 4 < 2 ? '#c0f4ff' : null;
+          if (this.t >= 12) { this.set('skate'); this.atk = Y.EATK.skateCheck; this.skX = p.x; Y.Audio.sfx('whoosh'); if (Math.random() < 0.5) this.bubbleSay(G, 'JAM ON!'); }
+          break;
+        case 'skate': {
+          this.vx = f * 4.8; this.vy = clamp((p.y - this.y) * 0.05, -0.6, 0.6); this.move(); G.hits(this, this.atk);
+          if (this.t % 6 === 0) G.dust(this.x - f * 8, this.y, true);
+          const b = G.bounds();
+          if (this.t > 60 || (this.x - this.skX) * f > 70 || this.x < b.l + 14 || this.x > b.r - 14) { this.set('skateStop'); this.vx = f * 2; }
+          break;
+        }
+        case 'skateStop': this.vx *= 0.9; this.move(); if (this.t >= 20) { this.facing = -f; this.afterAttack(); } break;
         case 'hugTry':
           this.move(); this.vx *= 0.9;
           if (this.t >= 6 && this.t <= 14 && p.targetable() && p.hittable() && p.z < 4 && Math.abs(p.y - this.y) < 8 && Math.abs(p.x - (this.x + f * 26)) < 18) {
@@ -627,9 +743,9 @@
         case 'hug':
           if (p.state !== 'held' || p.holder !== this) { this.afterAttack(); break; }
           p.x = this.x + f * 24; p.y = this.y + 0.5; p.z = 6; p.facing = -f;
-          if (this.t % 24 === 12) { p.hp = Math.max(1, p.hp - 3); p.flash = 5; Y.Audio.sfx('hurt'); G.shakeIt(2); }
+          if (this.t % 24 === 12) { if (!Y.GOD) p.hp = Math.max(1, p.hp - Math.max(1, Math.round(3 * DF().dmg))); p.flash = 5; Y.Audio.sfx('hurt'); G.shakeIt(2); }
           if (this.t >= 120) {
-            p.holder = null; p.hp = Math.max(0, p.hp - 8); p.z = 10;
+            p.holder = null; if (!Y.GOD) p.hp = Math.max(0, p.hp - Math.round(8 * DF().dmg)); p.z = 10;
             p.knockDown(G, f, 3.4, 4.4); G.shakeIt(6); Y.Audio.sfx('hit');
             this.afterAttack();
           }
@@ -649,12 +765,17 @@
         case 'sprawl': return t < 18 ? P.downFace : P.crouch;
         case 'lunge': return t < 10 ? P.jabWind : P.stab;
         case 'chargeWind': return P.crouch;
-        case 'charge': return Y.lerpPose(P.charge, Y.walkPose(this.anim * 0.5, 0.8, 0.6), 0.4);
+        case 'charge': return this.chargePose ? P[this.chargePose] : Y.lerpPose(P.charge, Y.walkPose(this.anim * 0.5, 0.8, 0.6), 0.4);
         case 'recover': return P.dizzy;
         case 'hugTry': return P.hug;
         case 'hug': return Object.assign(Y.copyPose(P.hug), { ra1: 1.3 + Math.sin(t * 0.3) * 0.1, la1: 1.2 });
-        case 'intro': return Y.walkPose(this.anim * 0.18);
+        case 'intro': return Y.walkPose(this.wph);
         case 'taunt': return P.taunt;
+        case 'cartWind': return P.crouch;
+        case 'cart': return Y.lerpPose(P.grab, Y.walkPose(this.anim * 0.45, 0.7, 0.4), 0.45);
+        case 'skateWind': return P.crouch;
+        case 'skate': return Object.assign(Y.copyPose(P.charge), { ll1: -0.9, ll2: -0.7, rl1: 0.5, rl2: 0.3, head: 0 });
+        case 'skateStop': return P.land;
         default: return super.targetPose();
       }
     }
@@ -709,13 +830,19 @@
     }
   }
 
-  // ================================================================== Boss: Jaggerbush
+  // ================================================================== Bosses (configured by Y.BOSSES)
   class Boss extends Enemy {
-    constructor(x, y) {
-      super('boss', x, y);
+    constructor(x, y, id) {
+      id = id || 'boss';
+      super(id, x, y);
+      const cfg = this.cfg = Y.BOSSES[id];
       this.isBoss = true; this.T = Object.assign({}, this.T, { poiseMax: 55 }); this.poise = 55;
-      this.summoned = 0; this.comboStep = 0; this.set('intro'); this.weapon = null;
+      this.baseSpeed = this.T.speed;
+      this.summoned = 0; this.comboStep = 0; this.set('intro');
+      this.weapon = cfg.weapon ? { type: cfg.weapon, uses: 999 } : null;
+      this.chargePose = cfg.chargePose || null;
     }
+    dropWeapon() { if (!this.cfg.weapon) super.dropWeapon(); }
     startFight() { this.set('idle'); this.thinkT = 20; this.token = true; this.mode = 'engage'; }
     update(G) {
       if (this.state === 'intro') {
@@ -726,11 +853,11 @@
       }
       if (this.state === 'introStand') { this.t++; this.anim++; this.facing = -1; this.updatePose(); return; }
       const enraged = this.hp < this.maxHp * 0.5;
-      this.T.speed = enraged ? 1.25 : 1.0;
+      this.T.speed = this.baseSpeed * (enraged ? 1.25 : 1.0);
       super.update(G);
     }
     think(G) {
-      const p = G.player, dx = Math.abs(p.x - this.x), dy = Math.abs(p.y - this.y);
+      const p = G.player, dx = Math.abs(p.x - this.x), dy = Math.abs(p.y - this.y), C = this.cfg, M = C.moves;
       this.thinkT = randi(10, 22);
       this.token = true; this.mode = 'engage';
       if (!p.targetable()) { this.mode = 'hover'; this.hoverOff = { x: sign(this.x - p.x) * 120, y: 0 }; return; }
@@ -738,32 +865,52 @@
         this.summoned++; this.set('summon'); this.vx = this.vy = 0; return;
       }
       if (this.specCool > 0) return;
-      const r = Math.random();
-      if (dx > 100 && dy < 16 && r < 0.55) { this.set('chargeWind'); this.vx = this.vy = 0; this.specCool = randi(150, 230); return; }
-      if (r < 0.3) { this.set('slamWind'); this.vx = this.vy = 0; this.specCool = randi(160, 240); return; }
+      const r = Math.random(), sc = this.D.special;
+      const go = (st, a, b) => { this.set(st); this.vx = this.vy = 0; this.specCool = randi(a, b) * sc; };
+      if ((M.charge || M.slide) && dx > 100 && dy < 16 && r < (M.charge || M.slide)) return go('chargeWind', 150, 230);
+      if (M.roll && dx > 70 && Math.random() < M.roll) return go('rollWind', 150, 220);
+      if (M.sonic && dx > 60 && Math.random() < M.sonic) return go('sonicWind', 150, 230);
+      if (M.slam && Math.random() < M.slam) return go('slamWind', 160, 240);
     }
-    chooseAttack(G) { this.comboStep = 0; this.startAtk(G, Y.EATK.bossJab); }
+    chooseAttack(G) { this.comboStep = 0; this.startAtk(G, Y.EATK[this.cfg.combo[0]]); }
     ctlAttack(G) {
-      const a = this.atk;
+      const a = this.atk, combo = this.cfg.combo;
       this.vx *= 0.6; this.move();
       if (this.t === a.active[0]) Y.Audio.sfx('whoosh');
       if (this.t >= a.active[0] && this.t <= a.active[1]) { if (G.hits(this, a)) this.connected = true; }
       if (this.t >= a.dur) {
         this.comboStep++;
-        if (this.comboStep === 1 && Math.random() < 0.75) { this.startAtk(G, Y.EATK.bossJab); return; }
-        if (this.comboStep === 2 && Math.random() < 0.8) { this.startAtk(G, Y.EATK.bossUpper); return; }
-        this.set('idle'); this.cool = this.hp < this.maxHp * 0.5 ? randi(25, 55) : randi(45, 85); this.thinkT = randi(4, 12);
+        if (this.comboStep < combo.length && Math.random() < 0.8) { this.startAtk(G, Y.EATK[combo[this.comboStep]]); return; }
+        this.set('idle'); this.cool = (this.hp < this.maxHp * 0.5 ? randi(25, 55) : randi(45, 85)) * this.D.cool; this.thinkT = randi(4, 12);
       }
     }
     ctlSpecial(G) {
-      const p = G.player;
+      const p = G.player, f = this.facing, C = this.cfg;
       switch (this.state) {
         case 'dizzy':
-          if (this.t >= 70) { this.set('idle'); this.thinkT = 5; }
+          if (this.t >= (C.dizzy || 70)) { this.set('idle'); this.thinkT = 5; }
           break;
+        case 'chargeWind':
+          if (this.chargePose) { // power slide: short wind-up, no grunt
+            this.tint = this.t % 6 < 3 ? '#ffb0e0' : null;
+            if (this.t === 1) G.bubble(this, 'POWER SLIDE!', 50);
+            if (this.t >= 24) { this.set('charge'); this.atk = Y.EATK.charge; Y.Audio.sfx('whoosh'); }
+            break;
+          }
+          super.ctlSpecial(G); break;
+        case 'charge': {
+          this.vx = f * (C.chargeSpeed || 5.2); this.vy = 0; this.move();
+          G.hits(this, this.atk);
+          if (this.t % 6 === 0) G.dust(this.x - f * 10, this.y, true);
+          const b = G.bounds();
+          if (this.t > 75 || this.x < b.l + 20 || this.x > b.r - 20) {
+            this.set('dizzy'); this.vx = 0; G.shakeIt(8); Y.Audio.sfx('crash');
+          }
+          break;
+        }
         case 'slamWind':
           this.tint = this.t % 6 < 3 ? '#ffd080' : null;
-          if (this.t === 1) G.bubble(this, 'HUP!', 40);
+          if (this.t === 1) G.bubble(this, this.chargePose ? 'STAGE DIVE!' : 'HUP!', 40);
           if (this.t >= 20) {
             this.set('slamAir'); this.vz = 7.2; this.z = 0.1;
             this.vx = clamp((p.x - this.x) / 40, -3.2, 3.2); this.vy = clamp((p.y - this.y) / 40, -1.4, 1.4);
@@ -781,10 +928,38 @@
           }
           break;
         case 'slamLand': if (this.t >= 28) { this.set('idle'); this.cool = 20; } break;
+        case 'rollWind': // Big Sal bowls cheese wheels along the floor
+          this.facing = sign(p.x - this.x) || f;
+          if (this.t === 1) G.bubble(this, choice(['SAY CHEESE!', 'IMPORTED, JAGOFF!']), 50);
+          if (this.t === 20) {
+            Y.Audio.sfx('throw');
+            const two = this.hp < this.maxHp * 0.5;
+            const lanes = two ? [-14, 14] : [0];
+            for (const dy of lanes) {
+              G.spawnProj({ kind: 'roll', wtype: 'cheese', x: this.x + this.facing * 18, y: clamp(this.y + dy, Y.FLOOR_TOP + 2, Y.FLOOR_BOT - 2), z: 0, vx: this.facing * 3.4,
+                team: 'enemy', spin: true, pierce: true, life: 200, depth: 11, atk: A({ dmg: 11, kd: true, kb: 3, lift: 3.6, sfx: 'thwack', hs: 5 }) });
+            }
+          }
+          if (this.t >= 40) { this.set('idle'); this.cool = 25; }
+          break;
+        case 'sonicWind': // Keytar Kenny shreds a sonic wave along the floor (jump it!)
+          this.facing = sign(p.x - this.x) || f;
+          if (this.t === 1) G.bubble(this, choice(['SHRED!', 'FEEL THE SYNTH!']), 50);
+          if (this.t % 4 === 0) Y.Audio.sfx('tick');
+          {
+            const waves = this.hp < this.maxHp * 0.5 ? [22, 40, 58] : [22, 44];
+            if (waves.includes(this.t)) {
+              Y.Audio.sfx('special'); G.shakeIt(3);
+              G.spawnProj({ kind: 'sonic', x: this.x + this.facing * 24, y: this.y, z: 0, vx: this.facing * 4.4, team: 'enemy', pierce: true, life: 120, depth: 16,
+                atk: A({ dmg: 10, kd: true, kb: 3.2, lift: 4, sfx: 'hit', hs: 5 }) });
+            }
+          }
+          if (this.t >= 72) { this.set('idle'); this.cool = 20; }
+          break;
         case 'summon':
-          if (this.t === 8) { G.bubble(this, "GET 'IM, YINZ!", 90); Y.Audio.sfx('roar'); }
+          if (this.t === 8) { G.bubble(this, C.summonLine, 90); Y.Audio.sfx('roar'); }
           if (this.t === 30) {
-            const list = this.summoned === 1 ? ['jagoff', 'jagoffJr'] : ['mikey', 'kevin', 'vinny'];
+            const list = C.summons[Math.min(this.summoned, C.summons.length) - 1];
             list.forEach((tp, i) => G.spawnEnemy(tp, i % 2 ? 'L' : 'R'));
           }
           if (this.t >= 50) { this.set('idle'); this.thinkT = 30; }
@@ -800,6 +975,9 @@
         case 'slamAir': return P.slam;
         case 'slamLand': return P.slamHit;
         case 'summon': return P.whistle;
+        case 'rollWind': return this.t < 20 ? P.pickup : P.throwRel;
+        case 'sonicWind': return Object.assign(Y.copyPose(P.taunt), { ra2: 2.9 + Math.sin(this.t * 0.9) * 0.25, lean: -0.15 });
+        case 'chargeWind': return this.chargePose ? P.crouch : P.crouch;
         case 'dizzy': return Object.assign(Y.copyPose(P.dizzy), { head: 0.4 * Math.sin(this.t * 0.2), lean: -0.1 + 0.08 * Math.sin(this.t * 0.15) });
         default: return super.targetPose();
       }
@@ -811,6 +989,9 @@
           const a = G.frame * 0.15 + i * 2.1;
           Y.text(ctx, '*', this.x - cam + Math.cos(a) * 14, this.y - this.h - 14 + Math.sin(a) * 4, '#ffe040', 1, 'center', null);
         }
+      }
+      if (this.state === 'sonicWind' && (G.frame >> 2) % 2) {
+        Y.text(ctx, choice(['~', '*']), this.x - cam + this.facing * 26, this.y - this.h * 0.7 - rand(0, 10), '#ff80e0', 1, 'center', null);
       }
     }
   }
@@ -845,6 +1026,21 @@
       const ph = (G.frame + this.x) % 90;
       if (ph < 10) { ctx.fillStyle = '#ffffff'; ctx.fillRect(sx - 8 + ph * 1.6, sy - 6, 1, 1); ctx.fillRect(sx - 9 + ph * 1.6, sy - 5, 3, 1); }
     }
+  }
+  function drawCart(ctx, x, y, f, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(f, 1);
+    ctx.fillStyle = '#101010'; ctx.fillRect(-13, -21, 27, 15); // outline
+    ctx.fillStyle = '#c8ccd2'; ctx.fillRect(-12, -20, 25, 13);
+    ctx.fillStyle = '#7a8088';
+    for (let i = -10; i < 13; i += 3) ctx.fillRect(i, -20, 1, 13);
+    for (let j = -17; j < -7; j += 3) ctx.fillRect(-12, j, 25, 1);
+    ctx.fillStyle = '#e83030'; ctx.fillRect(-15, -24, 4, 2); ctx.fillRect(-14, -22, 2, 4); // handle
+    ctx.fillStyle = '#9aa0a8'; ctx.fillRect(-10, -7, 22, 2);
+    ctx.fillStyle = '#3a8a3a'; ctx.fillRect(-6, -24, 6, 4); ctx.fillStyle = '#e8c040'; ctx.fillRect(2, -23, 7, 3); // groceries
+    const sp = (t >> 1) % 2;
+    ctx.fillStyle = '#1a1a1a'; ctx.fillRect(-10, -5, 4, 4); ctx.fillRect(8, -5, 4, 4);
+    ctx.fillStyle = '#6a6a6a'; ctx.fillRect(-9 + sp, -4, 1, 1); ctx.fillRect(9 + sp, -4, 1, 1);
+    ctx.restore();
   }
   function drawStandingChair(ctx) {
     ctx.fillStyle = '#b8bcc0';
@@ -884,6 +1080,26 @@
         ctx.fillStyle = '#60c060'; ctx.fillRect(-5, -9, 10, 2);
         Y.text(ctx, '$', 0, -16 - (t >> 3) % 2, '#80ff80', 1, 'center');
         break;
+      case 'cannoli':
+        plate();
+        for (let i = 0; i < 2; i++) {
+          ctx.fillStyle = '#d8a050'; ctx.fillRect(-8 + i * 8, -7 - i, 8, 4);
+          ctx.fillStyle = '#fff6e0'; ctx.fillRect(-9 + i * 8, -7 - i, 2, 4); ctx.fillRect(-1 + i * 8, -7 - i, 2, 4);
+          ctx.fillStyle = '#5a3018'; ctx.fillRect(-9 + i * 8, -6 - i, 1, 1); ctx.fillStyle = '#40a040'; ctx.fillRect(0 + i * 8, -5 - i, 1, 1);
+        }
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(-4, -10, 1, 1); ctx.fillRect(3, -11, 1, 1);
+        break;
+      case 'wings':
+        ctx.fillStyle = '#e8e8f0'; ctx.fillRect(-9, -6, 18, 6); ctx.fillStyle = '#c03020'; ctx.fillRect(-9, -6, 18, 1);
+        for (let i = 0; i < 4; i++) { ctx.fillStyle = '#d0501a'; ctx.beginPath(); ctx.ellipse(-6 + i * 4, -7, 2.6, 1.8, 0.4, 0, 7); ctx.fill(); }
+        ctx.fillStyle = '#7ac040'; ctx.fillRect(6, -11, 1, 5); ctx.fillRect(8, -10, 1, 4);
+        break;
+      case 'fishsammich': // a fish sandwich bigger than the bun
+        plate();
+        ctx.fillStyle = '#e8c070'; ctx.fillRect(-6, -6, 12, 2);
+        ctx.fillStyle = '#c88a30'; ctx.fillRect(-11, -9, 22, 3); ctx.fillStyle = '#e0a848'; ctx.fillRect(-10, -9, 20, 1);
+        ctx.fillStyle = '#e8c070'; ctx.fillRect(-6, -12, 12, 3); ctx.fillStyle = '#ffe0a0'; ctx.fillRect(-4, -12, 5, 1);
+        break;
       case 'towel':
         ctx.fillStyle = '#ffcc1a'; ctx.fillRect(-8, -7, 16, 7); ctx.fillStyle = '#c99a00'; ctx.fillRect(-8, -3, 16, 1);
         Y.text(ctx, '1UP', 0, -17 - (t >> 3) % 2, '#ffcc1a', 1, 'center');
@@ -895,7 +1111,7 @@
   class Prop {
     constructor(type, x, y, drop) {
       this.type = type; this.x = x; this.y = y; this.z = 0; this.drop = drop; this.team = 'prop';
-      this.hp = type === 'crate' ? 2 : 1; this.flash = 0; this.shk = 0; this.remove = false; this.state = 'idle';
+      this.hp = type === 'crate' || type === 'keg' || type === 'amp' ? 2 : 1; this.flash = 0; this.shk = 0; this.remove = false; this.state = 'idle';
       this.h = 40; this.w = type === 'crate' ? 12 : 9; // tall hit area so punches connect
     }
     hittable() { return !this.remove; }
@@ -905,7 +1121,8 @@
       G.hitstop = Math.max(G.hitstop, 3);
       if (this.hp > 0) { Y.Audio.sfx('punch'); return true; }
       this.remove = true; Y.Audio.sfx(this.type === 'trash' ? 'clang' : 'break');
-      const cols = { trash: ['#8a9098', '#6a7078', '#c8ccd0'], news: ['#2a5ab0', '#e8e8e8', '#1a3a80'], crate: ['#a8743a', '#8a5a28', '#c89050'], barrel: ['#ff6a10', '#f4f4f4'] }[this.type];
+      const cols = { trash: ['#8a9098', '#6a7078', '#c8ccd0'], news: ['#2a5ab0', '#e8e8e8', '#1a3a80'], crate: ['#a8743a', '#8a5a28', '#c89050'], barrel: ['#ff6a10', '#f4f4f4'],
+        produce: ['#a8743a', '#d82a1a', '#3a9a2a'], icebox: ['#2a6aa0', '#e8f4ff', '#8fb0c4'], keg: ['#9aa2aa', '#c8d0d8', '#e0a020'], amp: ['#1a1a1a', '#c8b070', '#3a3a3a'] }[this.type];
       G.debris(this.x, this.y, 12, cols, 12);
       if (this.type === 'trash') G.debris(this.x, this.y, 10, ['#e8e0c0', '#7a6a50', '#4a8a3a'], 6);
       if (this.drop) G.dropItem(this.drop[0], this.drop[1], this.x, this.y + 2, null, 12);
@@ -935,6 +1152,24 @@
           for (let i = 0; i < 4; i++) R(i % 2 ? '#f4f4f4' : '#ff6a10', -7, -24 + i * 6, 14, 6);
           R('#2a2a2a', -8, -2, 16, 3);
           break;
+        case 'produce': // crate of tomatoes / peppers
+          R('#8a5a28', -11, -14, 22, 14); R('#a8743a', -10, -13, 20, 3); R('#a8743a', -10, -6, 20, 3); R('#6a4018', -11, -14, 2, 14); R('#6a4018', 9, -14, 2, 14);
+          for (let i = 0; i < 6; i++) { R(i % 3 === 2 ? '#3a9a2a' : '#d82a1a', -9 + i * 3, -18 + (i % 2), 4, 4); }
+          R('#ff8a70', -8, -17, 1, 1); R('#ff8a70', -2, -17, 1, 1);
+          break;
+        case 'icebox': // fish on ice
+          R('#2a6aa0', -11, -16, 22, 16); R('#3a8ad0', -10, -15, 20, 2); R('#e8f4ff', -11, -19, 22, 4);
+          R('#8fb0c4', -8, -21, 9, 3); R('#8fb0c4', 1, -20, 8, 2); R('#101010', -2, -21, 1, 1);
+          R('#f2f2f8', -11, -16, 22, 1);
+          break;
+        case 'keg':
+          R('#9aa2aa', -8, -22, 16, 22); R('#c8d0d8', -6, -22, 4, 22); R('#6a727a', -8, -15, 16, 2); R('#6a727a', -8, -7, 16, 2);
+          R('#2a2a2a', -2, -25, 4, 3);
+          break;
+        case 'amp': // guitar amp
+          R('#1a1a1a', -10, -22, 20, 22); R('#3a3a3a', -8, -16, 16, 14); R('#c8b070', -9, -21, 18, 3);
+          for (let i = 0; i < 4; i++) R('#2a2a2a', -8, -14 + i * 3, 16, 1);
+          break;
       }
     }
   }
@@ -950,14 +1185,16 @@
       this.t++;
       this.x += this.vx; this.y += this.vy; this.vz -= this.grav; this.z += this.vz;
       if (this.spin) this.rot += 0.35 * sign(this.vx);
-      if (this.kind !== 'shock' && this.z <= 0) { this.z = 0; this.land(G); return; }
+      const ground = this.kind === 'shock' || this.kind === 'roll' || this.kind === 'sonic';
+      if (!ground && this.z <= 0) { this.z = 0; this.land(G); return; }
       if (this.t > this.life || this.x < G.camX - 90 || this.x > G.camX + Y.W + 90) { this.remove = true; return; }
       if (this.kind === 'shock' && this.t % 4 === 0) G.dust(this.x, this.y, true);
+      if (this.kind === 'roll' && this.t % 8 === 0) G.dust(this.x - sign(this.vx) * 6, this.y, true);
       const targets = this.team === 'enemy' ? [G.player] : G.enemies.concat(G.props);
       for (const t of targets) {
         if (this.hit.has(t) || !t.hittable()) continue;
         if (Math.abs(t.x - this.x) < t.w + 7 && Math.abs(t.y - this.y) < this.depth && this.z >= t.z - 6 && this.z <= t.z + t.h) {
-          if (this.kind === 'shock' && t.z > 6) continue;
+          if (ground && t.z > 6) continue;
           this.hit.add(t);
           t.takeHit(this.atk, this, sign(this.vx), G);
           if (this.team === 'player') G.player.sup = Math.min(100, G.player.sup + 4);
@@ -968,18 +1205,21 @@
     shatter(G) {
       this.remove = true;
       if (this.wtype === 'bottle') { Y.Audio.sfx('glass'); G.debris(this.x, this.y, this.z, ['#6b3a12', '#a86a30', '#e8d6a0'], 10); }
+      else if (this.wtype === 'pitcher') { Y.Audio.sfx('glass'); G.debris(this.x, this.y, this.z, ['#d8e0e8', '#e0a020', '#fffbe8'], 12); }
+      else if (this.wtype === 'can') { Y.Audio.sfx('clang'); G.debris(this.x, this.y, this.z, ['#c8ccd4', '#c02030', '#f0e0a0'], 6); }
+      else if (this.wtype === 'fish') { Y.Audio.sfx('thwack'); G.debris(this.x, this.y, this.z, ['#8fb0c4', '#c8dce6', '#e8f4ff'], 6); }
       else if (this.wtype === 'cone') G.debris(this.x, this.y, this.z, ['#ff6a10', '#f4f4f4'], 6);
       else if (this.wtype) G.debris(this.x, this.y, this.z, ['#9aa0a8', '#555555', '#c99255'], 6);
     }
     land(G) {
-      if (this.wtype === 'bottle') { this.shatter(G); return; }
+      if (this.wtype === 'can' || (this.wtype && Y.WEAPONS[this.wtype] && Y.WEAPONS[this.wtype].shatter)) { this.shatter(G); return; }
       this.remove = true;
       if (this.team === 'player' && this.wtype && this.uses > 0) { G.dropItem('weapon', this.wtype, this.x, this.y, this.uses, 0); return; }
       if (this.dropAs) { G.dropItem('weapon', this.dropAs, this.x, this.y, 2, 0); return; }
       if (this.wtype === 'cone') { G.debris(this.x, this.y, 0, ['#ff6a10', '#f4f4f4'], 4); Y.Audio.sfx('land'); }
     }
     drawShadow(ctx, cam) {
-      if (this.kind === 'shock') return;
+      if (this.kind === 'shock' || this.kind === 'sonic') return;
       ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(Math.round(this.x - cam), Math.round(this.y), 6, 2, 0, 0, 7); ctx.fill();
     }
     draw(ctx, cam, G) {
@@ -990,6 +1230,24 @@
         ctx.fillStyle = '#ffe9a0';
         for (let i = 0; i < 4; i++) { const h = 6 + ((this.t + i * 3) % 8) * 1.8; ctx.fillRect(sx - 8 + i * 5 * sign(this.vx), sy - h, 3, h); }
         ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.ellipse(sx, sy, 16, 4, 0, 0, 7); ctx.fill();
+        ctx.restore();
+        return;
+      }
+      if (this.kind === 'sonic') {
+        const a = Math.max(0, 1 - this.t / this.life), d = sign(this.vx);
+        ctx.save(); ctx.globalAlpha = a; ctx.lineWidth = 2;
+        for (let i = 0; i < 3; i++) {
+          ctx.strokeStyle = i === 1 ? '#40e0ff' : '#ff40c0';
+          const r = 8 + i * 5 + ((this.t >> 1) % 3);
+          ctx.beginPath(); ctx.ellipse(sx - d * i * 6, sy - 14, r * 0.45, r * 1.2, 0, d > 0 ? -1.2 : Math.PI - 1.2, d > 0 ? 1.2 : Math.PI + 1.2); ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(255,128,224,0.35)'; ctx.beginPath(); ctx.ellipse(sx, sy, 14, 3, 0, 0, 7); ctx.fill();
+        ctx.restore();
+        return;
+      }
+      if (this.kind === 'roll') {
+        ctx.save(); ctx.translate(Math.round(sx), Math.round(sy - 7)); ctx.rotate(this.rot);
+        Y.drawWeaponShape(ctx, 'cheese');
         ctx.restore();
         return;
       }

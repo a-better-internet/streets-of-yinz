@@ -3,11 +3,17 @@
 (function (Y) {
   const { W, H } = Y;
   const { clamp, rand, randi, choice, sign } = Y;
-  const STAGE = () => Y.STAGE1;
+  const STAGES = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3].filter(Boolean);
+  let curStage = 0;
+  const STAGE = () => STAGES()[curStage];
+  const bgCache = {};
+  const getBg = (theme) => bgCache[theme] || (bgCache[theme] = Y.makeBackground(theme));
 
   class Game {
     constructor() {
-      this.bg = new Y.Background();
+      this.stageI = 0;
+      this.bg = getBg('downtown');
+      this.menuI = 0; this.warp = { stage: 0, cp: 0, god: false, row: 0 }; this.pauseI = 0;
       this.frame = 0;
       this.state = 'title';
       this.titleT = 0;
@@ -18,7 +24,14 @@
     }
 
     // ------------------------------------------------------------ setup
-    newRun() { this.player = new Y.Player(); this.resetStage(); }
+    newRun() { this.player = new Y.Player(); this.setStage(0); this.resetStage(); }
+    setStage(i) {
+      this.stageI = curStage = i;
+      const S = STAGE();
+      this.bg = getBg(S.theme);
+      Y.DIFF = S.difficulty;
+    }
+    stageMusic() { return STAGE().music || 'stage'; }
     resetStage() {
       this.camX = 0; this.enemies = []; this.items = []; this.props = []; this.projs = []; this.fx = []; this.bubbles = [];
       this.stamp = null; this.secI = 0; this.lock = null; this.spawnQ = []; this.waveI = 0;
@@ -28,7 +41,8 @@
       S.props.forEach(([type, x, y, drop]) => this.props.push(new Y.Prop(type, x, y, drop)));
       S.items.forEach(([kind, type, x, y]) => this.items.push(new Y.Item(kind, type, x, y)));
       const p = this.player;
-      p.x = 70; p.y = 226; p.z = 0; p.set('idle'); p.facing = 1; p.weapon = null;
+      p.x = 70; p.y = 226; p.z = 0; p.set('idle'); p.facing = 1; p.weapon = null; p.grabbed = null; p.holder = null;
+      p.hp = p.maxHp; p.inv = 0; p.px = null;
     }
 
     // ------------------------------------------------------------ helpers used by entities
@@ -80,7 +94,8 @@
     takeToken(e) {
       const n = this.enemies.filter((o) => o.token && o.hp > 0 && !o.isBoss).length;
       const live = this.enemies.filter((o) => o.hp > 0).length;
-      const max = live >= 5 ? 3 : 2;
+      const D = Y.DIFF || {};
+      const max = live >= (D.manyAt || 5) ? (D.tokensMany || 3) : (D.tokens || 2);
       return n < max && Math.random() < e.T.aggr + 0.15;
     }
     hoverSide(e) {
@@ -123,6 +138,7 @@
     }
     respawn() {
       const p = this.player;
+      p.dead = false;
       p.hp = p.maxHp; p.x = this.camX + 100; p.y = 226; p.z = 160; p.vz = 0; p.vx = p.vy = 0;
       p.weapon = null; p.grabbed = null; p.holder = null; p.set('respawn'); p.inv = 160; p.blinkOn = true;
       this.popup(p.x, 150, "STOSH IS BACK N'AT!", '#ffb612');
@@ -136,33 +152,104 @@
       this.updateSnow();
       switch (this.state) {
         case 'title': this.updateTitle(I); break;
+        case 'warp': this.updateWarp(I); break;
         case 'story': this.updateStory(I); break;
         case 'play': this.updatePlay(I); break;
-        case 'pause': if (I.pressed.start) { this.state = 'play'; Y.Audio.sfx('select'); } break;
+        case 'pause': this.updatePause(I); break;
+        case 'ending': this.updateEnding(I); break;
         case 'continue': this.updateContinue(I); break;
         case 'gameover': this.goT2++; if (this.goT2 > 300 || (this.goT2 > 60 && I.pressed.start)) this.toTitle(); break;
         case 'clear': this.updateClear(I); break;
       }
     }
     toTitle() {
+      Y.GOD = false;
       this.state = 'title'; this.titleT = 0; this.newRun(); Y.Audio.music('title');
     }
     updateTitle(I) {
       this.titleT++;
       if (this.titleT === 1) Y.Audio.music('title');
+      if (this.stageI !== 0) this.setStage(0);
       this.camX = (this.titleT * 0.5) % 3800;
-      if (I.pressed.start || (this.titleT > 30 && I.pressed.attack)) { Y.Audio.sfx('select'); this.state = 'story'; this.storyT = 0; this.newRun(); }
+      if (I.pressed.up || I.pressed.down) { this.menuI = 1 - this.menuI; Y.Audio.sfx('tick'); }
+      if (I.pressed.start || (this.titleT > 30 && I.pressed.attack)) {
+        Y.Audio.sfx('select');
+        if (this.menuI === 1) { this.state = 'warp'; this.warpT = 0; return; }
+        Y.GOD = false;
+        this.newRun(); this.state = 'story'; this.storyT = 0;
+      }
+    }
+    // ---- warp / stage select (for testing)
+    warpPoints(i) {
+      const S = STAGES()[i], pts = [{ label: 'START', sec: -1 }];
+      S.sections.forEach((sec, k) => pts.push(sec.boss ? { label: 'BOSS', sec: k } : { label: 'AREA ' + (k + 1), sec: k }));
+      return pts;
+    }
+    updateWarp(I) {
+      const w = this.warp, n = STAGES().length;
+      this.warpT++;
+      if (I.pressed.up) { w.row = (w.row + 3) % 4; Y.Audio.sfx('tick'); }
+      if (I.pressed.down) { w.row = (w.row + 1) % 4; Y.Audio.sfx('tick'); }
+      const dx = (I.pressed.right ? 1 : 0) - (I.pressed.left ? 1 : 0);
+      if (dx) {
+        Y.Audio.sfx('tick');
+        if (w.row === 0) { w.stage = (w.stage + dx + n) % n; w.cp = 0; }
+        else if (w.row === 1) { const m = this.warpPoints(w.stage).length; w.cp = (w.cp + dx + m) % m; }
+        else if (w.row === 2) w.god = !w.god;
+      }
+      if (this.warpT > 10 && (I.pressed.start || I.pressed.attack)) {
+        Y.Audio.sfx('select');
+        if (w.row === 2) { w.god = !w.god; return; }
+        if (w.row === 3) { this.state = 'title'; this.titleT = 2; return; }
+        this.warpTo(w.stage, this.warpPoints(w.stage)[w.cp].sec, w.god);
+      }
+      if (I.pressed.jump && this.warpT > 10) { this.state = 'title'; this.titleT = 2; }
+    }
+    warpTo(stage, sec, god) {
+      Y.GOD = !!god;
+      if (!this.player || this.state === 'title' || this.state === 'warp') this.player = new Y.Player();
+      this.setStage(stage);
+      this.beginStage();
+      if (sec >= 0) {
+        const S = STAGE(), s = S.sections[sec];
+        this.secI = sec; this.camX = s.at; this.player.x = s.at + 120;
+        // drop finished-section pickups behind us
+        this.startSection(s);
+        this.bannerT = 0;
+      }
     }
     updateStory(I) {
       this.storyT++;
+      const S = STAGE(), full = S.story.length * 40 + 120;
       if (this.storyT > 20 && (I.pressed.start || I.pressed.attack || I.pressed.jump)) {
-        if (this.storyT < 520) { this.storyT = 520; return; }
+        if (this.storyT < full) { this.storyT = full; return; }
         this.beginStage();
       }
-      if (this.storyT > 1400) this.beginStage();
+      if (this.storyT > full + 900) this.beginStage();
     }
     beginStage() {
-      this.state = 'play'; this.resetStage(); this.bannerT = 200; Y.Audio.music('stage'); Y.Audio.sfx('go');
+      this.state = 'play'; this.resetStage(); this.bannerT = 200; Y.Audio.music(this.stageMusic(), true); Y.Audio.sfx('go');
+    }
+    nextStage() {
+      const p = this.player;
+      if (this.stageI + 1 >= STAGES().length) { this.state = 'ending'; this.endT = 0; this.saveHi(); Y.Audio.music('title', true); return; }
+      this.setStage(this.stageI + 1);
+      p.hp = p.maxHp; p.weapon = null;
+      this.state = 'story'; this.storyT = 0; Y.Audio.stopMusic();
+    }
+    updatePause(I) {
+      if (I.pressed.up) { this.pauseI = (this.pauseI + 2) % 3; Y.Audio.sfx('tick'); }
+      if (I.pressed.down) { this.pauseI = (this.pauseI + 1) % 3; Y.Audio.sfx('tick'); }
+      if (I.pressed.start || I.pressed.attack) {
+        Y.Audio.sfx('select');
+        if (this.pauseI === 0) this.state = 'play';
+        else if (this.pauseI === 1) { this.state = 'warp'; this.warpT = 0; this.warp.stage = this.stageI; this.warp.cp = 0; this.player = new Y.Player(); }
+        else this.toTitle();
+      }
+    }
+    updateEnding(I) {
+      this.endT++;
+      if (this.endT > 240 && I.pressed.start) this.toTitle();
     }
     updateContinue(I) {
       this.contT--;
@@ -171,7 +258,7 @@
         const p = this.player;
         p.lives = 2; p.score = 0; p.sup = 50;
         this.state = 'play'; this.respawn(); Y.Audio.sfx('select');
-        Y.Audio.music(this.boss && !this.bossDead && !this.cutscene ? 'boss' : 'stage');
+        Y.Audio.music(this.boss && !this.bossDead && !this.cutscene ? 'boss' : this.stageMusic());
         return;
       }
       if (this.contT <= 0) { this.state = 'gameover'; this.goT2 = 0; this.saveHi(); }
@@ -183,14 +270,14 @@
       if (this.clearT > 60 && this.clearT < 160 && this.clearT % 4 === 0) Y.Audio.sfx('tick');
       if (this.clearT === 160) { p.score += this.lifeBonus + this.timeBonus; this.saveHi(); }
       p.update(this);
-      if (this.clearT > 200 && I.pressed.start) this.toTitle();
+      if (this.clearT > 200 && I.pressed.start) this.nextStage();
     }
     saveHi() {
       if (this.player.score > this.hi) { this.hi = this.player.score; try { localStorage.setItem('yinz_hi', String(this.hi)); } catch (e) { /* private mode */ } }
     }
 
     updatePlay(I) {
-      if (I.pressed.start && !this.cutscene) { this.state = 'pause'; Y.Audio.sfx('select'); return; }
+      if (I.pressed.start && !this.cutscene) { this.state = 'pause'; this.pauseI = 0; Y.Audio.sfx('select'); return; }
       if (this.bannerT > 0) this.bannerT--;
       if (this.flashT > 0) this.flashT--;
       if (this.hitstop > 0) { this.hitstop--; this.updateFx(); I.carry(); return; }
@@ -224,7 +311,7 @@
       if (!this.lock && !this.bossDead) {
         const target = p.x - W * 0.45;
         if (target > this.camX) this.camX = Math.min(target, this.camX + 3.2);
-        this.camX = Math.min(this.camX, Y.STAGE_W - W);
+        this.camX = Math.min(this.camX, STAGE().length - W);
         const sec = STAGE().sections[this.secI];
         if (sec && this.camX >= sec.at) { this.camX = sec.at; this.startSection(sec); }
       }
@@ -250,7 +337,7 @@
       }
     }
     startBoss() {
-      const b = new Y.Boss(this.camX + W + 50, 224);
+      const b = new Y.Boss(this.camX + W + 50, 224, STAGE().boss.id || 'boss');
       b.introTarget = this.camX + W - 120;
       this.boss = b; this.enemies.push(b);
       this.cutscene = { step: 0, t: 0, line: 0, face: 1 };
@@ -301,7 +388,9 @@
       ctx.imageSmoothingEnabled = false;
       switch (this.state) {
         case 'title': this.drawTitle(ctx); break;
+        case 'warp': this.drawWarp(ctx); break;
         case 'story': this.drawStory(ctx); break;
+        case 'ending': this.drawEnding(ctx); break;
         default:
           this.drawWorld(ctx);
           this.drawHUD(ctx);
@@ -315,14 +404,16 @@
       const sx = this.shake ? rand(-this.shake, this.shake) : 0, sy = this.shake ? rand(-this.shake, this.shake) * 0.6 : 0;
       ctx.save(); ctx.translate(Math.round(sx), Math.round(sy));
       const cam = Math.round(this.camX);
-      this.bg.draw(ctx, cam, this.frame);
+      this.bg.draw(ctx, cam, this.frame, this);
       const list = [].concat(this.props, this.items, this.enemies, [this.player], this.projs, this.stamp ? this.stamp.drawables() : []);
       for (const e of list) e.drawShadow(ctx, cam);
       list.sort((a, b) => a.y - b.y);
       for (const e of list) e.draw(ctx, cam, this);
+      this.bg.drawFore(ctx, cam, this.frame, this);
       this.drawFx(ctx, cam);
       this.drawBubbles(ctx, cam);
-      this.drawSnow(ctx);
+      if (STAGE().snow) this.drawSnow(ctx);
+      if (STAGE().overlay) STAGE().overlay(ctx, this);
       ctx.restore();
       if (this.flashT > 0) { ctx.fillStyle = `rgba(255,255,255,${this.flashT / 16})`; ctx.fillRect(0, 0, W, H); }
       if (this.cutscene) this.drawCutscene(ctx);
@@ -377,9 +468,10 @@
       ctx.fillStyle = '#ffb612'; ctx.fillRect(bx, by, bw, 1); ctx.fillRect(bx, by + bh - 1, bw, 1);
       ctx.fillStyle = '#202028'; ctx.fillRect(bx + 4, by + 4, 32, 32);
       ctx.save(); ctx.beginPath(); ctx.rect(bx + 4, by + 4, 32, 32); ctx.clip();
-      Y.drawHeadOnly(ctx, Y.STYLES[who === 'STOSH' ? 'stosh' : 'boss'], bx + 20, by + 22, 11);
+      const bc = Y.BOSSES[STAGE().boss.id || 'boss'];
+      Y.drawHeadOnly(ctx, Y.STYLES[who === 'STOSH' ? 'stosh' : bc.portrait], bx + 20, by + 22, who === 'STOSH' ? 11 : 10);
       ctx.restore();
-      Y.text(ctx, who, bx + 42, by + 5, who === 'STOSH' ? '#ffb612' : '#ff6060');
+      Y.text(ctx, who, bx + 42, by + 5, who === 'STOSH' ? '#ffb612' : bc.color);
       const shown = line.slice(0, Math.floor(c.t * 1.3));
       wrap(shown, 62).forEach((ln, i) => Y.text(ctx, ln, bx + 42, by + 16 + i * 10, '#ffffff'));
       if (c.t > 25 && (this.frame >> 4) % 2) Y.text(ctx, '>', bx + bw - 10, by + bh - 10, '#ffb612');
@@ -436,10 +528,69 @@
     }
     drawPause(ctx) {
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H);
-      Y.textOutline(ctx, 'PAUSED', W / 2, 60, '#ffb612', 3, 'center');
-      Y.text(ctx, 'TAKE A BREAK, GRAB A POP', W / 2, 90, '#ffffff', 1, 'center');
-      drawControls(ctx, 112);
-      Y.text(ctx, 'ENTER: RESUME     M: MUTE', W / 2, 238, '#9a9aa8', 1, 'center');
+      Y.textOutline(ctx, 'PAUSED', W / 2, 40, '#ffb612', 3, 'center');
+      Y.text(ctx, 'TAKE A BREAK, GRAB A POP', W / 2, 66, '#ffffff', 1, 'center');
+      ['RESUME', 'WARP (STAGE SELECT)', 'QUIT TO TITLE'].forEach((o, i) => {
+        const on = i === this.pauseI;
+        Y.text(ctx, (on ? '> ' : '  ') + o, W / 2 - 60, 82 + i * 12, on ? '#ffb612' : '#c8c8d8');
+      });
+      drawControls(ctx, 128);
+      Y.text(ctx, 'UP/DOWN + ENTER: CHOOSE     M: MUTE', W / 2, 248, '#9a9aa8', 1, 'center');
+    }
+    drawWarp(ctx) {
+      this.bg.draw(ctx, Math.round(this.camX), this.frame);
+      ctx.fillStyle = 'rgba(6,4,16,0.82)'; ctx.fillRect(0, 0, W, H);
+      const w = this.warp, S = STAGES()[w.stage], pts = this.warpPoints(w.stage);
+      Y.textOutline(ctx, 'WARP ZONE', W / 2, 22, '#ffb612', 3, 'center');
+      Y.text(ctx, 'STAGE SELECT FOR TESTIN\' N\'AT', W / 2, 50, '#9a9aa8', 1, 'center');
+      const rows = [
+        ['STAGE', '< ' + S.subtitle + ': ' + S.name + ' >'],
+        ['START AT', '< ' + pts[w.cp].label + ' >'],
+        ['GOD MODE', w.god ? '< ON >' : '< OFF >'],
+        ['', 'BACK TO TITLE'],
+      ];
+      rows.forEach(([a, b], i) => {
+        const on = i === w.row, y = 80 + i * 22;
+        if (on) { ctx.fillStyle = 'rgba(255,182,18,0.16)'; ctx.fillRect(40, y - 5, W - 80, 17); }
+        Y.text(ctx, a, 150, y, on ? '#ffb612' : '#9a9aa8', 1, 'right');
+        Y.text(ctx, b, 166, y, on ? '#ffffff' : '#c8c8d8');
+      });
+      // stage preview strip
+      STAGES().forEach((st, i) => {
+        const x = 60 + i * 130, y = 182, on = i === w.stage;
+        ctx.fillStyle = on ? '#ffb612' : '#3a3a4a'; ctx.fillRect(x - 2, y - 2, 104, 34);
+        ctx.fillStyle = st.swatch || '#202030'; ctx.fillRect(x, y, 100, 30);
+        Y.text(ctx, st.subtitle, x + 50, y + 5, '#ffffff', 1, 'center');
+        Y.text(ctx, st.short || st.name, x + 50, y + 17, on ? '#ffb612' : '#c8c8d8', 1, 'center');
+      });
+      Y.text(ctx, 'UP/DOWN: ROW   LEFT/RIGHT: CHANGE   ENTER: GO!   K: BACK', W / 2, 238, '#9a9aa8', 1, 'center');
+      if ((this.frame >> 4) % 2) Y.text(ctx, 'PRESS ENTER TO WARP', W / 2, 252, '#ffb612', 1, 'center');
+    }
+    drawEnding(ctx) {
+      const t = this.endT;
+      ctx.fillStyle = '#07050f'; ctx.fillRect(0, 0, W, H);
+      const lines = [
+        'BELVEDERE\'S IS QUIET. THE JUKEBOX HUMS.',
+        '',
+        'JAGGERBUSH, BIG SAL AND KEYTAR KENNY',
+        'ARE SPLITTIN\' A CELL DAHN AT THE COUNTY.',
+        '',
+        'THE PARKING CHAIRS ARE BACK WHERE THEY BELONG.',
+        'THE PIEROGIES ARE SAFE. THE STRIP IS OPEN.',
+        '',
+        'STOSH ORDERS ONE MORE ROUND FER THE HOUSE.',
+      ];
+      lines.forEach((ln, i) => {
+        const a = clamp((t - i * 30) / 30, 0, 1);
+        if (a <= 0) return;
+        ctx.globalAlpha = a; Y.text(ctx, ln, W / 2, 24 + i * 13, i === 0 ? '#ffb612' : '#ffffff', 1, 'center');
+      });
+      ctx.globalAlpha = clamp((t - 300) / 40, 0, 1);
+      Y.drawFigure(ctx, Y.STYLES.stosh, (t >> 5) % 2 ? Y.POSES.victory : Y.POSES.taunt, W / 2, 236, 1, { time: t });
+      Y.textOutline(ctx, 'THE END... FER NAH', W / 2, 150, '#ffb612', 2, 'center');
+      Y.text(ctx, 'FINAL SCORE ' + this.player.score, W / 2, 248, '#ffffff', 1, 'center');
+      ctx.globalAlpha = 1;
+      if (t > 240 && (this.frame >> 4) % 2) Y.text(ctx, 'PRESS ENTER', W - 8, H - 12, '#6a6a7a', 1, 'right');
     }
     drawContinue(ctx) {
       ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, 0, W, H);
@@ -457,15 +608,16 @@
       const t = this.clearT;
       ctx.fillStyle = `rgba(0,0,0,${Math.min(0.6, t / 80)})`; ctx.fillRect(0, 31, W, H - 31);
       Y.textOutline(ctx, 'STAGE CLEAR!', W / 2, 52, '#ffb612', 3, 'center');
-      Y.text(ctx, "DAHNTAHN'S REDD UP... FER NAH.", W / 2, 82, '#ffffff', 1, 'center');
+      Y.text(ctx, STAGE().clearLine, W / 2, 82, '#ffffff', 1, 'center');
       if (t > 60) {
         Y.text(ctx, 'LIFE BONUS', 150, 106, '#ffffff'); Y.text(ctx, String(Math.min(this.lifeBonus, Math.floor(this.lifeBonus * (t - 60) / 100))), 330, 106, '#ffd23a', 1, 'right');
         Y.text(ctx, 'TIME BONUS', 150, 120, '#ffffff'); Y.text(ctx, String(Math.min(this.timeBonus, Math.floor(this.timeBonus * (t - 60) / 100))), 330, 120, '#ffd23a', 1, 'right');
         Y.text(ctx, 'SCORE', 150, 140, '#ffffff'); Y.text(ctx, String(this.player.score), 330, 140, '#ffb612', 1, 'right');
       }
       if (t > 200) {
-        Y.text(ctx, 'TO BE CONTINUED IN...', W / 2, 172, '#9a9aa8', 1, 'center');
-        Y.textOutline(ctx, 'STAGE 2: THE STRIP', W / 2, 186, '#ffffff', 2, 'center');
+        const nx = STAGES()[this.stageI + 1];
+        Y.text(ctx, nx ? 'NEXT UP...' : 'THAT\'S THE LAST OF \'EM...', W / 2, 172, '#9a9aa8', 1, 'center');
+        if (nx) Y.textOutline(ctx, nx.subtitle + ': ' + nx.name, W / 2, 186, '#ffffff', 2, 'center');
         if ((this.frame >> 4) % 2) Y.text(ctx, 'PRESS START', W / 2, 214, '#ffb612', 1, 'center');
       }
     }
@@ -489,38 +641,31 @@
       Y.textOutline(ctx, 'YINZ', W / 2 + 3, 56 + bob, '#141414', 8, 'center', '#141414');
       Y.textOutline(ctx, 'YINZ', W / 2, 52 + bob, '#ffb612', 8, 'center');
       ctx.fillStyle = '#ffb612'; ctx.fillRect(W / 2 - 110, 116, 220, 2);
-      Y.text(ctx, "A DAHNTAHN PITTSBURGH BEAT 'EM UP", W / 2, 124, '#ffffff', 1, 'center');
-      if ((t >> 5) % 2) Y.textOutline(ctx, 'PRESS ENTER', W / 2, 150, '#ffffff', 2, 'center');
-      Y.text(ctx, 'MOVE ARROWS/WASD   ATTACK J/Z   JUMP K/X/SPACE   SPECIAL L/C', W / 2, 178, '#c8c8d8', 1, 'center');
-      Y.text(ctx, 'HI ' + String(this.hi).padStart(7, '0'), W / 2, 194, '#ffb612', 1, 'center');
+      Y.text(ctx, "A PITTSBURGH BEAT 'EM UP", W / 2, 124, '#ffffff', 1, 'center');
+      ['START GAME', 'WARP (STAGE SELECT)'].forEach((o, i) => {
+        const on = i === this.menuI;
+        if (on && !((t >> 4) % 2)) Y.textOutline(ctx, '>', W / 2 - 88, 140 + i * 18, '#ffb612', 2, 'center');
+        Y.textOutline(ctx, o, W / 2, 140 + i * 18, on ? '#ffffff' : '#8a8a9a', 2, 'center');
+      });
+      Y.text(ctx, 'MOVE ARROWS/WASD   ATTACK J/Z   JUMP K/X/SPACE   SPECIAL L/C', W / 2, 182, '#c8c8d8', 1, 'center');
+      Y.text(ctx, 'HI ' + String(this.hi).padStart(7, '0'), W / 2, 196, '#ffb612', 1, 'center');
     }
     drawStory(ctx) {
       ctx.fillStyle = '#07050f'; ctx.fillRect(0, 0, W, H);
-      this.drawSnow(ctx);
-      const lines = [
-        'DECEMBER. DAHNTAHN PITTSBURGH.',
-        '',
-        'BOSS JAGGERBUSH AND HIS GANG OF JAGOFFS',
-        'HAVE TAKEN OVER THE STREETS.',
-        '',
-        "THEY'RE STEALIN' SHOVELED PARKING SPOTS,",
-        "SWIPIN' PIEROGIES, AND CUTTIN' IN LINE",
-        'AT THE WEDDING COOKIE TABLE.',
-        '',
-        'ONE YINZER HAS HAD ENOUGH.',
-      ];
-      const t = this.storyT;
+      const S = STAGE();
+      if (S.snow) this.drawSnow(ctx);
+      const lines = S.story, t = this.storyT, full = lines.length * 40 + 40;
       lines.forEach((ln, i) => {
         const a = clamp((t - i * 40) / 30, 0, 1);
         if (a <= 0) return;
         ctx.globalAlpha = a;
         Y.text(ctx, ln, W / 2, 30 + i * 14, i === 0 ? '#ffb612' : '#ffffff', 1, 'center');
       });
-      ctx.globalAlpha = clamp((t - 440) / 40, 0, 1);
-      Y.textOutline(ctx, 'STOSH KOWALSKI', W / 2, 190, '#ffb612', 3, 'center');
-      Y.text(ctx, "412 'TIL HE DIES", W / 2, 218, '#ffffff', 1, 'center');
+      ctx.globalAlpha = clamp((t - full) / 40, 0, 1);
+      Y.textOutline(ctx, S.storyTitle[0], W / 2, 190, '#ffb612', 3, 'center');
+      Y.text(ctx, S.storyTitle[1], W / 2, 218, '#ffffff', 1, 'center');
       ctx.globalAlpha = 1;
-      if (t > 40 && (this.frame >> 4) % 2) Y.text(ctx, t < 520 ? 'PRESS ENTER TO SKIP' : 'PRESS ENTER', W - 8, H - 12, '#6a6a7a', 1, 'right');
+      if (t > 40 && (this.frame >> 4) % 2) Y.text(ctx, t < full + 80 ? 'PRESS ENTER TO SKIP' : 'PRESS ENTER', W - 8, H - 12, '#6a6a7a', 1, 'right');
     }
   }
 

@@ -34,6 +34,11 @@
   }
   Y.Input.bindTouch(document.getElementById('touch'));
   window.addEventListener('pointerdown', () => Y.Audio.unlock());
+  // clicking the screen focuses the page (embedded viewers) and acts as START on menus
+  canvas.addEventListener('pointerdown', () => {
+    window.focus();
+    if (['title', 'story', 'continue', 'gameover', 'clear'].includes(game.state)) Y.Input._latch.start = true;
+  });
 
   const STEP = 1000 / 60;
   let acc = 0, last = performance.now();

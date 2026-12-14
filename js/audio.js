@@ -65,6 +65,7 @@
   }
 
   const SFX = {
+    engine() { tone(55, 1.3, 'sawtooth', 0.2, 150); noise(1.1, 0.22, 'lowpass', 420); },
     punch() { noise(0.07, 0.6, 'lowpass', 1800); tone(150, 0.08, 'square', 0.25, 60); },
     hit() { noise(0.14, 0.8, 'lowpass', 1300); tone(110, 0.16, 'square', 0.35, 40); },
     whoosh() { noise(0.09, 0.18, 'bandpass', 1400, 0, 0, 1.2); },

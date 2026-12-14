@@ -139,7 +139,7 @@
       if (Y.wall) this.x = Y.wall(this.x, this.y);
       return landed;
     }
-    hittable() { return !this.remove && this.inv <= 0 && !NOHIT.has(this.state); }
+    hittable() { return !this.remove && !this.escaping && this.inv <= 0 && !NOHIT.has(this.state); }
     knockDown(G, dir, kb, lift) {
       this.dropWeapon(G);
       this.set('fall');

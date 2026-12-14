@@ -3,8 +3,8 @@
 The living spec. Read it before work; update it after. Each decision records its reason. Each
 feature has acceptance criteria that the `reviewer` agent checks against.
 
-Status: rounds 1-7 are built. This spec was written after the fact from those rounds, and is
-pending the user's approval as the baseline (see Open questions).
+Status: rounds 1-7 are built. This spec was written after the fact from those rounds and the user
+approved it as the baseline (Round 8), along with decisions D14-D19.
 
 ## Goals
 
@@ -41,6 +41,12 @@ pending the user's approval as the baseline (see Open questions).
 | D11 | Jerry's Records matches the user's photos; there is no "vault" | The user asked to match the real store and remove the vault (Round 7) |
 | D12 | A warp menu (stage select, start point, god mode) and dev URL flags | Testing any stage quickly, for the user and for agents |
 | D13 | Old Man Jaggerbush escapes at Highland Park and is the final boss at Carrie Furnace | Keeps the story going after Highland Park stopped being the last stage |
+| D14 | No sports team names (Steelers, Penguins, Pirates...) anywhere in the game or README | The user's call (Round 8); same caution as real businesses |
+| D15 | The WARP menu stays visible on the title and pause menus; warping resets the score | The user's call (Round 8); useful for players and testers alike |
+| D16 | At Highland Park the Old Man's escape is a short scene: he gets up, limps to the limo, the door opens and shuts, and it drives off, then STAGE CLEAR | The user asked for the scene over text only (Round 8) |
+| D17 | At Carrie Furnace he calls himself THE IRON BARON, and the boss bar uses that name | The user's pick (Round 8); tells the two fights apart |
+| D18 | Phones play sideways only; held upright, a "turn yer phone" card covers the screen and the game pauses | The user's call (Round 8); the wide screen and touch layout don't fit upright |
+| D19 | `tools/speccheck.js` checks the testable criteria automatically; builders and the reviewer run it every round | The user approved it (Round 8) |
 
 ## Story and stage order
 
@@ -62,12 +68,13 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 | 11 | Frick Park trails | Golden hour | The Hermit |
 | 12 | Jerry's Records (sidewalk, stairs, store) | Monday morning | Vinyl Vic |
 | 13 | Squirrel Hill Tunnel | Monday 5:15 p.m. | Road Rage Randy |
-| 14 | Carrie Blast Furnace (final) | Monday night | Old Man Jaggerbush |
+| 14 | Carrie Blast Furnace (final) | Monday night | The Iron Baron (the Old Man) |
 
 ## Acceptance criteria
 
 ### Whole game
 
+- A0. `node tools/speccheck.js` reports 0 failed.
 - A1. `index.html` opens from `file://` with no console errors. Tested in Chromium (Playwright); Firefox and Safari are checked by hand when the user can.
 - A2. `tools/bot.js` in god mode, run for 150 s per stage, reaches that stage's boss section (or clears it) and prints `errors: 0` with no `PAGEERR`.
 - A3. In `tools/bossprobe.js`, every boss uses every move in its `moves` list (moves with a range gate, like Randy's horn at distance > 60, count if they fire at any point), and summons backup at 62% and 30% health
@@ -75,6 +82,8 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 - A4. Warp menu lists all 14 stages and can start any of them at the start, any area, or the boss.
 - A5. After stage 14 the ending plays and returns to the title.
 - A6. Keyboard, gamepad and touch controls all work as listed in README.md.
+- A6b. On a touch device held upright, only the "TURN YER PHONE SIDEWAYS, N'AT" card shows and a
+  fight in progress pauses; turned sideways, the game and touch buttons show.
 - A7. In headless Chromium the update + draw of one frame averages under 8 ms in every stage (half the 16.7 ms budget, leaving room for slower machines).
 - A8. No sign text overlaps other text or spills out of its box; no sign is oversized.
 - A9. Fighters, items and projectiles stand out clearly against every background.
@@ -109,29 +118,24 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
   stoves, one lit; brick engine house; cast house with molten iron running down the trough.
 - C2. Old Man Jaggerbush's molten-iron flood can be jumped; dropped iron and girders show a shadow
   before they land.
-- C3. Beating him plays the ending.
+- C3. His boss bar and dialogue name him THE IRON BARON (he explains the name in his first lines).
+  Beating him plays the ending.
 
 ### Stage 9: Highland Park Reservoir
 
-- H1. Comes right after Sharpsburg. After his defeat, the clear text says the Old Man limped to his
-  limo and got away (text only; there is no escape cutscene), and the story continues to stage 10.
+- H1. Comes right after Sharpsburg. After his defeat the Old Man gets up, says "BERTRAM! THE CAR!",
+  limps to the limo by the gatehouse, gets in (door opens and shuts), and the limo drives off screen
+  to the right with exhaust. Only then does STAGE CLEAR appear, and the story continues to stage 10.
+- H2. The player can't hit or stop him during the escape, and the scene can't stall the stage.
 
 ## Open questions
 
-- Q1. Is this spec right as the baseline for the game so far? (Needs the user's approval.)
-- Q2. Which of the 14 stages need refinement next, and against what references (photos)?
-- Q3. Should the game be playable on mobile in portrait, or landscape only?
-- Q4. Is a stage-select warp menu meant to stay in the released game, or be hidden behind a flag?
-  (Warping from the pause menu also throws away the current run's score.)
-- Q5. Should the Old Man's escape at Highland Park be an actual cutscene (limo drives off) instead
-  of text only?
-- Q6. Both Old Man fights show the same name, OLD MAN JAGGERBUSH. Keep it, or rename the final one
-  (for example "THE OLD MAN, UNLEASHED")?
-- Q7. Passing mentions of the Steelers and other teams in dialogue: allowed? (Currently there is one,
-  in stage 11.)
-- Q8. Reviewer's suggestion: add a `tools/speccheck.js` that checks the testable criteria
-  automatically (required sign text, no "vault", every weapon/enemy in the README, every stage has a
-  clearLine and boss moves). Worth building?
+- Q9. Stages 12-14 are next for refinement. What in particular is off? Photos or annotated
+  screenshots of the real places (or of the game) would help.
+
+Resolved in Round 8: baseline approved (Q1); next stages 12-14 (Q2); sideways only (Q3, D18); warp
+stays (Q4, D15); limo scene (Q5, D16); THE IRON BARON (Q6, D17); no team names (Q7, D14);
+speccheck (Q8, D19).
 
 ## Change log
 
@@ -145,3 +149,5 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 - Round 7: Jerry's Records rebuilt from photos, vault removed; Highland Park moved to stage 9;
   Squirrel Hill Tunnel and Carrie Blast Furnace added.
 - Workflow: CLAUDE.md, SPEC.md, reviewer agent and `tools/` test scripts added.
+- Round 8: spec approved; limo escape scene, THE IRON BARON, no team names, turn-your-phone card,
+  `tools/speccheck.js`.

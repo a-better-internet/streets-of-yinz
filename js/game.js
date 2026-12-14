@@ -86,7 +86,7 @@
       this.stamp = null; this.secI = 0; this.lock = null; this.spawnQ = []; this.waveI = 0;
       this.hitstop = 0; this.shake = 0; this.target = null; this.targetT = 0; this.goT = 0;
       this.cutscene = null; this.boss = null; this.bossDead = false; this.bossDeadT = 0; this.time = 0; this.bannerT = 200; this.flashT = 0;
-      this.trans = null; this.fade = 0;
+      this.trans = null; this.fade = 0; this.escape = null;
       const S = STAGE();
       this.setArea(0);
       S.props.forEach(([type, x, y, drop]) => this.props.push(new Y.Prop(type, x, y, drop)));
@@ -253,7 +253,27 @@
         Y.Audio.stopMusic(); Y.Audio.sfx('roar');
         for (const o of this.enemies) if (o !== e && o.hp > 0) { o.hp = 0; o.knockDown(this, sign(o.x - e.x), 3, 4); }
         this.projs = [];
+        if (STAGE().bossEscape && Y.RESERVOIR_LIMO) this.escape = { e, t: 0, ph: 'down', dx: 0, v: 0, door: false, done: false };
       }
+    }
+    // a boss who gets away: gets up, limps to the waiting car and is driven off (stage bossEscape)
+    updateEscape() {
+      const E = this.escape; if (!E || E.done) return;
+      const L = Y.RESERVOIR_LIMO, e = E.e; E.t++; E.all = (E.all || 0) + 1;
+      if (E.all > 900) { E.done = true; e.remove = true; return; } // never let the scene stall the stage
+      if (E.ph === 'down' && E.t > 110) { E.ph = 'limp'; E.t = 0; e.set('idle'); e.blink = false; e.escaping = true; this.bubble(e, 'BERTRAM! THE CAR!', 120); }
+      if (E.ph === 'limp') {
+        const tx = L.x + L.door + 8, ty = Y.BASE_Y + 12, ddx = tx - e.x, ddy = ty - e.y, d = Math.hypot(ddx, ddy);
+        if (d < 2) { E.ph = 'board'; E.t = 0; E.door = true; e.moving = false; e.facing = 1; Y.Audio.sfx('door'); }
+        else { const sp = Math.min(d, 0.8 + 0.5 * Math.abs(Math.sin(E.t * 0.12))); e.x += ddx / d * sp; e.y += ddy / d * sp; e.facing = sign(ddx) || 1; e.moving = true; }
+      }
+      if (E.ph === 'board') {
+        if (E.t === 20) { e.remove = true; if (this.boss === e) this.boss = null; }
+        if (E.t === 40) { E.door = false; Y.Audio.sfx('thud'); }
+        if (E.t === 64) { E.ph = 'drive'; E.t = 0; Y.Audio.sfx('engine'); }
+      }
+      if (E.ph === 'drive') { E.v = Math.min(9, E.v + 0.1); E.dx += E.v; if (L.x + E.dx - this.camX > W + 40) E.done = true; }
+      if ((E.ph === 'limp' || E.ph === 'board') && !e.remove) { e.t++; e.anim++; e.updatePose(); }
     }
     respawnBlast(p) {
       this.shakeIt(6); Y.Audio.sfx('thud'); this.dust(p.x - 12, p.y); this.dust(p.x + 12, p.y);
@@ -424,7 +444,8 @@
       if (this.exitReady() && ['idle', 'walk', 'run'].includes(this.player.state) && this.player.z <= 0 && this.player.x > this.area().door.x - 70) this.startTrans();
 
       this.player.update(this);
-      for (const e of this.enemies) e.update(this);
+      for (const e of this.enemies) if (!this.escape || e !== this.escape.e || this.escape.ph === 'down') e.update(this);
+      this.updateEscape();
       for (const p of this.projs) p.update(this);
       for (const it of this.items) it.update(this);
       for (const p of this.props) p.update(this);
@@ -439,7 +460,7 @@
       this.updateCutscene(I);
       if (this.targetT > 0) this.targetT--;
       if (this.goT > 0) this.goT--;
-      if (this.bossDead && this.bossDeadT > 200 && this.state === 'play') {
+      if (this.bossDead && this.bossDeadT > 200 && (!this.escape || this.escape.done) && this.state === 'play') {
         this.state = 'clear'; this.clearT = 0; Y.Audio.jingle();
         this.player.set('victory'); this.player.weapon = null; this.player.vx = this.player.vy = 0;
       }
@@ -511,7 +532,7 @@
       }
       this.fx = this.fx.filter((f) => f.t < f.life);
       for (const b of this.bubbles) b.t++;
-      this.bubbles = this.bubbles.filter((b) => b.t < b.life && !b.ent.remove && b.ent.hp > 0);
+      this.bubbles = this.bubbles.filter((b) => b.t < b.life && !b.ent.remove && (b.ent.hp > 0 || b.ent.escaping));
     }
     updateSnow() {
       for (const s of this.snow) {

@@ -29,6 +29,11 @@
 
   if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
     document.body.classList.add('touch');
+    // held upright: the CSS covers the screen with a "turn your phone" card, so pause the fight
+    const portrait = window.matchMedia('(orientation: portrait)');
+    const onTurn = () => { if (portrait.matches && game.state === 'play' && !game.cutscene && !game.trans) { game.state = 'pause'; game.pauseI = 0; } };
+    portrait.addEventListener ? portrait.addEventListener('change', onTurn) : portrait.addListener(onTurn);
+    onTurn();
   }
   Y.Input.bindTouch(document.getElementById('touch'));
   window.addEventListener('pointerdown', () => Y.Audio.unlock());

@@ -57,7 +57,7 @@ user before going parallel**.
 
 - Original work only. Don't recreate an existing game's characters, art, music or levels.
 - Real Pittsburgh places are fine when the user asks for them. Don't depict real people (no owner or
-  staff likenesses), real phone numbers, real bus routes, or real businesses the user didn't ask for.
+  staff likenesses), real phone numbers, real bus routes, sports team names, or real businesses the user didn't ask for.
   Invent neighbor shops ("BAGELS BIALYS COFFEE", "TAILOR ALTERATIONS").
 - Tone: affectionate Pittsburghese ("yinz", "n'at", "jagoff", "dahntahn"), PG violence, comic.
 - Enemy and boss names are alliterative nicknames (Vinyl Vic, Road Rage Randy).
@@ -109,6 +109,9 @@ user before going parallel**.
 Run from the repo root. Stage numbers in URLs are 1-based; tool arguments are 0-based.
 
 - Syntax: `for f in js/*.js; do node --check $f || break; done`
+- `node tools/speccheck.js`: checks the testable SPEC.md criteria (sign text, no "vault", no team
+  names, stage/boss/README consistency). Must report 0 failed. Add a check when you add a criterion
+  that can be tested by reading code or data.
 - Dev URLs: `index.html?stage=12`, `&boss` (jump to boss), `&section=3`, `&god` (no damage).
 - `node tools/bot.js "file://$PWD/index.html?stage=13&god" /tmp/b13/s 150`: plays the stage
   automatically for 150 s, logs state every 10 s and screenshots. Pass if it reaches the boss or

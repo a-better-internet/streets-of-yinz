@@ -168,7 +168,9 @@
     R(g, '#e8dcc8', x + 120, 34, 120, 12); Y.signText(g, 'GATE HOUSE  MDCCCLXXIX', x + 120, 34, 120, 12, { face: 'serif', col: '#5a4a3a' });
     for (let k = 0; k < 3; k++) R(g, '#b8ac98', x - 8 - k * 4, BASE_Y - 9 + k * 3, 376 + k * 8, 3);
   }
-  function limo(g, x) { // a long black limousine, engine running
+  const LIMO_X = HOUSE_X + 190; // the Old Man's getaway car: drawn live, so it can drive off
+  Y.RESERVOIR_LIMO = { x: LIMO_X, door: 104 };
+  function limo(g, x, doorOpen) { // a long black limousine, engine running
     const y = BASE_Y + 2;
     R(g, '#0e0e12', x, y - 22, 220, 16); R(g, '#1a1a22', x + 20, y - 34, 150, 13);
     poly(g, '#1a1a22', [x + 20, y - 34, x + 8, y - 22, x + 20, y - 22]); poly(g, '#1a1a22', [x + 170, y - 34, x + 190, y - 22, x + 170, y - 22]);
@@ -177,6 +179,7 @@
     R(g, '#c8ccd2', x, y - 14, 220, 1); R(g, '#c8ccd2', x + 210, y - 20, 10, 4); R(g, '#fff4c0', x + 214, y - 19, 6, 2);
     for (const wx of [x + 34, x + 180]) { g.fillStyle = '#0a0a0a'; g.beginPath(); g.arc(wx, y - 5, 7, 0, 7); g.fill(); g.fillStyle = '#9aa0a8'; g.beginPath(); g.arc(wx, y - 5, 3, 0, 7); g.fill(); }
     R(g, '#d0b060', x + 96, y - 20, 18, 3); // the family crest on the door
+    if (doorOpen) { R(g, '#06060a', x + 92, y - 32, 26, 24); R(g, '#1a1a22', x + 118, y - 34, 6, 28); R(g, '#2a2a3a', x + 119, y - 31, 4, 8); R(g, '#5a2a2a', x + 94, y - 22, 22, 8); }
   }
   function lamp(g, x) { // Victorian park lantern
     R(g, '#1e2420', x - 1, 84, 3, BASE_Y + 8 - 84); R(g, '#1e2420', x - 4, BASE_Y + 4, 9, 6); R(g, '#1e2420', x - 3, 96, 7, 2);
@@ -197,7 +200,6 @@
     promenade(g, rnd, RES0, RES1);
     gatehouse(g, rnd, HOUSE_X);
     promenade(g, rnd, HOUSE_X + 370, w, true);
-    limo(g, HOUSE_X + 190);
     for (let x = HOUSE_X + 450; x < w; x += 110) { R(g, '#3a2a1e', x - 3, 70, 6, 58); canopy(g, rnd, x, 60, 30, ['#2e4a2a', '#8a9a4a']); }
     for (const lx of [80, 640, 1240, 1720, RES0 + 100, RES0 + 520, RES0 + 940, RES0 + 1360, RES0 + 1780, RES0 + 2200, HOUSE_X + 390]) lamp(g, lx);
     // ---- ground: a lawn verge, then the brick-paved promenade
@@ -219,7 +221,19 @@
     baseShadow(g, 0, w, BASE_Y, 0.3);
     return c;
   }
-  function anim(g, cx, t) { // the garden fountain sprays
+  function anim(g, cx, t, G) {
+    // the limo: idling at the gatehouse, or pulling away with the Old Man in it
+    const E = G && G.escape, lx = Math.round(LIMO_X + (E ? E.dx : 0) - cx);
+    if (lx > -240 && lx < W + 20) {
+      limo(g, lx, E && E.door);
+      const v = E ? E.v : 0;
+      for (let i = 0; i < 4; i++) { // exhaust from the tailpipe at the back (left) end
+        const ph = ((t * (1 + v * 0.3) + i * 12) % 48) / 48;
+        g.fillStyle = `rgba(200,200,210,${(0.3 + v * 0.05) * (1 - ph)})`;
+        g.beginPath(); g.arc(lx - 4 - ph * (10 + v * 14), BASE_Y - 6 - ph * 8, 2 + ph * 5, 0, 7); g.fill();
+      }
+    }
+    // the garden fountain sprays
     const fx = GARDEN0 + 680 - cx;
     if (fx < -60 || fx > W + 60) return;
     for (let i = 0; i < 24; i++) {

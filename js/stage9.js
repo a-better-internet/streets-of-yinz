@@ -52,6 +52,7 @@
       ] },
       { at: 4880, boss: true }, // the gatehouse
     ],
+    bossEscape: true, // the Old Man gets up, limps to his limo and is driven off (game.js updateEscape)
     props: [
       ['planter', 320, 186, ['food', 'coffee']],
       ['urn', 660, 186, ['weapon', 'golfclub']],

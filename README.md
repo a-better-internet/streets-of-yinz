@@ -60,7 +60,7 @@ columns and bronze statues, past the Italian garden's hedges, pergola and founta
 reservoir on the promenade, with the fountain jet catching the light and geese overhead. At the old
 gatehouse, with his limo waiting, Old Man Jaggerbush, the brains behind everything, drives golf balls at
 you, tosses bags of cash, spins his club and calls in his butler and the country club set. You beat him,
-but he limps to the limo and gets away with half the loot.
+but he gets back up, limps to the limo and is driven off with half the loot.
 
 **Stage 10: Construction Junction.** Saturday afternoon inside the salvage warehouse, under the roof
 trusses and skylight sunbeams full of sawdust. Orange-and-blue pallet racks of doors, windows and
@@ -102,7 +102,7 @@ portal: he lays on the horn (a shockwave you jump), rolls spare tires and flings
 the ore yard (murals on the bin walls, the great ore bridge overhead, a deer's head welded out of scrap
 on the slag hill, hopper cars on the siding), past the brick engine house, under the hot-blast stoves
 and the two furnaces (one of them lit again, flames at the top), and into the cast house, where iron
-runs glowing down the sand trough. At the taphole of No. 7 the Old Man is back for the final fight: he
+runs glowing down the sand trough. At the taphole of No. 7 the Old Man is back for the final fight, calling himself the Iron Baron: he
 drops pig iron and girders from the ore bridge, rolls balls of molten slag, sends a wave of hot metal
 across the floor (jump it), spins a tapping bar, throws cash and calls in everyone he has left.
 
@@ -129,7 +129,8 @@ Then open <http://localhost:8000>.
 | Pause / start / menu | Enter (or Esc, P) | Start |
 | Mute | M | |
 
-On a phone or tablet, on-screen buttons appear automatically.
+On a phone or tablet, on-screen buttons appear automatically. Play with the phone sideways: held
+upright, the game pauses and asks you to turn it.
 
 **Angled streets.** Some stretches tilt: Millvale's climb up the hill, Sharpsburg's run down under
 the expressway, the cemetery lanes, Construction Junction's forklift ramp, and Frick Park's descent
@@ -233,7 +234,7 @@ and gold jersey over a thermal, jeans and work boots, with a gold towel over his
 | Spray Can Sasha | Green hoodie, pink beanie | Leaping kicks, keeps away and throws spray cans |
 | Scrapper Scott | Hoodie, beanie, rebar | Rebar combos |
 | Slag Heap Sid | Old furnace hand in a silver heat coat | Heavy: armor, slam, bear hug, charge, lobs chunks of slag |
-| **Old Man Jaggerbush** (final boss) | Silver furnace coat, top hat, cigar, tapping bar | Bar combos, pig iron and girders dropped from above, rolling molten slag, a wave of hot metal across the floor, a spinning bar, tossed cash, and calls in everyone he has left |
+| **The Iron Baron** (final boss) | The Old Man again, now calling himself the Iron Baron: silver furnace coat, top hat, cigar, tapping bar | Bar combos, pig iron and girders dropped from above, rolling molten slag, a wave of hot metal across the floor, a spinning bar, tossed cash, and calls in everyone he has left |
 
 Every fighter now has an outline, shaded limbs and torso, expressions (gritted teeth when attacking,
 wincing when hit) and blinking. The walk cycle follows distance covered, so feet don't skate. Idle

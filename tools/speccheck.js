@@ -1,0 +1,87 @@
+// speccheck.js: automatic checks for the testable acceptance criteria in SPEC.md.
+// Run from anywhere: node tools/speccheck.js   (exit code 1 if anything fails)
+// Text checks read the source files; data checks load the game in headless Chromium and inspect Y.
+const fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const ROOT = path.resolve(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const jsFiles = fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js')).map((f) => 'js/' + f);
+const results = [];
+const check = (id, ok, msg) => results.push({ id, ok: !!ok, msg });
+
+// ---- text checks
+const grepAll = (re, files) => files.flatMap((f) => read(f).split('\n').map((l, i) => re.test(l) ? `${f}:${i + 1}` : null).filter(Boolean));
+const sources = [...jsFiles, 'README.md', 'index.html'];
+const vault = grepAll(/vault/i, sources);
+check('J4', !vault.length, 'no "vault" in the game or README' + (vault.length ? ': ' + vault.join(', ') : ''));
+const teams = grepAll(/steelers|stillers|penguins|\bpens\b|pirates|\bbucs\b|panthers/i, sources);
+check('D14', !teams.length, 'no sports team names' + (teams.length ? ': ' + teams.join(', ') : ''));
+const need = (id, file, strs) => { const s = read(file).replace(/ +/g, ' '); const miss = strs.filter((t) => !s.includes(t)); check(id, !miss.length, `${file} has ${strs.join(' / ')}` + (miss.length ? ' (missing: ' + miss.join(', ') + ')' : '')); };
+need('J1', 'js/background12.js', ["JERRY'S", 'FINE USED', 'BUY SELL TRADE', 'RECORDS', 'WE PAY', 'CASH', 'COME ON UP']);
+need('J3', 'js/background12.js', ['HEAVY METAL', 'GOOD', 'NEW ARRIVALS', '45']);
+need('T1', 'js/background13.js', ['TURN ON', 'HEADLIGHTS', 'NO LANE CHANGE', 'SQUIRREL HILL TUNNEL']);
+const html = read('index.html');
+const missingTags = jsFiles.filter((f) => !html.includes(`src="${f}"`));
+check('A1', !missingTags.length, 'every js/ file has a script tag' + (missingTags.length ? ' (missing: ' + missingTags.join(', ') + ')' : ''));
+
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage();
+  const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  await p.goto('file://' + path.join(ROOT, 'index.html')); await p.waitForTimeout(400);
+  const d = await p.evaluate(() => {
+    const S = Y.STAGE_LIST();
+    return {
+      stages: S.map((s, i) => ({ i: i + 1, name: s.name, clear: !!s.clearLine, story: !!(s.story && s.story.length), boss: s.boss && s.boss.id, escape: !!s.bossEscape })),
+      bosses: Object.fromEntries(Object.entries(Y.BOSSES).map(([k, v]) => [k, { moves: Object.keys(v.moves || {}).length, summons: !!(v.summons && v.summons.length) }])),
+      etypes: Object.fromEntries(Object.entries(Y.ETYPES).map(([k, v]) => [k, v.name])),
+      weapons: Object.keys(Y.WEAPONS), wlen: Object.keys(Y.WEAPON_LEN || {}),
+      warp: Y.game.warpPoints ? S.map((_, i) => Y.game.warpPoints(i).length) : null,
+    };
+  });
+  check('A1', !errs.length, 'page loads with no errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  check('A4', d.stages.length === 14, `14 stages in the stage list (found ${d.stages.length})`);
+  for (const s of d.stages) {
+    check('A5', s.story && s.clear, `stage ${s.i} ${s.name} has a story card and a clearLine`);
+    const B = d.bosses[s.boss];
+    check('A3', B && B.moves > 0 && d.etypes[s.boss], `stage ${s.i} boss "${s.boss}" exists in BOSSES and ETYPES with moves`);
+  }
+  for (const [k, B] of Object.entries(d.bosses)) check('A3', B.summons, `boss ${k} has backup summons`);
+  check('H1', d.stages[8] && d.stages[8].escape && /HIGHLAND/i.test(d.stages[8].name), 'stage 9 is Highland Park and the Old Man escapes (bossEscape)');
+  check('C3', d.stages[13] && d.etypes[d.stages[13].boss] === 'THE IRON BARON', 'the final boss is named THE IRON BARON');
+  const noLen = d.weapons.filter((w) => !d.wlen.includes(w));
+  check('A11', !noLen.length, 'every weapon has a WEAPON_LEN' + (noLen.length ? ' (missing: ' + noLen.join(', ') + ')' : ''));
+  const readme = read('README.md').toUpperCase();
+  const notInReadme = Object.entries(d.etypes).filter(([, n]) => !readme.includes(n.toUpperCase())).map(([k, n]) => `${k} (${n})`);
+  check('A11', !notInReadme.length, 'every enemy and boss name is in the README' + (notInReadme.length ? ' (missing: ' + notInReadme.join(', ') + ')' : ''));
+  if (d.warp) check('A4', d.warp.every((n) => n >= 2), 'warp offers at least START and BOSS for every stage');
+  // H1/H2: kill the stage 9 boss and run the game until STAGE CLEAR, watching the escape scene
+  const esc = await p.evaluate(() => {
+    const g = Y.game, I = Y.Input, S = Y.STAGE_LIST()[8];
+    g.warpTo(8, S.sections.length - 1, true);
+    const r = { bubble: false, door: false, drove: false, hitDuringLimp: false, clearAt: -1 };
+    let killed = false;
+    for (let f = 0; f < 4000 && r.clearAt < 0; f++) {
+      I._key = {};
+      if (g.state !== 'play' || g.cutscene) I._latch.start = I._latch.attack = (f % 20 === 0);
+      if (!killed && g.state === 'play' && !g.cutscene && g.boss && g.boss.state !== 'intro') { const B = g.boss; B.hp = 0; B.knockDown(g, 1, 3, 4); g.onKill(B); killed = true; }
+      I.update(); g.update();
+      const E = g.escape;
+      if (E) {
+        if (g.bubbles.some((x) => x.text === 'BERTRAM! THE CAR!')) r.bubble = true;
+        if (E.door) r.door = true; if (E.ph === 'drive' && E.dx > 200) r.drove = true;
+        if (E.ph === 'limp' && E.e.hittable()) r.hitDuringLimp = true;
+      }
+      if (g.state === 'clear') r.clearAt = f;
+    }
+    r.killed = killed; return r;
+  });
+  check('H1', esc.killed && esc.bubble && esc.door && esc.drove, `stage 9 escape: bubble ${esc.bubble}, door ${esc.door}, limo drove off ${esc.drove}`);
+  check('H2', !esc.hitDuringLimp && esc.clearAt > 0, `escaping boss can't be hit, and STAGE CLEAR follows (frame ${esc.clearAt})`);
+  check('A1', !errs.length, 'no errors during the escape scene' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await b.close();
+
+  let fail = 0;
+  for (const r of results) { if (!r.ok) fail++; console.log((r.ok ? 'ok   ' : 'FAIL ') + r.id.padEnd(4) + ' ' + r.msg); }
+  console.log(`\n${results.length - fail} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+})();

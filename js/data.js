@@ -552,7 +552,7 @@
                 attacks: ['rebarSwing', 'rebarSwing', 'punch'], weapon: 'rebar', combo: true, quips: ['SCRAP\'S UP A NICKEL!', 'THAT COPPER\'S MINE!', 'FINDERS KEEPERS!'] },
     sid:      { name: 'SLAG HEAP SID', style: 'sid', hp: 130, speed: 0.8, range: 32, aggr: 0.5, cool: [65, 115], score: 2000,
                 attacks: ['axe', 'hug'], armor: true, heavy: true, charge: true, ranged: 'slag', quips: ['I POURED IRON THIRTY YEARS!', 'HOT METAL COMIN\' THRU!', 'HNNNGH!'] },
-    elderF:   { name: 'OLD MAN JAGGERBUSH', style: 'elderF', hp: 640, speed: 1.12, range: 44, aggr: 1, cool: [26, 60], score: 150000,
+    elderF:   { name: 'THE IRON BARON', style: 'elderF', hp: 640, speed: 1.12, range: 44, aggr: 1, cool: [26, 60], score: 150000,
                 attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
   };
 

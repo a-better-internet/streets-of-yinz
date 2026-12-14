@@ -24,9 +24,12 @@
     }
     return c;
   }
-  function canopy(g, rnd, x, y, r, cols) { // round, lumpy tree crown lit from the east
-    for (let k = 0; k < 9; k++) { const a = rnd() * 6.28, d = rnd() * r * 0.6; g.fillStyle = cols[0]; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7, r * (0.45 + rnd() * 0.3), 0, 7); g.fill(); }
-    for (let k = 0; k < 6; k++) { const a = -0.6 + rnd() * 1.4 - 1.6, d = rnd() * r * 0.5; g.fillStyle = cols[1]; g.beginPath(); g.arc(x + r * 0.2 + Math.cos(a) * d, y - r * 0.2 + Math.sin(a) * d, r * (0.25 + rnd() * 0.2), 0, 7); g.fill(); }
+  const MORNP = ['#24381e', '#365228', '#6a7e3a', '#d8b860'];
+  function canopy(g, rnd, x, y, r, cols) { // round, lumpy tree crown lit gold from the east
+    if (r < 20) { for (let k = 0; k < 9; k++) { const a = rnd() * 6.28, d = rnd() * r * 0.6; g.fillStyle = cols[0]; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7, r * (0.45 + rnd() * 0.3), 0, 7); g.fill(); }
+      for (let k = 0; k < 6; k++) { const a = -0.6 + rnd() * 1.4 - 1.6, d = rnd() * r * 0.5; g.fillStyle = cols[1]; g.beginPath(); g.arc(x + r * 0.2 + Math.cos(a) * d, y - r * 0.2 + Math.sin(a) * d, r * (0.25 + rnd() * 0.2), 0, 7); g.fill(); } return; }
+    const n = 6 + Math.floor(r / 8);
+    for (let k = 0; k < n; k++) { const a = rnd() * 6.28, d = rnd() * r * 0.55; Y.BGU.foliage(g, rnd, x + Math.cos(a) * d, y + Math.sin(a) * d * 0.65, r * (0.42 + rnd() * 0.2), MORNP); }
   }
   function buildRidge() {
     const w = Math.ceil(W + LEN * PAR.ridge) + 4, c = Y.mkCanvas(w, H), g = c.getContext('2d'), rnd = Y.rng(911);
@@ -44,7 +47,12 @@
     R(g, '#4a4a40', 0, HZ + 4, w, 3);
     const wg = g.createLinearGradient(0, HZ + 6, 0, 190); wg.addColorStop(0, '#f0b890'); wg.addColorStop(0.25, '#a888a8'); wg.addColorStop(1, '#3a5a7a');
     g.fillStyle = wg; g.fillRect(0, HZ + 6, w, H - HZ - 6);
+    // the far shore reflected, broken up by the ripples
+    for (let x = 0; x < w; x += 2) { const h = 6 + Math.sin(x * 0.07) * 3 + rnd() * 4; for (let y = 0; y < h; y += 2) R(g, `rgba(40,56,50,${0.45 - y * 0.03})`, x + Math.sin(y + x) * 1.5, HZ + 7 + y, 2, 1); }
+    R(g, '#8a8276', 0, HZ + 2, w, 2); for (let x = 20; x < w; x += 60) { R(g, '#2a2a2e', x, HZ - 8, 1, 10); R(g, '#ffe0a0', x - 1, HZ - 10, 3, 2); } // the far promenade wall and its lamps
     for (let i = 0; i < 240; i++) R(g, `rgba(255,240,220,${0.15 + rnd() * 0.25})`, rnd() * w, HZ + 8 + rnd() * 60, 3 + rnd() * 10, 1);
+    for (let i = 0; i < 360; i++) { const y = HZ + 20 + rnd() * 70; R(g, `rgba(30,50,80,${0.12 + rnd() * 0.12})`, rnd() * w, y, 4 + (y - HZ) * 0.15, 1); }
+    for (let i = 0; i < 10; i++) { const x = rnd() * w, y = HZ + 30 + rnd() * 40; R(g, '#2a2a2a', x, y, 5, 2); R(g, '#2a4a2a', x + 4, y - 2, 2, 2); R(g, 'rgba(255,240,220,0.4)', x - 6, y + 2, 14, 1); } // mallards
     // the little pump house across the water
     const px = 520; R(g, '#a8988a', px, HZ - 16, 40, 20); poly(g, '#7a5a4a', [px - 3, HZ - 16, px + 43, HZ - 16, px + 20, HZ - 26]);
     R(g, '#ffd890', px + 6, HZ - 10, 5, 6); R(g, '#ffd890', px + 29, HZ - 10, 5, 6);
@@ -125,12 +133,31 @@
     R(g, '#1e2420', x0, 128, x1 - x0, 3); R(g, '#3a443e', x0, 128, x1 - x0, 1); R(g, '#1e2420', x0, 152, x1 - x0, 2);
     for (let x = x0; x < x1; x += 7) { R(g, '#1e2420', x, 131, 1, 21); }
     for (let x = x0; x < x1; x += 70) { R(g, '#1e2420', x - 1, 122, 4, 36); g.fillStyle = '#1e2420'; g.beginPath(); g.arc(x + 1, 121, 3, 0, 7); g.fill(); }
+    for (let x = x0 + 140; x < x1 - 20; x += 280) { stoneTex(g, rnd, x - 6, 118, 14, BASE_Y - 118, '#a8a094'); R(g, '#c8c0b4', x - 8, 114, 18, 5); R(g, '#8a8276', x - 7, 119, 16, 1); poly(g, '#b8b0a4', [x - 6, 114, x + 8, 114, x + 1, 108]); } // granite piers
     if (plain) return;
-    for (let x = x0 + 180; x < x1; x += 360) { // benches facing the water
-      R(g, '#5a3a20', x, BASE_Y - 12, 40, 3); R(g, '#5a3a20', x, BASE_Y - 22, 40, 3); R(g, '#1a1a1e', x + 3, BASE_Y - 22, 2, 22); R(g, '#1a1a1e', x + 35, BASE_Y - 22, 2, 22);
+    const bench = (x) => { R(g, '#5a3a20', x, BASE_Y - 12, 40, 3); R(g, '#7a5432', x, BASE_Y - 12, 40, 1); R(g, '#5a3a20', x, BASE_Y - 22, 40, 3); R(g, '#7a5432', x, BASE_Y - 22, 40, 1); R(g, '#1a1a1e', x + 3, BASE_Y - 22, 2, 22); R(g, '#1a1a1e', x + 35, BASE_Y - 22, 2, 22); R(g, '#c8a040', x + 16, BASE_Y - 21, 8, 1); };
+    const tree = (x, r) => { R(g, '#3a2a1e', x - 5, 60, 10, BASE_Y - 60); R(g, '#5a4030', x + 2, 64, 2, BASE_Y - 66); poly(g, '#3a2a1e', [x - 12, BASE_Y, x - 5, BASE_Y - 14, x + 5, BASE_Y - 14, x + 12, BASE_Y]); canopy(g, rnd, x, 44 + rnd() * 10, r, ['#2e4a2a', '#8a9a4a']); canopy(g, rnd, x + r * 0.6, 58, r * 0.6, ['#36522e', '#9aaa54']); };
+    const FEATURES = ['overlook', 'tree', 'stairs', 'benches', 'tree', 'valve', 'tree', 'urns', 'tree', 'fountain', 'benches', 'tree'];
+    for (let x = x0 + 60, i = 0; x < x1 - 200; x += 290, i++) {
+      const f = FEATURES[i % FEATURES.length];
+      if (f === 'overlook') { // a bowed-out stone balustrade over the water
+        R(g, '#b8b0a4', x, 124, 150, 6); R(g, '#d8d0c4', x, 122, 150, 3); R(g, '#9a9286', x, 150, 150, 6);
+        for (let k = x + 4; k < x + 146; k += 8) { R(g, '#c8c0b4', k, 130, 5, 20); R(g, '#a8a094', k + 3, 130, 2, 20); R(g, '#d8d0c4', k - 1, 138, 7, 3); }
+        for (const ux of [x + 6, x + 144]) { R(g, '#8a8478', ux - 6, 110, 12, 12); R(g, '#9a9286', ux - 8, 108, 16, 3); for (let k = 0; k < 5; k++) R(g, ['#e84060', '#f0c040', '#c040a0'][k % 3], ux - 6 + k * 3, 104 + (k % 2) * 2, 3, 3); }
+      } else if (f === 'tree') tree(x + 60 + rnd() * 80, 34 + rnd() * 10);
+      else if (f === 'stairs') { // the gap in the railing where steps go down to the water's edge
+        R(g, '#6a6258', x + 40, 128, 60, 32); for (let k = 0; k < 5; k++) { R(g, '#b8b0a4', x + 40 + k * 3, 132 + k * 6, 60 - k * 6, 3); R(g, '#8a8276', x + 40 + k * 3, 135 + k * 6, 60 - k * 6, 3); }
+        R(g, '#1e2420', x + 38, 120, 3, 40); R(g, '#1e2420', x + 100, 120, 3, 40); R(g, '#1e2420', x + 44, 128, 52, 2);
+        R(g, '#e8e0c8', x + 52, 112, 36, 10); Y.signText(g, 'NO ENTRY', x + 52, 112, 36, 10, { face: 'small', col: '#8a1a1a' });
+      } else if (f === 'benches') { bench(x + 40); bench(x + 160); }
+      else if (f === 'valve') { // a little stone valve house for the waterworks
+        stoneTex(g, rnd, x + 50, 104, 64, BASE_Y - 104, '#c8bca8'); poly(g, '#7a5a4a', [x + 44, 106, x + 120, 106, x + 82, 88]); R(g, '#a89c88', x + 44, 104, 76, 3);
+        R(g, '#2a3a2a', x + 72, 124, 20, BASE_Y - 124); R(g, '#c8a040', x + 88, 146, 2, 2); R(g, '#e8dcc8', x + 66, 110, 32, 9); Y.signText(g, 'VALVE 3', x + 66, 110, 32, 9, { face: 'serif', col: '#5a4a3a' });
+      } else if (f === 'urns') { for (let k = 0; k < 3; k++) { const ux = x + 40 + k * 70; stoneTex(g, rnd, ux - 8, 136, 16, BASE_Y - 136, '#b8b0a4'); R(g, '#d8d0c4', ux - 10, 133, 20, 3); poly(g, '#8a8478', [ux - 7, 133, ux + 7, 133, ux + 10, 120, ux - 10, 120]); R(g, '#9a9286', ux - 11, 118, 22, 3); for (let j = 0; j < 7; j++) R(g, ['#e84060', '#f0c040', '#ffffff', '#c040a0'][j % 4], ux - 10 + j * 3, 112 + (j % 2) * 3, 3, 3); R(g, '#3a7a3a', ux - 11, 116, 22, 3); } }
+      else if (f === 'fountain') { R(g, '#6a6e76', x + 80, BASE_Y - 30, 10, 30); R(g, '#8a8e96', x + 76, BASE_Y - 34, 18, 5); R(g, '#c8ccd2', x + 84, BASE_Y - 38, 3, 4); R(g, '#e8e0c8', x + 100, BASE_Y - 30, 30, 9); Y.signText(g, 'DRINK', x + 100, BASE_Y - 30, 30, 9, { face: 'small', col: '#2a4a6a' }); }
     }
     R(g, '#2a3a2a', x0 + 900, 104, 96, 16); R(g, '#e8e0c8', x0 + 901, 105, 94, 1); Y.text(g, 'RESERVOIR NO. 1', x0 + 948, 109, '#e8e0c8', 1, 'center', null); R(g, '#2a2a2e', x0 + 947, 120, 2, 40);
-    R(g, '#e8e0c8', x0 + 1700, 100, 106, 20); Y.text(g, 'NO SWIMMING', x0 + 1753, 103, '#8a1a1a', 1, 'center', null); Y.text(g, 'NO FISHING', x0 + 1753, 111, '#2a2a2a', 1, 'center', null); R(g, '#2a2a2e', x0 + 1752, 120, 2, 40);
+    R(g, '#e8e0c8', x0 + 1700, 100, 106, 20); Y.signText(g, 'NO SWIMMING', x0 + 1700, 100, 106, 10, { face: 'tall', col: '#8a1a1a' }); Y.signText(g, 'NO FISHING', x0 + 1700, 110, 106, 10, { face: 'small', col: '#2a2a2a' }); R(g, '#2a2a2e', x0 + 1752, 120, 2, 40);
   }
   function gatehouse(g, rnd, x) { // the old beaux-arts gatehouse at the reservoir's end
     stoneTex(g, rnd, x, 36, 360, BASE_Y - 36, '#c8bca8'); grime(g, x, 36, 360, BASE_Y - 36, 0.2);
@@ -183,6 +210,9 @@
     for (let y = CURB_Y + 2, r = 0; y < H; y += 5, r++) { R(g, 'rgba(60,30,20,0.35)', 0, y, w, 1); for (let x = (r % 2) * 6; x < w; x += 12) R(g, 'rgba(60,30,20,0.3)', x, y, 1, 5); }
     for (let i = 0; i < 1400; i++) R(g, rnd() < 0.5 ? 'rgba(200,140,100,0.5)' : 'rgba(90,50,30,0.4)', rnd() * w, CURB_Y + 2 + rnd() * (H - CURB_Y), 2, 1);
     R(g, '#b8b0a4', 0, CURB_Y, w, 3); R(g, '#8a8276', 0, CURB_Y + 3, w, 1);
+    for (let x = RES0 + 200, k = 1; x < RES1; x += 600, k++) { R(g, 'rgba(255,255,255,0.75)', x, 232, 36, 9); Y.signText(g, (k / 4).toFixed(2).replace(/0$/, '') + ' MI', x, 232, 36, 9, { face: 'small', col: '#2a4a6a' }); }
+    for (let i = 0; i < 260; i++) R(g, ['#c8702a', '#e8b040', '#a84a20'][i % 3], rnd() * w, CURB_Y + 4 + rnd() * (H - CURB_Y - 6), 2, 1);
+    for (let i = 0; i < 8; i++) { const px = RES0 + 300 + i * 340 + rnd() * 100, py = 222 + rnd() * 30; g.fillStyle = 'rgba(60,40,40,0.3)'; g.beginPath(); g.ellipse(px, py, 18, 4, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,200,170,0.35)'; g.beginPath(); g.ellipse(px, py, 15, 3, 0, 0, 7); g.fill(); } // puddles holding the sunrise
     // long morning shadows of the lamp posts and columns
     g.fillStyle = 'rgba(40,20,40,0.18)';
     for (const lx of [GATE_X - 60, GATE_X + 60]) poly(g, 'rgba(40,20,40,0.22)', [lx - 10, BASE_Y, lx + 10, BASE_Y, lx - 50, H, lx - 80, H]);

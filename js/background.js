@@ -843,7 +843,19 @@
     return c;
   }
 
-  Y.BGU = { baseShadow, shopper, bunting, makeGrade, R, poly, glow, windows, LIT, LIT_FAR, brickTex, stoneTex, grime, winDetail, poster, graffiti, sidewalkDetail, streetDetail, lampPost, hydrant, meter, BASE_Y, CURB_Y };
+  // a clump of leaves: a dark mass, then leaf dabs lit from one side. pal = [shadow, mid, lit, catch]; lx = light from the right (1) or left (-1)
+  function foliage(g, rnd, x, y, r, pal, flat, lx) {
+    const ry = r * (flat || 0.78), sx = lx == null ? 1 : lx;
+    g.fillStyle = pal[0]; g.beginPath(); g.ellipse(x, y, r, ry, 0, 0, 7); g.fill();
+    const n = Math.floor(r * r * 0.55);
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * (ry / r);
+      const v = ((px - x) * 0.55 * sx - (py - y)) / r + (rnd() - 0.5) * 0.9;
+      g.fillStyle = v > 0.85 ? pal[3] : v > 0.15 ? pal[2] : v > -0.45 ? pal[1] : pal[0];
+      g.fillRect(px | 0, py | 0, rnd() < 0.4 ? 3 : 2, 2);
+    }
+  }
+  Y.BGU = { foliage, baseShadow, shopper, bunting, makeGrade, R, poly, glow, windows, LIT, LIT_FAR, brickTex, stoneTex, grime, winDetail, poster, graffiti, sidewalkDetail, streetDetail, lampPost, hydrant, meter, BASE_Y, CURB_Y };
   Y.ParallaxBG = ParallaxBG;
   Y.BG_THEMES = Y.BG_THEMES || {};
   Y.BG_THEMES.downtown = () => new ParallaxBG(buildDowntown());

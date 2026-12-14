@@ -168,7 +168,7 @@
       brickTex(g, rnd, x, top, 80, BASE_Y - top, col); R(g, Y.shade(col, 0.5), x - 2, top - 2, 84, 5);
       for (let yy = top + 12; yy + 16 < BASE_Y - 30; yy += 26) for (let xx = x + 8; xx + 11 < x + 76; xx += 20) { const lit = rnd() < 0.5; R(g, lit ? '#ffd889' : '#1e2238', xx, yy, 11, 16); winDetail(g, rnd, xx, yy, 11, 16, lit ? '#ffd889' : null); }
       R(g, '#3a1e14', x + 34, BASE_Y - 34, 14, 34); R(g, '#ffd889', x + 36, BASE_Y - 32, 10, 5);
-      if (k === 1) { R(g, '#1a1a2a', x + 8, 110, 64, 14); Y.text(g, 'MONUMENTS', x + 40, 114, '#d8d0b8', 1, 'center', null); }
+      if (k === 1) { R(g, '#1a1a2a', x + 8, 110, 64, 14); Y.signText(g, 'MONUMENTS', x + 8, 110, 64, 14, { face: 'serif', col: '#d8d0b8' }); }
     }
     stoneWall(g, rnd, GATE_X - 260, GATE_X - 150);
     gatehouse(g, rnd, GATE_X);
@@ -192,6 +192,14 @@
       else if (k === 'tree') bigTree(g, rnd, x);
       else lampPost(g, x);
     }
+    // family plots fenced in iron, a wreath or a flag at a few stones, votive candles
+    for (const fx of [1340, 2000, 3150, 3780, 4200]) {
+      for (let k = 0; k < 3; k++) headstone(g, rnd, fx + 8 + k * 18, BASE_Y - 1, STONE[Math.floor(rnd() * STONE.length)]);
+      R(g, '#141418', fx, BASE_Y - 12, 64, 1); R(g, '#141418', fx, BASE_Y - 5, 64, 1);
+      for (let x = fx; x <= fx + 64; x += 4) { R(g, '#141418', x, BASE_Y - 14, 1, 14); if (x % 8 === 0) poly(g, '#141418', [x - 1, BASE_Y - 14, x + 2, BASE_Y - 14, x + 0.5, BASE_Y - 17]); }
+      R(g, '#1a1a1e', fx - 1, BASE_Y - 18, 3, 18); R(g, '#1a1a1e', fx + 63, BASE_Y - 18, 3, 18);
+    }
+    for (let k = 0; k < 14; k++) { const x = INSIDE + 100 + k * 300 + rnd() * 100; if (x > LAKE0 - 40 && x < LAKE1 + 40) continue; if (k % 3 === 0) { g.strokeStyle = '#2a4a2a'; g.lineWidth = 2; g.beginPath(); g.arc(x, 150, 4, 0, 7); g.stroke(); R(g, '#c02020', x - 1, 153, 3, 3); } else if (k % 3 === 1) { R(g, '#5a5a5a', x, 146, 1, 10); R(g, '#c02020', x + 1, 146, 5, 3); R(g, '#2a3a8a', x + 1, 146, 2, 2); } }
     // the lake, with a stone footbridge and the moon in the water
     const lg = g.createLinearGradient(0, 128, 0, BASE_Y); lg.addColorStop(0, '#1a2a44'); lg.addColorStop(1, '#0e1a30');
     g.fillStyle = lg; g.fillRect(LAKE0, 132, LAKE1 - LAKE0, BASE_Y - 132);
@@ -223,9 +231,19 @@
     g.fillStyle = lane; g.fillRect(INSIDE - 60, 196, w - INSIDE, 62);
     for (let i = 0; i < 2000; i++) R(g, rnd() < 0.5 ? '#2e2e36' : '#56565e', INSIDE + rnd() * (w - INSIDE), 196 + rnd() * 62, 1, 1);
     for (let k = 0; k < 24; k++) { const px = INSIDE + rnd() * (w - INSIDE), py = 204 + rnd() * 44, pw = 30 + rnd() * 60; for (let y = 0; y < 10; y += 4) for (let x = (y % 8) ? 3 : 0; x < pw; x += 6) R(g, rnd() < 0.5 ? '#4a4844' : '#5a5854', px + x, py + y, 5, 3); }
-    R(g, '#4a4a50', INSIDE, 196, w - INSIDE, 2); R(g, '#4a4a50', INSIDE, 256, w - INSIDE, 2);
+    // wet from the fog: the moon laid across the lane in a pale smear, darker wheel ruts, moss in the cracks
+    for (const ry of [214, 240]) for (let x = INSIDE; x < w; x += 3) R(g, 'rgba(20,20,26,0.35)', x, ry + Math.sin(x * 0.01) * 2, 3, 5);
+    g.strokeStyle = 'rgba(40,70,40,0.6)'; g.lineWidth = 1;
+    for (let k = 0; k < (w - INSIDE) / 50; k++) { let x = INSIDE + rnd() * (w - INSIDE), y = 198 + rnd() * 56; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += 4 + rnd() * 10; y += (rnd() - 0.5) * 8; g.lineTo(x, Math.max(198, Math.min(256, y))); } g.stroke(); }
+    for (let x = INSIDE; x < w; x += 2) { const v = Math.sin(x * 0.004) * 0.5 + 0.5; if (rnd() < 0.5) R(g, `rgba(200,215,240,${0.05 + v * 0.08})`, x, 222 + Math.sin(x * 0.02) * 3, 2, 1 + rnd() * 2); }
+    // granite curbing both sides of the lane, leaves drifted against it
+    for (const cy of [194, 256]) { R(g, '#6a6a70', INSIDE, cy, w - INSIDE, 3); R(g, '#8a8a90', INSIDE, cy, w - INSIDE, 1); for (let x = INSIDE; x < w; x += 22 + Math.floor(rnd() * 10)) R(g, '#4a4a50', x, cy, 1, 3); }
+    for (let i = 0; i < (w - INSIDE) / 2; i++) { const top = rnd() < 0.5; R(g, ['#7a4a1a', '#9a5a1a', '#5a3a1a', '#8a6a2a'][Math.floor(rnd() * 4)], INSIDE + rnd() * (w - INSIDE), top ? 197 + rnd() * 4 : 251 + rnd() * 4, 2, 1); }
+    // lane name posts at the junctions
+    for (const [px, nm] of [[INSIDE + 180, 'LAKE AVE'], [1680, 'SECTION 9'], [2560, 'SPRING PATH'], [3560, 'SECTION 14'], [4420, 'HILL RD']]) { R(g, '#3a3a40', px, 176, 26, 18); R(g, '#8a8a90', px, 176, 26, 2); R(g, '#9a9aa0', px + 1, 178, 24, 14); Y.signText(g, nm, px + 1, 179, 24, 12, { face: 'small', col: '#2a2a30' }); }
     g.fillStyle = '#22382a'; g.fillRect(INSIDE - 60, 258, w - INSIDE, H - 258);
     for (let i = 0; i < 900; i++) R(g, rnd() < 0.5 ? '#1a2c20' : '#3a583e', INSIDE + rnd() * (w - INSIDE), 258 + rnd() * 12, 1, 2);
+    for (let x = INSIDE + 40; x < w; x += 70 + rnd() * 90) { R(g, '#3a3a40', x, 262, 14, 5); R(g, '#7a7a80', x, 261, 14, 4); R(g, '#5a5a60', x + 3, 262, 8, 1); } // flush markers in the front grass
     // fallen leaves
     for (let i = 0; i < 500; i++) R(g, ['#7a4a1a', '#9a5a1a', '#5a3a1a', '#8a6a2a'][Math.floor(rnd() * 4)], INSIDE + rnd() * (w - INSIDE), BASE_Y + rnd() * (H - BASE_Y), 2, 1);
     // Butler St sidewalk + street outside, feathered into the cemetery lane past the gate
@@ -247,7 +265,9 @@
   }
 
   // bats across the moon, lantern flicker
+  const VOTIVES = [1150, 1610, 2190, 3330, 3960, 4520];
   function anim(g, cx, t) {
+    for (let i = 0; i < VOTIVES.length; i++) { const x = VOTIVES[i] - cx; if (x < -20 || x > W + 20) continue; const f = 0.6 + 0.4 * Math.sin(t * 0.3 + i * 2) * Math.sin(t * 0.13 + i); R(g, '#8a1a1a', x - 2, BASE_Y - 6, 5, 6); R(g, '#ffd060', x, BASE_Y - 9 + (f > 0.8 ? -1 : 0), 1, 2); glow(g, x, BASE_Y - 6, 10 + f * 4, `rgba(255,180,90,${0.3 + f * 0.25})`); }
     for (let i = 0; i < 3; i++) {
       const ph = ((t * (0.6 + i * 0.15) + i * 300) % 900), x = ph - 60, y = 40 + Math.sin(ph * 0.05 + i) * 12 + i * 10;
       if (x < -10 || x > W + 10) continue;

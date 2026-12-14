@@ -49,7 +49,7 @@
     R(g, '#6a6a70', 0, 82, w, 10); R(g, '#7a7a80', 0, 82, w, 2); R(g, '#4a4a50', 0, 92, w, 3);
     R(g, '#8a8a90', 0, 76, w, 6); R(g, '#5a5a60', 0, 81, w, 1); // jersey barrier
     for (let x = 60; x < w; x += 200) { R(g, '#3a3a40', x, 46, 2, 30); R(g, '#3a3a40', x, 46, 12, 2); R(g, '#ffd890', x + 8, 48, 6, 2); glow(g, x + 11, 52, 20, 'rgba(255,200,120,0.3)'); }
-    for (let x = 400; x < w; x += 900) { R(g, '#1e6a3a', x, 54, 60, 18); R(g, '#e8f0e8', x + 1, 55, 58, 1); Y.text(g, '28 NORTH', x + 30, 60, '#ffffff', 1, 'center', null); R(g, '#3a3a40', x + 28, 72, 3, 4); }
+    for (let x = 400; x < w; x += 900) { R(g, '#1e6a3a', x, 54, 60, 18); R(g, '#e8f0e8', x + 1, 55, 58, 1); Y.signText(g, '28 NORTH', x, 55, 60, 16, { face: 'sans', col: '#ffffff' }); R(g, '#3a3a40', x + 28, 72, 3, 4); }
     return c;
   }
   function midAnim(g, lx, t) { // headlights and tail lights on the expressway
@@ -122,20 +122,57 @@
     g.strokeStyle = '#3a3a40'; g.lineWidth = 3; g.beginPath(); g.moveTo(tx - 57, 106); g.lineTo(tx - 92, 96); g.stroke();
     g.strokeStyle = '#8a8e96'; g.lineWidth = 1; g.beginPath(); g.moveTo(tx - 92, 96); g.lineTo(tx - 92, 140); g.stroke();
     R(g, '#1a1a1a', tx - 54, 148, 16, 16); R(g, '#1a1a1a', tx + 30, 148, 16, 16); R(g, '#ff8a20', tx + 20, 114, 8, 4);
-    Y.text(g, "TERRY'S TOWING", tx - 34, 136, '#1a1a1a', 1, 'center', null);
+    R(g, '#f4e8c0', tx - 66, 132, 64, 10); Y.signText(g, "TERRY'S TOWING", tx - 66, 132, 64, 10, { face: 'bold', col: '#1a1a1a' });
+    // sodium lamps bolted under the deck, orange pools below them
+    for (let x = x0 + 100; x < x1; x += 200) { R(g, '#2a2a30', x, 52, 14, 4); R(g, '#ffb050', x + 2, 56, 10, 2); g.save(); g.globalCompositeOperation = 'lighter'; const lg = g.createLinearGradient(0, 56, 0, BASE_Y); lg.addColorStop(0, 'rgba(255,150,60,0.22)'); lg.addColorStop(1, 'rgba(255,150,60,0.04)'); g.fillStyle = lg; g.beginPath(); g.moveTo(x + 2, 58); g.lineTo(x + 12, 58); g.lineTo(x + 50, BASE_Y); g.lineTo(x - 36, BASE_Y); g.fill(); g.restore(); }
+    // chain-link fence along the back with the river glinting through, rust streaks down the piers, pigeons on the bent
+    for (let x = x0 - 40; x < x1 + 40; x += 2) { if ((x >> 1) % 3 === 0) R(g, 'rgba(255,200,120,0.12)', x, 140 + ((x * 7) % 8), 2, 1); }
+    for (let x = x0 - 40; x < x1 + 40; x += 4) { R(g, 'rgba(140,140,150,0.35)', x, 124, 1, BASE_Y - 124); }
+    for (let y = 124; y < BASE_Y; y += 4) R(g, 'rgba(140,140,150,0.2)', x0 - 40, y, x1 - x0 + 80, 1);
+    R(g, '#5a5a62', x0 - 40, 122, x1 - x0 + 80, 2);
+    for (let x = x0; x < x1; x += 200) { for (let k = 0; k < 4; k++) R(g, 'rgba(120,60,30,0.35)', x + 4 + k * 8, 60, 2, 30 + k * 10); for (let k = 0; k < 3; k++) { R(g, '#5a5a66', x + 6 + k * 10, 48, 5, 3); R(g, '#8a8a96', x + 9 + k * 10, 47, 2, 2); } }
+    // a mural on one pier: the river and a sternwheeler
+    { const mx = x0 + 400; R(g, '#2a4a7a', mx + 2, 70, 30, 40); R(g, '#3a6aa0', mx + 2, 96, 30, 14); R(g, '#e8e0d0', mx + 8, 88, 16, 8); R(g, '#c02020', mx + 10, 84, 3, 5); R(g, '#c02020', mx + 18, 84, 3, 5); R(g, '#e8c040', mx + 2, 72, 6, 6); }
+    // a shopping cart and stacked jersey barriers
+    { const cx = x0 + 180; g.strokeStyle = '#8a8e96'; g.lineWidth = 1; g.strokeRect(cx + 0.5, BASE_Y - 22.5, 22, 12); for (let k = 3; k < 22; k += 3) R(g, '#6a6e76', cx + k, BASE_Y - 22, 1, 12); R(g, '#8a8e96', cx - 4, BASE_Y - 26, 6, 2); R(g, '#1a1a1a', cx + 2, BASE_Y - 4, 4, 4); R(g, '#1a1a1a', cx + 17, BASE_Y - 4, 4, 4); }
+    for (let k = 0; k < 3; k++) { const jx = x0 + 640 + k * 34; poly(g, '#9a9aa0', [jx, BASE_Y, jx + 32, BASE_Y, jx + 26, BASE_Y - 18, jx + 6, BASE_Y - 18]); R(g, '#b8b8c0', jx + 6, BASE_Y - 18, 20, 2); R(g, 'rgba(0,0,0,0.25)', jx + 2, BASE_Y - 6, 28, 1); }
   }
-  function riverfront(g, rnd, x0, x1) { // open to the river: a railing, benches, a boat launch sign
-    R(g, '#2a3a2a', x0, 146, x1 - x0, BASE_Y - 146);
-    for (let i = 0; i < 400; i++) R(g, rnd() < 0.5 ? '#223222' : '#34503a', x0 + rnd() * (x1 - x0), 146 + rnd() * (BASE_Y - 146), 1, 2);
+  function riverfront(g, rnd, x0, x1) { // the river park: a stone river wall, sycamores, the boat launch, a bait shack
+    // grass bank sloping down to the stone river wall behind the railing
+    R(g, '#22321f', x0, 128, x1 - x0, BASE_Y - 128);
+    for (let i = 0; i < (x1 - x0) * 1.4; i++) R(g, rnd() < 0.5 ? '#1c2a1a' : '#34503a', x0 + rnd() * (x1 - x0), 128 + rnd() * (BASE_Y - 128), 1, 2);
+    stoneTex(g, rnd, x0, 126, x1 - x0, 10, '#5a5a5e'); R(g, '#7a7a80', x0, 125, x1 - x0, 2);
+    // sycamores, pale bark catching the lamplight
+    for (const tx of [x0 + 60, x0 + 300, x0 + 640, x0 + 930]) {
+      R(g, '#9a9688', tx, 50, 10, BASE_Y - 50); R(g, '#c8c4b4', tx + 6, 50, 3, BASE_Y - 50); for (let k = 0; k < 8; k++) R(g, rnd() < 0.5 ? '#d8d4c8' : '#6a6658', tx + rnd() * 6, 60 + rnd() * 90, 4, 4);
+      g.strokeStyle = '#9a9688'; g.lineWidth = 3; g.beginPath(); g.moveTo(tx + 5, 80); g.quadraticCurveTo(tx + 25, 60, tx + 40, 40); g.moveTo(tx + 5, 70); g.quadraticCurveTo(tx - 15, 50, tx - 30, 36); g.stroke();
+      for (let k = 0; k < 7; k++) Y.BGU.foliage(g, rnd, tx + 5 + (rnd() - 0.5) * 90, 26 + rnd() * 34, 12 + rnd() * 8, ['#0e1a14', '#16261c', '#223a28', '#4a5a3a']);
+    }
+    // the boat launch: a concrete ramp down to the water, a pickup with an empty trailer, a dock with a johnboat
+    const lx = x0 + 360;
+    poly(g, '#6a6a70', [lx, 128, lx + 120, 128, lx + 160, 146, lx + 40, 146]); for (let k = 0; k < 120; k += 6) R(g, '#5a5a60', lx + 4 + k + 20, 130 + (k % 12) / 2, 4, 1);
+    R(g, '#4a3a2a', lx + 170, 132, 120, 4); for (let k = 0; k < 120; k += 30) R(g, '#3a2a1a', lx + 172 + k, 136, 3, 10); // the dock
+    poly(g, '#7a8a6a', [lx + 190, 126, lx + 260, 126, lx + 252, 132, lx + 196, 132]); R(g, '#5a6a4a', lx + 196, 130, 56, 2); R(g, '#2a2a2a', lx + 250, 120, 4, 6);
+    R(g, '#2a3a5a', lx - 90, 140, 56, 16); R(g, '#2a3a5a', lx - 76, 130, 30, 12); R(g, '#88aacc', lx - 72, 132, 12, 8); R(g, '#ffe0a0', lx - 36, 144, 3, 3); R(g, '#1a1a1a', lx - 84, 152, 10, 10); R(g, '#1a1a1a', lx - 50, 152, 10, 10); // pickup
+    R(g, '#6a6a70', lx - 34, 148, 40, 2); R(g, '#1a1a1a', lx - 14, 148, 8, 8); // trailer
+    // the bait shack
+    const bx = x0 + 700; R(g, '#5a4a3a', bx, 104, 110, BASE_Y - 104); for (let y = 106; y < BASE_Y; y += 4) R(g, '#4a3a2a', bx, y, 110, 1);
+    poly(g, '#3a3a40', [bx - 8, 106, bx + 118, 106, bx + 108, 92, bx + 2, 92]); R(g, '#ffd080', bx + 12, 120, 30, 20); R(g, '#3a2a1a', bx + 26, 120, 2, 20); R(g, '#2a1a10', bx + 66, 124, 22, BASE_Y - 124);
+    R(g, '#e8e0c8', bx + 20, 96, 70, 12); Y.signText(g, 'BAIT & ICE', bx + 20, 96, 70, 12, { face: 'black', col: '#1e4a7a' });
+    R(g, '#e8e8f0', bx + 48, 150, 16, 18); Y.signText(g, 'ICE', bx + 48, 152, 16, 7, { face: 'small', col: '#2a6ac0' }); glow(g, bx + 27, 130, 30, 'rgba(255,210,130,0.3)');
+    R(g, '#ff4040', bx + 92, 130, 14, 6); glow(g, bx + 99, 133, 12, 'rgba(255,60,60,0.5)'); Y.signText(g, 'OPEN', bx + 92, 130, 14, 6, { face: 'small', col: '#ffffff', pad: 0, padY: 0 });
+    // the railing along the river walk, a life ring on a post
     R(g, '#2a2a30', x0, 140, x1 - x0, 2); R(g, '#2a2a30', x0, 150, x1 - x0, 1);
     for (let x = x0; x < x1; x += 30) R(g, '#2a2a30', x, 140, 2, BASE_Y - 140);
-    for (const bx of [x0 + 160, x0 + 560]) { R(g, '#6a4a2a', bx, BASE_Y - 12, 40, 3); R(g, '#6a4a2a', bx, BASE_Y - 20, 40, 3); R(g, '#2a2a2a', bx + 4, BASE_Y - 10, 2, 10); R(g, '#2a2a2a', bx + 34, BASE_Y - 10, 2, 10); }
-    R(g, '#3a3a40', x0 + 400, 110, 2, BASE_Y - 110); R(g, '#1e4a7a', x0 + 370, 96, 62, 16); Y.text(g, 'BOAT LAUNCH', x0 + 401, 101, '#ffffff', 1, 'center', null);
-    R(g, '#3a3a40', x0 + 800, 112, 2, BASE_Y - 112); R(g, '#e8e0c8', x0 + 760, 98, 82, 16); Y.text(g, 'ALLEGHENY RIVER', x0 + 801, 103, '#2a2a2a', 1, 'center', null);
+    R(g, '#3a3a40', x0 + 560, 120, 3, BASE_Y - 120); g.strokeStyle = '#e86010'; g.lineWidth = 3; g.beginPath(); g.arc(x0 + 561, 130, 6, 0, 7); g.stroke(); for (let a = 0; a < 4; a++) { g.strokeStyle = '#f4f4f0'; g.beginPath(); g.arc(x0 + 561, 130, 6, a * 1.57, a * 1.57 + 0.4); g.stroke(); }
+    for (const bx2 of [x0 + 160, x0 + 880]) { R(g, '#6a4a2a', bx2, BASE_Y - 12, 40, 3); R(g, '#6a4a2a', bx2, BASE_Y - 20, 40, 3); R(g, '#2a2a2a', bx2 + 4, BASE_Y - 10, 2, 10); R(g, '#2a2a2a', bx2 + 34, BASE_Y - 10, 2, 10); }
+    R(g, '#3a3a40', x0 + 400, 110, 2, BASE_Y - 110); R(g, '#1e4a7a', x0 + 370, 96, 62, 16); Y.signText(g, 'BOAT LAUNCH', x0 + 370, 96, 62, 16, { face: 'tall', col: '#ffffff' });
+    R(g, '#3a3a40', x0 + 1000, 112, 2, BASE_Y - 112); R(g, '#e8e0c8', x0 + 960, 98, 82, 16); Y.signText(g, 'ALLEGHENY RIVER', x0 + 960, 98, 82, 16, { face: 'serif', col: '#2a2a2a' });
   }
   function pickleWorks(g, rnd, x0, x1, neon) {
     brickTex(g, rnd, x0, 34, x1 - x0, BASE_Y - 34, '#7a4030'); grime(g, x0, 34, x1 - x0, BASE_Y - 34, 0.35);
     R(g, '#5a2a1a', x0 - 4, 30, x1 - x0 + 8, 6);
+    brickTex(g, rnd, x0 + 790, 18, x1 - x0 - 790, BASE_Y - 18, '#5e3226'); grime(g, x0 + 790, 18, x1 - x0 - 790, BASE_Y - 18, 0.3); R(g, '#3a1a12', x0 + 786, 14, x1 - x0 - 782, 5); for (let x = x0 + 790; x < x1; x += 8) R(g, '#4a2418', x, 19, 4, 3); // the taller brine house, its own brick and cornice
     // ghost sign painted on the brick
     R(g, 'rgba(232,224,190,0.45)', x0 + 40, 42, 420, 30);
     Y.signText(g, 'SHARPSBURG PICKLE & RELISH WORKS', x0 + 40, 42, 420, 16, { face: 'black', col: '#2a4a1a', max: 13 });
@@ -159,11 +196,23 @@
       g.fillStyle = '#3aa83a'; g.beginPath(); g.ellipse(qx, qy, 40, 13, -0.08, 0, 7); g.fill();
       g.fillStyle = '#2a7a2a'; for (let k = -30; k <= 30; k += 8) { g.beginPath(); g.arc(qx + k, qy - 3 + (k % 16 ? 3 : 0), 2, 0, 7); g.fill(); }
       g.fillStyle = '#8ae08a'; g.beginPath(); g.ellipse(qx - 8, qy - 6, 16, 2.5, -0.08, 0, 7); g.fill();
-      R(g, '#141418', qx - 40, qy + 18, 80, 12); Y.text(g, 'PICKLE PETE', qx, qy + 21, '#60ff60', 1, 'center', null);
+      R(g, '#141418', qx - 40, qy + 18, 80, 12); Y.signText(g, 'PICKLE PETE', qx - 40, qy + 18, 80, 12, { face: 'mono', col: '#60ff60' });
       glow(g, qx, qy, 70, 'rgba(80,255,80,0.22)'); neon.push({ x: qx - 40, y: qy + 18, w: 80, h: 12 }); }
+    // a water tank on the roof, fire escapes zig-zagging down, pipes along the wall
+    { const wx = x0 + 470; R(g, '#3a3a40', wx + 4, 6, 3, 28); R(g, '#3a3a40', wx + 36, 6, 3, 28); g.strokeStyle = '#3a3a40'; g.lineWidth = 1; g.beginPath(); g.moveTo(wx + 5, 8); g.lineTo(wx + 37, 30); g.moveTo(wx + 37, 8); g.lineTo(wx + 5, 30); g.stroke(); R(g, '#6a4a30', wx, -18, 44, 26); for (let k = 0; k < 44; k += 5) R(g, '#5a3a22', wx + k, -18, 1, 26); R(g, '#3a3a40', wx, -12, 44, 2); R(g, '#3a3a40', wx, 2, 44, 2); }
+    for (const fx of [x0 + 110, x0 + 1300]) { for (let k = 0; k < 3; k++) { const fy = 80 + k * 24; R(g, '#1e1e24', fx, fy, 50, 2); for (let j = 0; j < 50; j += 4) R(g, '#1e1e24', fx + j, fy - 8, 1, 8); R(g, '#1e1e24', fx, fy - 8, 50, 1); g.strokeStyle = '#1e1e24'; g.lineWidth = 1; g.beginPath(); g.moveTo(fx + (k % 2 ? 4 : 46), fy); g.lineTo(fx + (k % 2 ? 46 : 4), fy + 24); g.stroke(); } }
+    R(g, '#5a5a62', x0, 112, x1 - x0, 3); R(g, '#7a7a82', x0, 112, x1 - x0, 1); for (let x = x0 + 20; x < x1; x += 120) R(g, '#4a4a52', x, 112, 4, 6);
+    // the alley between the two buildings: a chain-link gate and the night sky
+    { const ax = x0 + 740; R(g, '#0e1220', ax, -10, 50, BASE_Y + 10); for (let i = 0; i < 12; i++) R(g, '#ffffff', ax + rnd() * 50, rnd() * 60, 1, 1); brickTex(g, rnd, ax + 4, 120, 42, BASE_Y - 120, '#4a2a20');
+      for (let x = ax; x < ax + 50; x += 3) R(g, 'rgba(160,160,170,0.5)', x, 96, 1, BASE_Y - 96); for (let y = 96; y < BASE_Y; y += 3) R(g, 'rgba(160,160,170,0.35)', ax, y, 50, 1); R(g, '#6a6a72', ax, 94, 50, 2);
+      g.strokeStyle = '#8a8a92'; g.lineWidth = 1; for (let k = 0; k < 10; k++) { g.beginPath(); g.arc(ax + 3 + k * 5, 90, 2, 0, 7); g.stroke(); } // razor wire
+      R(g, '#2a2a2a', ax + 10, BASE_Y - 26, 18, 24); R(g, '#3a5a3a', ax + 11, BASE_Y - 25, 16, 6); // dumpster
+    }
     // loading docks + barrels
     for (let k = 0; k < 3; k++) { const dx = x0 + 160 + k * 230; R(g, '#5a5a62', dx, 120, 90, BASE_Y - 120); for (let y = 122; y < BASE_Y; y += 5) R(g, '#4a4a52', dx, y, 90, 1); R(g, '#3a3a40', dx - 6, 114, 102, 6); R(g, '#ffd890', dx + 40, 108, 10, 4); glow(g, dx + 45, 112, 30, 'rgba(255,220,150,0.4)'); }
     for (let k = 0; k < 12; k++) { const bx = x0 + 40 + (k % 6) * 22 + Math.floor(k / 6) * 520, by = BASE_Y - 18; g.fillStyle = '#7a4a22'; g.fillRect(bx, by, 18, 18); R(g, '#9a6230', bx + 3, by, 4, 18); R(g, '#3a3e44', bx, by + 4, 18, 2); R(g, '#3a3e44', bx, by + 12, 18, 2); }
+    // a box truck backed up to the first dock
+    { const tx = x0 + 160; R(g, '#e8e4dc', tx + 4, 112, 82, 48); R(g, '#c8c4bc', tx + 4, 152, 82, 8); R(g, '#3aa83a', tx + 10, 124, 70, 14); Y.signText(g, 'FRESH DILLS', tx + 10, 124, 70, 14, { face: 'italic', col: '#ffffff', lower: true }); R(g, '#1a1a1a', tx + 12, 156, 12, 10); R(g, '#1a1a1a', tx + 62, 156, 12, 10); R(g, '#c02020', tx + 6, 150, 4, 4); R(g, '#c02020', tx + 80, 150, 4, 4); }
   }
 
   function buildNear(neon) {

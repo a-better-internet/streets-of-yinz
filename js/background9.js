@@ -45,6 +45,22 @@
     R(g, '#2a5aa8', 0, 118, w, 4); R(g, '#e0c020', 0, BASE_Y - 10, w, 10);
     for (let x = 0; x < w; x += 20) poly(g, '#1a1a1a', [x, BASE_Y - 10, x + 8, BASE_Y - 10, x + 2, BASE_Y, x - 6, BASE_Y]);
     grime(g, 0, 60, w, BASE_Y - 60, 0.18);
+    // spiral duct running under the roof deck, on hangers
+    const dg = g.createLinearGradient(0, 14, 0, 26); dg.addColorStop(0, '#6a6e74'); dg.addColorStop(0.35, '#c8ccd2'); dg.addColorStop(1, '#5a5e64');
+    g.fillStyle = dg; g.fillRect(0, 14, w, 12); for (let x = 0; x < w; x += 10) R(g, 'rgba(40,44,50,0.35)', x, 14, 1, 12); for (let x = 0; x < w; x += 120) { R(g, '#3a3e44', x, 0, 1, 14); R(g, '#3a3e44', x - 2, 12, 5, 2); }
+    // painted wall graphics and the usual warehouse fittings, spread down the wall
+    const SLOGANS = [['REUSE', '#2a5aa8'], ['SAVE IT FROM THE LANDFILL', '#3a6a4a'], ['NO RETURNS NO REFUNDS NO KIDDING', '#8a2a2a'], ['BUILDING MATERIALS FOR REUSE', '#2a5aa8'], ['DIG THROUGH IT', '#a85008']];
+    for (let x = 180, i = 0; x < w; x += 410 + rnd() * 120, i++) { // stencilled straight onto the block, high up
+      const [txt, col] = SLOGANS[i % SLOGANS.length], sw = 70 + txt.length * 3.2;
+      g.globalAlpha = 0.55; Y.signText(g, txt, x, 64, sw, 16, { face: i % 2 ? 'black' : 'tall', col, max: 12 }); g.globalAlpha = 1;
+    }
+    for (let x = 90; x < w; x += 300 + rnd() * 140) {
+      const k = Math.floor(rnd() * 4);
+      if (k === 0) { R(g, '#8a8e94', x, 126, 22, 30); R(g, '#6a6e74', x + 2, 128, 18, 26); R(g, '#e0c020', x + 7, 132, 8, 6); R(g, '#5a5e64', x + 10, 60, 2, 66); } // electrical panel, conduit up
+      else if (k === 1) { R(g, '#c02020', x, 140, 6, 16); R(g, '#1a1a1a', x + 1, 137, 4, 3); R(g, '#c02020', x - 4, 120, 14, 14); Y.signText(g, 'FIRE', x - 4, 120, 14, 14, { face: 'small', col: '#ffffff' }); }
+      else if (k === 2) { R(g, '#1a3a1a', x, 74, 26, 10); Y.signText(g, 'EXIT', x, 74, 26, 10, { face: 'mono', col: '#60ff80' }); glow(g, x + 13, 79, 20, 'rgba(80,255,120,0.25)'); }
+      else { R(g, '#f4f0e0', x, 124, 40, 26); R(g, '#c02020', x, 124, 40, 7); Y.signText(g, 'SAFETY FIRST', x, 124, 40, 7, { face: 'small', col: '#ffffff' }); Y.signText(g, 'DAYS SINCE LAST DROP: 0', x, 132, 40, 16, { face: 'small', col: '#1a1a1a' }); }
+    }
     // high windows in the back wall, light leaking in
     for (let x = 260; x < w; x += 520) { R(g, '#6a6e74', x - 2, 64, 84, 22); R(g, '#e8f0f8', x, 66, 80, 18); for (let k = 0; k < 80; k += 10) R(g, '#8a8e96', x + k, 66, 1, 18); R(g, '#8a8e96', x, 75, 80, 1); }
     return c;
@@ -155,6 +171,57 @@
     Y.signText(g, txt, x, y, w, h, Object.assign({ pad: 4 }, o));
   }
 
+  function radiator(g, x, y, n, col) { // cast iron, column by column
+    const h = 26, d = Y.shade(col, 0.7), l = Y.shade(col, 1.25);
+    R(g, '#1a1a1a', x - 1, y - h - 1, n * 4 + 2, h + 1);
+    for (let k = 0; k < n; k++) { R(g, col, x + k * 4, y - h, 3, h - 3); R(g, l, x + k * 4, y - h, 1, h - 3); R(g, d, x + k * 4 + 2, y - h + 2, 1, h - 6); R(g, d, x + k * 4, y - h + 8, 3, 1); }
+    R(g, d, x, y - 4, n * 4, 2); R(g, col, x + 1, y - 3, 2, 3); R(g, col, x + n * 4 - 3, y - 3, 2, 3); R(g, '#c8a040', x + n * 4 - 2, y - h + 2, 3, 3);
+  }
+  function pipeRack(g, rnd, x, w) { // copper, black iron and PVC lengths on cantilever arms
+    R(g, BLUE_D, x, 72, 6, BASE_Y - 72 - 32); R(g, BLUE, x, 72, 4, BASE_Y - 72 - 32); R(g, BLUE_D, x + w - 6, 72, 6, BASE_Y - 104); R(g, BLUE, x + w - 6, 72, 4, BASE_Y - 104);
+    const COL = [['#c87a3a', '#e8a060'], ['#2a2a2a', '#5a5a5a'], ['#f0f0ec', '#ffffff'], ['#8a8e94', '#c8ccd2']];
+    for (const [y, ci] of [[90, 0], [106, 2], [122, 1], [138, 3]]) {
+      R(g, ORANGE_D, x, y, w, 3); R(g, ORANGE, x, y, w, 2);
+      for (let r = 0; r < 4; r++) { let px = x + 4 + rnd() * 10; while (px < x + w - 14) { const [c0, c1] = COL[(ci + (rnd() < 0.2 ? 1 : 0)) % 4], len = Math.min(x + w - 4 - px, 24 + rnd() * 90); R(g, '#1a1a1a', px, y - 4 - r * 3, len, 3); R(g, c0, px, y - 4 - r * 3, len - 1, 2); R(g, c1, px, y - 4 - r * 3, len - 1, 1); R(g, Y.shade(c0, 0.6), px + len - 2, y - 4 - r * 3, 1, 2); px += len + 2 + rnd() * 8; } }
+    }
+    tag(g, x + 20, 80, 'CU'); tag(g, x + w - 40, 112, 'PVC');
+  }
+  function slatWall(g, x, y, w, h, col) { R(g, '#1a1410', x - 2, y - 2, w + 4, h + 4); R(g, col, x, y, w, h); for (let yy = y + 6; yy < y + h; yy += 7) { R(g, Y.shade(col, 0.55), x, yy, w, 2); R(g, Y.shade(col, 1.2), x, yy + 2, w, 1); } }
+  function sconce(g, x, y, kind) {
+    R(g, '#8a7040', x - 2, y, 5, 2); R(g, '#c8a040', x, y - 6, 1, 8);
+    if (kind === 0) { poly(g, '#f0e0c0', [x - 4, y - 6, x + 5, y - 6, x + 3, y - 12, x - 2, y - 12]); }
+    else if (kind === 1) { g.fillStyle = '#fff4d8'; g.beginPath(); g.arc(x + 0.5, y - 9, 4, 0, 7); g.fill(); R(g, '#c8a040', x - 2, y - 5, 5, 1); }
+    else { R(g, '#e8f0ff', x - 3, y - 12, 7, 7); R(g, '#2a2a2a', x - 3, y - 12, 7, 1); R(g, '#2a2a2a', x - 3, y - 6, 7, 1); }
+    glow(g, x, y - 8, 14, 'rgba(255,230,170,0.32)');
+  }
+  function pendant(g, rnd, x, y, kind) { // all sorts hanging from the trusses
+    R(g, '#2a2a2a', x, 0, 1, y);
+    if (kind === 'crystal') {
+      for (let tier = 0; tier < 3; tier++) { const r = 16 - tier * 5, ty = y + tier * 7; R(g, '#c8a040', x - r, ty + 4, r * 2 + 1, 2); for (let k = -r; k <= r; k += 3) { R(g, '#e8f4ff', x + k, ty + 6, 1, 4 + (k % 2 ? 2 : 0)); R(g, '#fff4d0', x + k - 1, ty + 1, 2, 3); } }
+      glow(g, x, y + 10, 40, 'rgba(255,235,190,0.42)'); for (let k = 0; k < 8; k++) R(g, '#ffffff', x - 14 + rnd() * 28, y + 6 + rnd() * 16, 1, 1);
+    } else if (kind === 'drum') { R(g, '#1a1a1a', x - 13, y, 27, 14); R(g, '#e8d8b8', x - 12, y + 1, 25, 12); R(g, '#fff8e0', x - 12, y + 12, 25, 2); glow(g, x, y + 16, 30, 'rgba(255,230,170,0.35)'); }
+    else if (kind === 'globe') { R(g, '#3a3a3a', x - 3, y, 7, 3); g.fillStyle = '#f4f0e4'; g.beginPath(); g.arc(x + 0.5, y + 9, 7, 0, 7); g.fill(); R(g, '#d8d0c0', x - 5, y + 13, 11, 1); glow(g, x, y + 9, 24, 'rgba(255,240,200,0.35)'); }
+    else if (kind === 'wheel') { g.strokeStyle = '#5a3a1e'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y + 4, 20, 4, 0, 0, 7); g.stroke(); for (let k = -16; k <= 16; k += 8) { R(g, '#5a3a1e', x + k, y + 1, 1, 6); R(g, '#fff0c8', x + k - 1, y - 2, 3, 3); } glow(g, x, y, 30, 'rgba(255,220,150,0.3)'); }
+    else if (kind === 'tiffany') { const C = ['#c02030', '#e0a020', '#3a9a4a', '#2a6ac0', '#e06020']; for (let k = 0; k < 8; k++) poly(g, C[k % 5], [x - 14 + k * 3.5, y + 10, x - 10 + k * 3.5, y + 10, x - 6 + k * 2.5, y, x - 9 + k * 2.5, y]); R(g, '#3a2a1a', x - 15, y + 10, 31, 2); glow(g, x, y + 14, 28, 'rgba(255,200,120,0.35)'); }
+    else if (kind === 'fan') { R(g, '#5a3a1e', x - 5, y, 11, 6); for (const d of [-1, 1]) { poly(g, '#8a5a28', [x + d * 5, y + 2, x + d * 30, y + 1, x + d * 30, y + 5, x + d * 5, y + 5]); } R(g, '#f4f0e0', x - 3, y + 6, 7, 4); }
+  }
+  function floorLamp(g, x, col) { R(g, '#2a2a2a', x - 6, BASE_Y - 2, 13, 2); R(g, '#c8a040', x, BASE_Y - 56, 1, 54); poly(g, col, [x - 8, BASE_Y - 56, x + 9, BASE_Y - 56, x + 6, BASE_Y - 68, x - 5, BASE_Y - 68]); glow(g, x, BASE_Y - 58, 18, 'rgba(255,230,170,0.3)'); }
+  function neon(g, x, y, w, h, txt, col, glowc) { R(g, '#0a0a0e', x, y, w, h); g.strokeStyle = col; g.lineWidth = 1; g.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5); Y.signText(g, txt, x + 3, y + 3, w - 6, h - 6, { face: 'italic', col, max: 12 }); glow(g, x + w / 2, y + h / 2, w * 0.7, glowc); }
+  function paintCans(g, rnd, x, n) { for (let k = 0; k < n; k++) { const c = PAINTS[Math.floor(rnd() * PAINTS.length)], cx = x + (k % 4) * 9, cy = BASE_Y - Math.floor(k / 4) * 10; R(g, '#8a8e94', cx, cy - 10, 8, 10); R(g, c, cx, cy - 7, 8, 4); R(g, '#c8ccd2', cx, cy - 10, 8, 1); R(g, Y.shade(c, 0.8), cx, cy - 4, 8, 1); } }
+  function palletStack(g, rnd, x, w, n) { for (let k = 0; k < n; k++) { const py = BASE_Y - 5 - k * 5; R(g, '#8a6a3a', x, py, w, 2); R(g, '#a8844a', x, py, w, 1); for (let b = 0; b < 3; b++) R(g, '#5a4224', x + b * (w - 4) / 2, py + 2, 4, 3); } }
+  function cone(g, x) { poly(g, '#e86010', [x - 2, BASE_Y - 14, x + 2, BASE_Y - 14, x + 5, BASE_Y - 2, x - 5, BASE_Y - 2]); R(g, '#f4f4f0', x - 3, BASE_Y - 9, 6, 2); R(g, '#e86010', x - 7, BASE_Y - 2, 14, 2); }
+  function countertops(g, rnd, x) { // granite and laminate slabs leaning face-out against the wall
+    const C = [['#3a3a40', '#8a8a90'], ['#c8bca8', '#8a7a68'], ['#e8e4dc', '#a8a49c'], ['#5a2a2a', '#9a6a5a'], ['#2a3a2a', '#7a8a7a']];
+    for (let k = 0; k < 5; k++) {
+      const [b, sp] = C[k], sx = x + k * 16, top = 84 + (k % 2) * 8, sw = 34;
+      poly(g, '#1a1a1a', [sx - 1, BASE_Y, sx + 5, top - 1, sx + sw + 6, top - 1, sx + sw + 1, BASE_Y]);
+      poly(g, b, [sx, BASE_Y, sx + 6, top, sx + sw + 5, top, sx + sw, BASE_Y]);
+      for (let i = 0; i < 60; i++) { const fy = rnd(), fx = rnd(); R(g, sp, sx + fx * (sw - 2) + (1 - fy) * 6, top + fy * (BASE_Y - top - 2), 1, 1); }
+      R(g, Y.shade(b, 1.3), sx + 6, top, sw - 1, 1); R(g, 'rgba(255,255,255,0.12)', sx + 10, top + 4, 3, BASE_Y - top - 8);
+    }
+    tag(g, x + 40, 112, '$50');
+  }
+
   // ---------------------------------------------------------------- the sections
   function checkout(g, rnd, x0) {
     // the store sign painted on the block
@@ -218,15 +285,31 @@
     for (let k = 0; k < 6; k++) toilet(g, px + 520 - 300 + k * 16, BASE_Y, COLS[k % COLS.length]);
     R(g, '#8a6a3a', px + 218, BASE_Y - 2, 100, 3);
     hangSign(g, x0 + 80, 36, 92, 18, 'PLUMBING', { face: 'tall', col: '#ffffff', bg: '#2a5aa8' });
+    // pipe and fittings rack; old cast-iron radiators lined up on the floor in front
+    pipeRack(g, rnd, x0 + 640, 250);
+    const RC = ['#c8ccd2', '#c8a040', '#e8e4dc', '#8a8e94', '#6a7a6a'];
+    for (let k = 0, rx = x0 + 640; k < 5; k++) { const n = 6 + Math.floor(rnd() * 6); radiator(g, rx, BASE_Y, n, RC[k]); rx += n * 4 + 8; }
+    tag(g, x0 + 660, BASE_Y - 40, '$60');
+    // vanity mirrors and medicine cabinets on the column
+    for (let k = 0; k < 3; k++) { const mx = x0 + 520 + k * 34, my = 74 + (k % 2) * 8; R(g, '#c8ccd2', mx, my, 26, 34); const mg = g.createLinearGradient(mx, my, mx + 26, my + 34); mg.addColorStop(0, '#8aa0b0'); mg.addColorStop(0.5, '#e8f0f8'); mg.addColorStop(1, '#6a8090'); g.fillStyle = mg; g.fillRect(mx + 2, my + 2, 22, 30); R(g, '#8a8e94', mx + 12, my + 2, 1, 30); }
+    hangSign(g, x0 + 660, 36, 100, 18, 'Pipe & Fittings', { face: 'sans', col: '#1a1a1a', bg: '#c87a3a', lower: true, max: 12 });
   }
   function lightingAisle(g, rnd, x0, x1) {
     rack(g, rnd, x0, 180, (lv, sx, sy, sw, sh) => {
-      if (lv === 3) { for (let k = 0; k < 6; k++) R(g, '#c8a878', sx + 4 + k * 28, sy + sh - 18, 22, 18); Y.signText(g, 'FIXTURES', sx + 4, sy + sh - 16, 76, 10, { face: 'small', col: '#3a2a1a' }); return; }
+      if (lv === 3) { for (let k = 0; k < 6; k++) { R(g, '#a8885a', sx + 4 + k * 28, sy + sh - 18, 22, 18); R(g, '#c8a878', sx + 4 + k * 28, sy + sh - 18, 22, 2); R(g, '#6a5034', sx + 8 + k * 28, sy + sh - 12, 14, 4); } Y.signText(g, 'FIXTURES', sx + 4, sy + sh - 16, 50, 6, { face: 'small', col: '#3a2a1a' }); return; }
+      if (lv === 1) { for (let xx = sx + 18; xx < sx + sw - 20; xx += 54) pendant(g, rnd, xx, sy + sh - 10, 'fan'); R(g, '#2a2a2a', sx, sy, sw, 0); return; }
       for (let xx = sx + 8; xx < sx + sw - 4; xx += 16) lampShade(g, xx, sy + sh, ['#f0e0c0', '#e0c080', '#c8e0d0', '#f0c0c0', '#e8e8e8'][Math.floor(rnd() * 5)]);
     });
-    for (let k = 0; k < 4; k++) chandelier(g, x0 + 230 + k * 80, 70 + (k % 2) * 14, k % 2 ? '#c8a040' : '#9aa0a8');
-    // a wall of sconces and a neon beer sign someone donated
-    for (let k = 0; k < 8; k++) { const sx = x0 + 220 + k * 40, sy = 134; R(g, '#c8a040', sx, sy, 3, 8); R(g, '#fff4d0', sx - 2, sy - 4, 7, 5); glow(g, sx + 1, sy - 2, 12, 'rgba(255,230,170,0.35)'); }
+    // a long slat wall of sconces, lit up; a neon sign somebody donated
+    const wx = x0 + 200, ww = 380;
+    slatWall(g, wx, 70, ww, 92, '#3a2a22');
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 11; k++) if (!(r === 0 && k >= 4 && k <= 7)) sconce(g, wx + 18 + k * 34 + (r % 2) * 10, 92 + r * 26, (k + r) % 3);
+    neon(g, wx + 140, 74, 96, 24, 'Cold Beer', '#ff70c0', 'rgba(255,90,180,0.35)');
+    // fixtures hanging from the trusses, each one different
+    const KINDS = ['crystal', 'drum', 'globe', 'tiffany', 'wheel', 'globe', 'crystal'];
+    for (let k = 0; k < 7; k++) pendant(g, rnd, wx + 20 + k * 56, 52 + (k % 3) * 10, KINDS[k]);
+    for (const [fx, col] of [[wx + 30, '#f0e0c0'], [wx + 160, '#e0c080'], [wx + 300, '#c8e0d0']]) floorLamp(g, fx, col);
+    R(g, '#c8a878', wx + 200, BASE_Y - 14, 30, 14); R(g, '#a8885a', wx + 200, BASE_Y - 14, 30, 2); Y.signText(g, 'BULBS 25c', wx + 200, BASE_Y - 12, 30, 10, { face: 'small', col: '#3a2a1a' });
     hangSign(g, x0 + 40, 36, 96, 18, 'Lighting', { face: 'italic', col: '#ffe060', bg: '#1a1a1a', lower: true, max: 13 });
   }
   function lumberAisle(g, rnd, x0, x1) {
@@ -256,6 +339,7 @@
       R(g, ['#c02020', '#2a5aa8', '#e0c020', '#3a8a3a'][(r + k) % 4], bx, by, 32, 18); R(g, 'rgba(0,0,0,0.25)', bx, by + 12, 32, 6);
       R(g, '#f4f0e0', bx + 3, by + 3, 26, 7); Y.signText(g, LBL[(r * 6 + k) % LBL.length], bx + 3, by + 3, 26, 7, { face: 'small', col: '#1a1a1a', pad: 1, padY: 0 });
     }
+    countertops(g, rnd, x0 + 500);
     hangSign(g, x0 + 70, 36, 100, 18, 'Cabinets', { face: 'sans', col: '#ffffff', bg: '#5a3a2a', lower: true, max: 13 });
     hangSign(g, hx + 60, 36, 90, 18, 'HARDWARE', { face: 'pixel', col: '#1a1a1a', bg: '#e0c020' });
   }
@@ -303,9 +387,20 @@
     ramp(g, rnd, S.cabinets - 120);
     cabinetsAisle(g, rnd, S.cabinets, S.dock);
     dock(g, rnd, S.dock, w);
-    // ---- polished concrete floor
+    // odds and ends along the foot of the racks
+    paintCans(g, rnd, S.doors + 120, 7); palletStack(g, rnd, S.doors + 430, 50, 4); cone(g, S.windows - 40);
+    paintCans(g, rnd, S.windows + 210, 5); palletStack(g, rnd, S.plumbing - 70, 46, 3);
+    paintCans(g, rnd, S.lumber - 40, 8); cone(g, S.lumber + 290); palletStack(g, rnd, S.cabinets + 250, 40, 6);
+    { const bx = S.plumbing + 600; R(g, '#e0c020', bx, BASE_Y - 14, 16, 12); R(g, '#c0a010', bx, BASE_Y - 4, 16, 2); R(g, '#1a1a1a', bx + 1, BASE_Y - 2, 3, 2); R(g, '#1a1a1a', bx + 12, BASE_Y - 2, 3, 2); R(g, '#8a6a3a', bx + 8, BASE_Y - 40, 2, 28); R(g, '#d8d0c0', bx + 5, BASE_Y - 16, 8, 3); } // mop bucket
+    // ---- polished concrete floor, the room reflected in it
+    const band = Y.mkCanvas(w, 70); band.getContext('2d').drawImage(c, 0, BASE_Y - 70, w, 70, 0, 0, w, 70);
     const fl = g.createLinearGradient(0, BASE_Y, 0, H); fl.addColorStop(0, '#8a8a84'); fl.addColorStop(1, '#6a6a66');
     g.fillStyle = fl; g.fillRect(0, BASE_Y, w, H - BASE_Y);
+    for (let i = 0; i < 14; i++) { // flipped, fading strip by strip
+      g.globalAlpha = 0.17 * (1 - i / 14);
+      g.save(); g.translate(0, BASE_Y + i * 5); g.scale(1, -1); g.drawImage(band, 0, 70 - (i + 1) * 5, w, 5, 0, -5, w, 5); g.restore();
+    }
+    g.globalAlpha = 1;
     R(g, '#5a5a56', 0, BASE_Y, w, 2);
     for (const y of [196, 228]) R(g, 'rgba(60,60,56,0.5)', 0, y, w, 1);
     for (let x = 0; x < w; x += 96) { g.strokeStyle = 'rgba(60,60,56,0.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 0.5, BASE_Y); g.lineTo(x - 30.5, H); g.stroke(); }
@@ -356,6 +451,7 @@
     sky: buildSky(),
     layers: [{ c: buildBack(), par: PAR_BACK }],
     near: buildNear(),
+    neon: [{ x: S.lighting + 340, y: 74, w: 96, h: 24, seed: 7 }],
     fore,
     grade: makeGrade({ top: 'rgba(20,30,50,0.25)', bottom: 'rgba(255,200,120,0.05)', vig: 'rgba(10,10,20,0.4)' }),
   });

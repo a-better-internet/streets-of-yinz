@@ -186,7 +186,7 @@
     R(g, Y.shade(col, 1.1), x - 26, 24, 52, 10); R(g, Y.shade(col, 0.9), x - 20, 16, 40, 8);
     // bronze plaque
     R(g, '#4a3a20', x - 26, 104, 52, 34); R(g, '#8a6a30', x - 25, 105, 50, 32);
-    Y.text(g, '40TH ST.', x, 108, '#2a1a08', 1, 'center', null); Y.text(g, 'BRIDGE', x, 117, '#2a1a08', 1, 'center', null); Y.text(g, '1924', x, 127, '#2a1a08', 1, 'center', null);
+    Y.signText(g, '40TH ST.', x - 25, 106, 50, 10, { face: 'serif', col: '#2a1a08' }); Y.signText(g, 'BRIDGE', x - 25, 115, 50, 10, { face: 'serif', col: '#2a1a08' }); Y.signText(g, '1924', x - 25, 125, 50, 10, { face: 'serif', col: '#2a1a08' });
     grime(g, x - 32, 40, 64, BASE_Y - 40, 0.3);
     R(g, '#2a3a30', x - 2, -2, 4, 18); R(g, '#e8d080', x - 5, -6, 10, 8); glow(g, x, -2, 34, 'rgba(255,220,140,0.5)');
     if (label) { R(g, '#1e4a2e', x - 46, 146, 92, 14); R(g, '#e8f0e8', x - 45, 147, 90, 1); Y.text(g, label, x, 150, '#e8f0e8', 1, 'center', null); }
@@ -258,7 +258,16 @@
     railing(g, PYL_S + 30, PYL_N - 30);
     pylon(g, rnd, PYL_S, 'ALLEGHENY RIVER');
     pylon(g, rnd, PYL_N, null);
-    for (let x = PYL_S + 300; x < PYL_N - 100; x += 340) lampPost(g, x);
+    // stone pier bays every so often over the river piers, each with a bronze medallion
+    for (let x = PYL_S + 480; x < PYL_N - 200; x += 840) {
+      stoneTex(g, rnd, x - 12, 118, 24, BASE_Y - 118, '#b8ac98'); R(g, '#d0c4b0', x - 15, 114, 30, 5); R(g, '#8a8070', x - 15, 119, 30, 1); poly(g, '#c8bca8', [x - 12, 114, x + 12, 114, x, 106]);
+      g.fillStyle = '#6a5a28'; g.beginPath(); g.arc(x, 132, 8, 0, 7); g.fill(); g.fillStyle = '#a88a40'; g.beginPath(); g.arc(x, 132, 6, 0, 7); g.fill(); R(g, '#6a5a28', x - 3, 130, 6, 1); R(g, '#6a5a28', x - 1, 128, 2, 8);
+      grime(g, x - 12, 118, 24, BASE_Y - 118, 0.3);
+    }
+    // padlocks clipped to the railing, a gull or two on the posts
+    for (let k = 0; k < 9; k++) { const lx = PYL_S + 260 + k * 470 + Math.floor(rnd() * 60); for (let j = 0; j < 7; j++) R(g, ['#c8a040', '#c02020', '#2a6ac0', '#c8ccd2', '#e86aa0'][Math.floor(rnd() * 5)], lx + j * 3 + Math.floor(rnd() * 2), 150 + Math.floor(rnd() * 4), 2, 3); }
+    for (const gx of [PYL_S + 640, 2280, 3120, 3960]) { const x = gx - (gx % 40) + 1; R(g, '#f0f0ec', x - 2, 120, 7, 4); R(g, '#c8ccd2', x - 4, 121, 3, 2); R(g, '#f0f0ec', x + 4, 117, 3, 3); R(g, '#e8a020', x + 7, 118, 2, 1); R(g, '#e8a020', x, 124, 1, 3); }
+    for (let x = PYL_S + 300, k = 0; x < PYL_N - 100; x += 340, k++) { lampPost(g, x); const bc = k % 2 ? '#c8a020' : '#1e3a6a'; R(g, '#1e3a2a', x + 2, 88, 10, 1); R(g, bc, x + 2, 89, 10, 24); poly(g, bc, [x + 2, 113, x + 12, 113, x + 7, 118]); R(g, Y.shade(bc, 1.3), x + 4, 92, 6, 1); R(g, k % 2 ? '#1a1a1a' : '#e8d070', x + 5, 98, 4, 8); } // lamp-post banners
     // the bridge is closed to cars, which is why there's room to fight
     barricade(g, PYL_S + 90, BASE_Y + 6, ['BRIDGE', 'CLOSED']);
     barricade(g, PYL_S + 150, BASE_Y + 6, null);
@@ -288,6 +297,9 @@
     R(g, '#b8b4ac', 0, CURB_Y, w, 2); R(g, '#5a5650', 0, CURB_Y + 2, w, 2);
     Y.BGU.streetDetail(g, rnd, 0, w);
     for (let x = 0; x < w; x += 40) R(g, '#d8d4c8', x, 230, 20, 2); // lane dashes
+    // a green bike lane along the curb, a bike stencil now and then
+    R(g, 'rgba(60,140,70,0.55)', PYL_S, 200, PYL_N - PYL_S, 10); R(g, '#e8e8e0', PYL_S, 211, PYL_N - PYL_S, 1);
+    for (let x = PYL_S + 120; x < PYL_N; x += 380) { g.strokeStyle = '#e8e8e0'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, 206, 3, 2, 0, 0, 7); g.ellipse(x + 10, 206, 3, 2, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(x, 206); g.lineTo(x + 4, 203); g.lineTo(x + 9, 203); g.lineTo(x + 10, 206); g.moveTo(x + 4, 203); g.lineTo(x + 5, 206); g.lineTo(x + 9, 203); g.stroke(); }
     for (let x = PYL_S + 30; x < PYL_N; x += 420) { // finger-plate expansion joints
       R(g, '#2a2a2c', x, BASE_Y, 6, H - BASE_Y); for (let y = BASE_Y; y < H; y += 3) R(g, '#6a6a70', x + (y % 6 ? 1 : 3), y, 2, 2);
     }

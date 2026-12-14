@@ -5,7 +5,7 @@ the classic arcade brawlers: you walk the street, the camera locks, waves of thu
 clear them to move on. Every character, background, sound and song is original. The art is drawn in
 code and the audio is synthesized, so there are no image or audio files.
 
-There are nine stages. Stage 1 is gentle, and each stage after it hits harder, throws more enemies at
+There are twelve stages. Stage 1 is gentle, and each stage after it hits harder, throws more enemies at
 you at once, and gives you less time between attacks.
 
 **Stage 1: Dahntahn.** A December night in downtown Pittsburgh, from the storefront blocks through the
@@ -25,8 +25,10 @@ jukebox, the mirrored back room with neon cassettes, and the stage on 80s night,
 floor, a dancing crowd, a disco ball and spotlights, where Keytar Kenny is headlining.
 
 **Stage 4: Bloomfield.** Little Italy at golden hour, under festival string lights. Liberty Avenue's
-pizza shops, pastry shops, salumeria, barber and social club, green-white-red striped poles, rowhouse
-porches and the church, ending at the bocce courts against Bocce Vito.
+pizza shops, pastry shops, salumeria, barber and social club, green-white-red striped poles, the
+neighborhood's houses (flat-roofed brick with bracketed cornices, frame and insulbrick houses with
+striped aluminum porch awnings, railings, geraniums, a Mary statue in the yard and flags on the porch)
+and the church, ending at the bocce courts against Bocce Vito.
 
 **Stage 5: Allegheny Cemetery.** Midnight, under a full moon. Butler Street to the Gothic gatehouse,
 then through the archway and down the lanes past headstones, obelisks, angels, family mausoleums and
@@ -41,8 +43,9 @@ the river, the river banks drift by as you go, and the bridge is closed for stee
 job site is at the north end.
 
 **Stage 7: Millvale.** A rainy night on the other side of the river. North Avenue's shops, with the
-high-water mark from the big flood painted on the wall, the borough building and library, a railroad
-crossing with flashing signals, the bridge over the creek, and the brewery, ending in its beer garden
+high-water mark from the big flood painted on the wall, the borough building and library, a climb up
+the hill past tall, narrow front-gabled frame houses on stone retaining walls and a set of city steps,
+a railroad crossing with flashing signals, the bridge over the creek, and the brewery, ending in its beer garden
 among the fermenting tanks, where Brewmaster Bruno rolls kegs, throws growlers and busts a fermenter
 to send a wave of beer across the whole street (jump it!).
 
@@ -52,7 +55,29 @@ roaring overhead and skaters on the ramps, along the riverfront, and into the ya
 works with its ghost signs and neon pickle. Pickle Pete lobs jars of brine that leave slick puddles,
 and rolls pickle barrels at you.
 
-**Stage 9: Highland Park Reservoir (final stage).** Sunrise. In through the grand entrance between the
+**Stage 9: Construction Junction.** Saturday afternoon inside the salvage warehouse, under the roof
+trusses and skylight sunbeams full of sawdust. Orange-and-blue pallet racks of doors, windows and
+stained glass, a plumbing aisle with a whole pegboard of toilet seats, chandeliers, lumber racks,
+cabinets and avocado-green appliances, a wall of hardware bins, then up the forklift ramp to the
+loading dock. Toilet seats, plungers, 2x4s and crowbars are all fair game. Demo Dom pulls doors,
+toilets and sinks down off the racks onto you (watch for the shadows), rolls paint cans and throws
+toilet seats.
+
+**Stage 10: Frick Park.** Golden hour on the nature trails. From the nature center and the stone
+gate posts, along the trail into the woods (oaks, beeches with initials carved in them, sycamores,
+ferns, rhododendron, mossy boulders and fallen logs), down into Fern Hollow, along the creek past the
+footbridge (a deer bolts when you get close), up the old stone steps, through the meadow to the
+Hermit's camp. The Hermit brings branches and rocks down from the canopy, rolls logs and pelts you
+with pinecones.
+
+**Stage 11: Jerry's Records.** After hours inside the record store: bins and bins of LPs with divider
+cards, walls of album covers under a pressed-tin ceiling and slow fans, the rock, jazz and soul
+sections, the listening station, the polka and Pittsburgh section and the dollar crates, the classical
+shelves with the rolling ladder, a back hall of unpriced crates, and the vault. Vinyl records are
+thrown weapons. Vinyl Vic flings fans of records, drops crates and speakers, and hits you with a bass
+drop.
+
+**Stage 12: Highland Park Reservoir (final stage).** Sunrise. In through the grand entrance between the
 granite columns and bronze statues, past the Italian garden's hedges, pergola and fountain, then
 around the reservoir on the promenade, with the fountain jet catching the light and geese overhead.
 At the old gatehouse, with his limo waiting, Old Man Jaggerbush, the brains behind everything, drives
@@ -83,12 +108,17 @@ Then open <http://localhost:8000>.
 
 On a phone or tablet, on-screen buttons appear automatically.
 
+**Angled streets.** Some stretches tilt: Millvale's climb up the hill, Sharpsburg's run down under
+the expressway, the cemetery lanes, Construction Junction's forklift ramp, and Frick Park's descent
+into the hollow and the climb back out. The street, buildings and floor shear with the slope, the
+camera follows up and down, and the fighters stay upright on it.
+
 **Menus.** On the title screen, choose START GAME or WARP (STAGE SELECT). The pause menu also has
 WARP and QUIT TO TITLE.
 
 **Warp (stage select, for testing).** Up and down pick a row, and left and right change it:
 
-- **Stage:** 1 through 9.
+- **Stage:** 1 through 12.
 - **Start at:** the start, any area, or straight to the boss.
 - **God mode:** take no damage.
 
@@ -109,7 +139,9 @@ Press Enter to warp.
 - **Pierogi Stampede (super):** the gold meter fills as you land hits. When it's full, Special sends a
   herd of giant racing pierogies across the screen.
 - **Weapons:** press attack while standing on one to pick it up. Weapons break after some uses.
-  Throwable ones fly with Special.
+  Throwable ones fly with Special. Long weapons (bats, pipes, shovels, 2x4s, mic stands, branches)
+  are swung with both hands: a wind-up behind the head, the swing, and a follow-through, with the
+  wrist trailing the arm.
 
 ## The cast
 
@@ -158,6 +190,18 @@ and gold jersey over a thermal, jeans and work boots, with a gold towel over his
 | Country Club Chip | Sweater vest, white cap, shades | Golf-club swings and chip shots |
 | **Brewmaster Bruno** (stage 7) | Huge bald brewer, red beard, leather apron, mash paddle | Paddle combos, rolling kegs, thrown growlers, a beer flood across the whole floor (two when angry, one from behind), charges, slams, and calls in the brewery crew |
 | **Pickle Pete** (stage 8) | Big, in a green apron and chef's toque | Hook combos, jars of brine that leave slippery puddles, rolling pickle barrels, charges, slams, and calls in the night crowd |
+| Rehab Ruth | Flannel, bandana, glasses | Keeps away and throws toilet seats |
+| Lumber Larry | Red flannel, orange beanie, beard | Slow two-handed 2x4 swings that knock you down |
+| Flipper Phil | Hi-vis vest, backwards cap, shades | Punch-kick combos, sprays nails from his nail gun |
+| **Demo Dom** (stage 9) | Huge, in a hard hat and overalls, crowbar | Crowbar combos, things falling off the racks, thrown toilet seats, rolling paint cans, charges, slams, and calls in the crew |
+| Trail Runner Trina | Tank top, headband, running shoes | Very fast; dashes and leaping kicks |
+| Birder Bob | Bucket hat, birding vest, shorts | Keeps away and lobs pinecones three at a time |
+| Downhill Dustin | Helmet, jersey, mountain bike | Rides you down on his bike |
+| **The Hermit** (stage 10) | Long coat, long white beard, bucket hat, staff | Staff combos, branches and rocks from the canopy, rolling logs, pinecones, charges, slams, and calls in the creatures of the glen |
+| Crate Digger Dave | Beanie, glasses, beard | Keeps away and skims records at you |
+| Audiophile Artie | Sweater vest, headphones, mustache | Two-handed mic-stand swings |
+| Polka Pauline | Blonde beehive, embroidered vest, accordion | Accordion bashes, floats polka notes at you |
+| **Vinyl Vic** (stage 11) | Purple fur coat, headphones, shades, mic stand | Mic-stand combos, fans of records, a bass-drop sonic wave, falling crates and speakers, a power slide, and calls in the regulars |
 | **Old Man Jaggerbush** (final boss) | Fur coat, top hat, white mustache, glasses, cigar, golf club | Club combos, driven golf balls, tossed bags of cash, a spinning club whirlwind, charges, slams, and calls in the hired help |
 
 Every fighter now has an outline, shaded limbs and torso, expressions (gritted teeth when attacking,
@@ -168,11 +212,18 @@ fighters breathe, and hair and the towel trail behind as you move. Strikes leave
 bottle, snow shovel, frozen fish, hard salami, pool cue, bar stool, darts (thrown one at a time) and a
 beer pitcher, plus a rolling pin, bocce balls (thrown), a cane, a grave spade, an oil lantern (shatters
 on impact), a wrench, a growler, a sledgehammer, a fishing rod, a serving tray, a pickle jar, a tow chain,
-a golf club and fine china plates (thrown).
+a golf club and fine china plates (thrown), plus a toilet seat, a plunger, a 2x4, a crowbar, a fallen
+branch, pinecones (thrown), vinyl records (thrown, they shatter), a mic stand, an accordion and a milk
+crate.
 
 **Food and goodies:** pierogies, the cookie table, a chipped ham sammich, a sammich with fries on it
 (full heal), cannoli, bar wings, a fish sammich, a meatball hoagie, biscotti, haluski, city chicken, a soft
-pretzel, kielbasa, fries, a stack of pancakes, coffee, a jagoff's wallet (points) and a gold towel (1-up).
+pretzel, kielbasa, fries, a stack of pancakes, coffee, a box of donuts, a hot dog, an apple, trail mix, a PB&J, a slice of pizza, a bottle of pop, a jagoff's
+wallet (points) and a gold towel (1-up).
+
+**Signs.** Store and street signs are set in a range of lettering (pixel, tall, bold, serif, italic,
+sans, black and mono faces) and are always fitted to their sign: long names shrink, wrap to two lines
+or condense rather than run off the edge.
 
 ## Project layout
 
@@ -184,7 +235,8 @@ js/input.js         keyboard, gamepad and touch
 js/audio.js         synthesized sound effects and chiptune music (WebAudio)
 js/figure.js        jointed character renderer, poses, weapon shapes
 js/data.js          character looks, weapons, food, enemy roster, boss configs
-js/background.js    parallax renderer + texture kit, and downtown Pittsburgh (stage 1)
+js/background.js    parallax renderer (with angled-street shearing) + texture kit, and downtown Pittsburgh (stage 1)
+js/houses.js        Pittsburgh houses: Bloomfield brick and frame houses, Millvale hillside houses, city steps
 js/background2.js   the Strip District (stage 2)
 js/background3.js   Butler St and Belvedere's, outside and in (stage 3)
 js/background4.js   Bloomfield (stage 4)
@@ -192,7 +244,10 @@ js/background5.js   Allegheny Cemetery (stage 5)
 js/background6.js   the 40th Street Bridge (stage 6)
 js/background7.js   Millvale (stage 7)
 js/background8.js   Sharpsburg (stage 8)
-js/background9.js   Highland Park Reservoir (stage 9)
+js/background9.js   Construction Junction (stage 9)
+js/background10.js  Frick Park (stage 10)
+js/background11.js  Jerry's Records (stage 11)
+js/background12.js  Highland Park Reservoir (stage 12)
 js/entities.js      player, enemy AI, bosses, items, breakables, projectiles, super move
 js/stage1.js        stage 1: difficulty, story, sections, waves, breakables, boss dialogue
 js/stage2.js        stage 2
@@ -202,7 +257,10 @@ js/stage5.js        stage 5
 js/stage6.js        stage 6
 js/stage7.js        stage 7
 js/stage8.js        stage 8
-js/stage9.js        stage 9 (the final stage)
+js/stage9.js        stage 9
+js/stage10.js       stage 10
+js/stage11.js       stage 11
+js/stage12.js       stage 12 (the final stage)
 js/game.js          game flow, camera locks, waves, effects, HUD, menus
 js/main.js          boot and fixed-timestep loop
 ```
@@ -223,11 +281,16 @@ js/main.js          boot and fixed-timestep loop
 - **Enemies:** add a look to `Y.STYLES` and an entry to `Y.ETYPES` in `js/data.js`. A new enemy is
   mostly a palette, clothes, hair and hat, plus its stats and attack list.
 - **Bosses:** add an entry to `Y.BOSSES` with the boss's combo chain, special-move weights (charge,
-  slam, roll, sonic, slide, dig, dirt, spin, rivets, flood, brine, drive, cash), backup waves and portrait.
+  slam, roll, sonic, slide, dig, dirt, spin, rivets, flood, brine, drive, cash, toss, drop, volley),
+  backup waves and portrait.
 - **Backgrounds:** register a theme in `Y.BG_THEMES`. It returns a `Y.ParallaxBG` with a sky, parallax
   layers (each may have its own `anim` hook, drawn at that layer's depth) and a near layer, plus
   optional neon flicker, traffic lights, pigeons, steam vents, an animation hook, a foreground hook and
   a color `grade` overlay. The shared texture kit is in `Y.BGU`.
+- **Angled streets:** give a stage `slope: [[x0, x1, k], ...]`: between x0 and x1 the floor drops
+  (k > 0) or climbs (k < 0) by k pixels per pixel, eased in and out at the ends.
+- **Signs:** draw lettering with `Y.signText(g, text, x, y, w, h, { face, col, ... })`; it always
+  fits the box.
 
 ### Dev shortcuts
 

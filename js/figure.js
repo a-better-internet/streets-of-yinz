@@ -7,6 +7,7 @@
     lean: 0.08, bob: 0, head: 0, rot: 0,
     la1: 0.55, la2: 1.9, ra1: 0.35, ra2: 2.25,
     ll1: -0.2, ll2: -0.12, rl1: 0.24, rl2: 0.1,
+    wr: 0, // wrist: how far a held weapon turns away from the line of the forearm
   };
   const KEYS = Object.keys(BASE);
   const P = (o) => Object.assign({}, BASE, o);
@@ -38,6 +39,13 @@
     throw: P({ lean: -0.6, ra1: 2.9, ra2: 3.1, la1: 2.7, la2: 3.0, rl1: 0.45, ll1: -0.45 }),
     swingWind: P({ lean: -0.18, ra1: 2.75, ra2: 3.05, la1: 0.2, la2: 1.6, rl1: 0.3, ll1: -0.3 }),
     swing: P({ lean: 0.38, ra1: 1.3, ra2: 1.3, la1: 0.5, la2: 1.4, rl1: 0.45, ll1: -0.45 }),
+    // a weapon swing in five beats: ready, cocked behind the shoulder (weight back), mid-swing with
+    // the wrist still lagging, contact (weight forward, wrist snapped through), follow-through
+    swingReady: P({ lean: 0.04, ra1: 0.9, ra2: 2.35, wr: 0.55, la1: 0.6, la2: 2.0 }),
+    swingCock: P({ lean: -0.24, head: 0.06, ra1: 3.05, ra2: 3.85, wr: 0.6, rl1: 0.08, rl2: 0.04, ll1: -0.42, ll2: -0.28, bob: 0.5 }),
+    swingMid: P({ lean: 0.1, ra1: 2.3, ra2: 2.8, wr: 0.85, rl1: 0.42, rl2: 0.08, ll1: -0.4, ll2: -0.2 }),
+    swingHit: P({ lean: 0.42, head: -0.08, ra1: 1.45, ra2: 1.38, wr: -0.04, rl1: 0.64, rl2: 0.22, ll1: -0.55, ll2: -0.36, bob: 1 }),
+    swingFollow: P({ lean: 0.5, head: -0.1, ra1: 0.5, ra2: 0.1, wr: -0.78, rl1: 0.6, rl2: 0.22, ll1: -0.5, ll2: -0.42, bob: 1.6 }),
     stab: P({ lean: 0.3, ra1: 1.5, ra2: 1.6, la1: 0.3, la2: 1.5, rl1: 0.5, rl2: 0.3, ll1: -0.5, ll2: -0.3 }),
     elbow: P({ lean: -0.25, ra1: -1.4, ra2: -0.1, la1: -1.0, la2: 0.3, rl1: 0.1, ll1: -0.45 }),
     elbowWind: P({ lean: 0.2, ra1: 1.0, ra2: 2.6, la1: 0.6, la2: 2.2 }),
@@ -85,6 +93,16 @@
     return o;
   };
   Y.copyPose = (p) => Object.assign({}, p);
+  // target pose t frames into a weapon swing (attack a), eased between the five beats
+  const ease = (u) => u * u * (3 - 2 * u);
+  Y.swingAt = function (t, a, out) {
+    const A0 = a.active[0], A1 = a.active[1], c = Math.max(2, A0 - 3);
+    const K = [[0, POSES.swingReady], [c, POSES.swingCock], [A0, POSES.swingMid], [A1, POSES.swingHit], [A1 + 7, POSES.swingFollow]];
+    for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const u = (t - K[i - 1][0]) / Math.max(1, K[i][0] - K[i - 1][0]); return Y.mixPose(K[i - 1][1], K[i][1], ease(Math.max(0, Math.min(1, u))), out); }
+    return Y.mixPose(POSES.swingFollow, POSES.swingFollow, 0, out);
+  };
+  // weapons gripped with both hands
+  Y.TWO_HANDED = new Set(['bat', 'pipe', 'stick', 'shovel', 'spade', 'golfclub', 'maul', 'paddle', 'chair', 'stool', 'rod', 'lumber', 'branch', 'staff', 'micstand', 'crate']);
 
   // ------------------------------------------------------------------ drawing helpers
   function seg(g, x, y, a, len, w, col) {
@@ -347,6 +365,92 @@
         g.fillStyle = C('#a8905a'); g.fillRect(-2, -1, 4, 3);
         g.fillStyle = C('#3a6a2a'); g.fillRect(-1.5, 4, 3, 1); g.fillRect(-0.5, 2.5, 1, 6);
         break;
+      case 'toiletseat': { // salvaged toilet seat, lid up, gripped at the hinge
+        g.fillStyle = C('#c8c8c0'); g.fillRect(-4, -1, 8, 2);
+        g.fillStyle = C('#f4f2ea'); g.beginPath(); g.ellipse(0, 9, 6, 8.5, 0, 0, 7); g.fill();
+        g.fillStyle = C('#3a3a40'); g.beginPath(); g.ellipse(0, 10, 3.4, 5.4, 0, 0, 7); g.fill();
+        g.fillStyle = C('#d8d6ce'); g.beginPath(); g.ellipse(0, 9, 6, 8.5, 0, Math.PI * 0.1, Math.PI * 0.9); g.fill();
+        g.fillStyle = C('#3a3a40'); g.beginPath(); g.ellipse(0, 10, 3.4, 5.4, 0, 0, 7); g.fill();
+        break;
+      }
+      case 'plunger':
+        g.fillStyle = C('#c89050'); g.fillRect(-1, -3, 2, 22);
+        g.fillStyle = C('#b02020'); g.beginPath(); g.ellipse(0, 22, 5, 4, 0, Math.PI, 0); g.fill(); g.fillRect(-5, 21, 10, 3);
+        g.fillStyle = C('#e04040'); g.fillRect(-3, 19, 2, 2);
+        break;
+      case 'lumber': // a two-by-four
+        g.fillStyle = C('#d8b070'); g.fillRect(-2, -3, 4, 36);
+        g.fillStyle = C('#b88a48'); g.fillRect(-2, 2, 1, 26); g.fillRect(0.5, 8, 1, 18); g.fillRect(-2, -3, 4, 1);
+        g.fillStyle = C('#8a5a2a'); g.fillRect(-1, 14, 1, 1); g.fillRect(0, 25, 1, 1);
+        break;
+      case 'crowbar':
+        g.fillStyle = C('#2a2a30'); g.fillRect(-1, -3, 2.2, 26);
+        g.strokeStyle = C('#2a2a30'); g.lineWidth = 2.2; g.beginPath(); g.arc(-2.5, 23, 3, 0, Math.PI); g.stroke();
+        g.fillStyle = C('#c02020'); g.fillRect(-1, -3, 2.2, 3);
+        break;
+      case 'record': { // a vinyl LP
+        g.fillStyle = C('#121214'); g.beginPath(); g.arc(0, 7, 7.5, 0, 7); g.fill();
+        g.strokeStyle = C('#2e2e34'); g.lineWidth = 0.6; for (const r of [6, 4.6]) { g.beginPath(); g.arc(0, 7, r, 0, 7); g.stroke(); }
+        g.fillStyle = C('#e04020'); g.beginPath(); g.arc(0, 7, 2.4, 0, 7); g.fill();
+        g.fillStyle = C('#f0e0c0'); g.fillRect(-0.5, 6.5, 1, 1);
+        g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(-4, 2, 2, 1);
+        break;
+      }
+      case 'micstand':
+        g.fillStyle = C('#b8bcc4'); g.fillRect(-1, -6, 2, 34);
+        g.fillStyle = C('#2a2a2e'); g.fillRect(-1.8, 2, 3.6, 4);
+        g.fillStyle = C('#2a2a2e'); g.beginPath(); g.ellipse(0, 30, 2.6, 3.6, 0, 0, 7); g.fill();
+        g.fillStyle = C('#8a8a90'); g.fillRect(-2, 28, 4, 1);
+        break;
+      case 'branch': // a fallen limb, still in leaf
+        g.strokeStyle = C('#5a3a22'); g.lineWidth = 3; g.beginPath(); g.moveTo(0, -3); g.lineTo(1, 12); g.lineTo(-1, 24); g.lineTo(1, 34); g.stroke();
+        g.lineWidth = 1.5; g.beginPath(); g.moveTo(1, 14); g.lineTo(6, 20); g.moveTo(-1, 24); g.lineTo(-6, 29); g.stroke();
+        for (const [lx, ly] of [[6, 21], [-6, 30], [2, 35], [-3, 33], [5, 31]]) { g.fillStyle = C(['#4a7a2a', '#6a9a3a', '#3a6a24'][(lx + ly) & 1 ? 0 : 1]); g.beginPath(); g.ellipse(lx, ly, 2.6, 1.6, 0.6, 0, 7); g.fill(); }
+        break;
+      case 'staff': // the hermit's gnarled walking staff
+        g.strokeStyle = C('#6a4428'); g.lineWidth = 3; g.beginPath(); g.moveTo(0, -12); g.lineTo(1, 10); g.lineTo(-1, 32); g.stroke();
+        g.fillStyle = C('#5a3418'); g.beginPath(); g.arc(0, -13, 3.4, 0, 7); g.fill();
+        g.fillStyle = C('#8a6a48'); g.fillRect(-1, 0, 2, 1); g.fillRect(0, 18, 2, 1);
+        break;
+      case 'pinecone':
+        g.fillStyle = C('#7a4e26'); g.beginPath(); g.ellipse(0, 3, 3, 4.4, 0, 0, 7); g.fill();
+        g.fillStyle = C('#a8743e'); for (let k = 0; k < 4; k++) { g.fillRect(-2.5, k * 2, 2, 1); g.fillRect(0.5, k * 2 + 1, 2, 1); }
+        break;
+      case 'crate': // milk crate full of records
+        g.fillStyle = C('#d0a020'); g.fillRect(-7, 1, 14, 13);
+        g.fillStyle = C('#a07a10'); for (let k = -5; k < 7; k += 3) g.fillRect(k, 4, 1, 9);
+        g.fillStyle = C('#1a1a1a'); for (let k = -6; k < 7; k += 1.5) g.fillRect(k, -2, 1, 4);
+        g.fillStyle = C('#e04020'); g.fillRect(-2, -3, 3, 1);
+        break;
+      case 'nailgun':
+        g.fillStyle = C('#e8b818'); g.fillRect(-2, -2, 4, 8); g.fillRect(-2, 4, 10, 4);
+        g.fillStyle = C('#1a1a1a'); g.fillRect(6, 3, 3, 6); g.fillRect(-2, -2, 4, 2);
+        break;
+      case 'nail':
+        g.fillStyle = C('#c8ccd4'); g.fillRect(-3, -0.5, 6, 1); g.fillRect(-3, -1, 1, 2);
+        break;
+      case 'note': // a polka note, flying
+        g.fillStyle = C('#141418'); g.beginPath(); g.ellipse(0, 3, 2.6, 2, -0.4, 0, 7); g.fill();
+        g.fillRect(2, -5, 1, 8); g.fillRect(2, -5, 4, 2);
+        break;
+      case 'accordion':
+        g.fillStyle = C('#c02030'); g.fillRect(-6, 2, 4, 12);
+        g.fillStyle = C('#f4f0e0'); for (let k = 0; k < 5; k++) g.fillRect(-2, 2 + k * 2.5, 6, 1.4);
+        g.fillStyle = C('#c02030'); g.fillRect(4, 2, 4, 12);
+        g.fillStyle = C('#f4f4f0'); for (let k = 0; k < 4; k++) g.fillRect(-5.5, 3 + k * 3, 3, 1);
+        break;
+      case 'log': // end of a log, rolling
+        g.fillStyle = C('#4a3020'); g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill();
+        g.fillStyle = C('#c89a60'); g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill();
+        g.strokeStyle = C('#9a6a38'); g.lineWidth = 0.8; for (const r of [5, 3, 1.4]) { g.beginPath(); g.arc(0.5, 0.5, r, 0, 7); g.stroke(); }
+        g.fillStyle = C('#3a2414'); g.fillRect(-1, -9, 2, 3);
+        break;
+      case 'paintcan':
+        g.fillStyle = C('#8a8e96'); g.beginPath(); g.arc(0, 0, 6.5, 0, 7); g.fill();
+        g.fillStyle = C('#c8ccd2'); g.beginPath(); g.arc(0, 0, 5, 0, 7); g.fill();
+        g.fillStyle = C('#3a8ad0'); g.beginPath(); g.arc(1, 1, 3.2, 0, 7); g.fill();
+        g.fillStyle = C('#5a5e66'); g.fillRect(-0.5, -6.5, 1, 13);
+        break;
     }
   };
 
@@ -368,7 +472,7 @@
   Y.WEAPON_LEN = { pipe: 26, bat: 28, stick: 33, knife: 14, skillet: 22, chair: 22, bottle: 13, shovel: 34, cone: 8,
     fish: 25, salami: 22, cue: 40, stool: 25, dart: 8, pitcher: 13, can: 8, cleaver: 16, keytar: 30, mic: 9,
     rollingpin: 26, bocce: 8, cane: 33, spade: 35, lantern: 13, wrench: 28,
-    growler: 12, maul: 25, rod: 42, paddle: 30, tray: 14, jar: 10, chain: 30, golfclub: 33, plate: 8, cashbag: 10, golfball: 4 };
+    growler: 12, maul: 25, rod: 42, paddle: 30, tray: 14, jar: 10, chain: 30, golfclub: 33, plate: 8, cashbag: 10, golfball: 4 , toiletseat: 17, plunger: 25, lumber: 33, crowbar: 26, record: 14, micstand: 32, branch: 34, staff: 32, pinecone: 6, crate: 14, nailgun: 8, accordion: 12 };
 
   // ------------------------------------------------------------------ head
   // o: { blink, expr ('hurt' | 'grit' | 'ko'), sway }
@@ -572,6 +676,25 @@
         g.fillStyle = C(H.hatColor || '#ffffff'); g.fillRect(-R * 1.0, -R * 0.62, R * 2.0, R * 0.24);
         g.fillRect(R * 0.5, -R * 0.5, R * 1.05, R * 0.2);
         break;
+      case 'bucket': // floppy bucket hat
+        g.fillStyle = C(H.hatColor || '#7a8a5a');
+        g.beginPath(); g.arc(0, -R * 0.25, R * 0.92, Math.PI, Math.PI * 2); g.fill();
+        poly(g, [-R * 1.45, -R * 0.05, R * 1.45, -R * 0.05, R * 1.05, -R * 0.42, -R * 1.05, -R * 0.42], C(H.hatColor || '#7a8a5a'));
+        g.fillStyle = C(Y.shade(H.hatColor || '#7a8a5a', 0.7)); g.fillRect(-R * 0.92, -R * 0.5, R * 1.84, R * 0.14);
+        break;
+      case 'helmet': // vented bike helmet
+        g.fillStyle = C(H.hatColor || '#30a0e0');
+        g.beginPath(); g.ellipse(-R * 0.1, -R * 0.45, R * 1.15, R * 0.85, 0, Math.PI, Math.PI * 2); g.fill();
+        g.fillRect(R * 0.6, -R * 0.55, R * 0.7, R * 0.18);
+        g.fillStyle = C('#1a1a1a'); for (let i = -2; i <= 1; i++) g.fillRect(i * R * 0.38, -R * 1.05, R * 0.18, R * 0.4);
+        g.fillStyle = C('#2a2a2a'); g.fillRect(R * 0.05, -R * 0.2, R * 0.12, R * 0.9);
+        break;
+    }
+    if (H.headphones) { // big over-ear cans
+      g.strokeStyle = C(H.phonesColor || '#1a1a1a'); g.lineWidth = Math.max(1, R * 0.22);
+      g.beginPath(); g.arc(0, -R * 0.05, R * 1.08, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+      g.fillStyle = C(H.phonesColor || '#1a1a1a'); g.fillRect(-R * 0.5, -R * 0.15, R * 0.6, R * 0.8);
+      g.fillStyle = C(H.phonesAccent || '#e04020'); g.fillRect(-R * 0.4, -R * 0.05, R * 0.4, R * 0.6);
     }
   }
   Y.drawHeadOnly = function (g, st, x, y, R, o) {
@@ -680,7 +803,7 @@
       if (st.sleeves === 'long' && !flat && st.cuff) { g.strokeStyle = col(st.cuff); g.lineWidth = foreW; g.beginPath(); g.moveTo(wx - Math.sin(a2) * 2 * s, wy - Math.cos(a2) * 2 * s); g.lineTo(wx - Math.sin(a2) * 1 * s, wy - Math.cos(a2) * 1 * s); g.stroke(); }
       if (st.tattoo && !back) { g.strokeStyle = col(st.tattoo); g.lineWidth = 2; g.beginPath(); g.moveTo(ex + Math.sin(a2) * 2, ey + Math.cos(a2) * 2); g.lineTo(ex + Math.sin(a2) * (2 + 4 * s), ey + Math.cos(a2) * (2 + 4 * s)); g.stroke(); }
       if (weapon) {
-        g.save(); g.translate(wx, wy); g.rotate(-a2);
+        g.save(); g.translate(wx, wy); g.rotate(-(a2 + (back ? 0 : (p.wr || 0))));
         Y.drawWeaponShape(g, weapon, back ? D : C);
         if (!back) mark(g, 'tip', 0, (Y.WEAPON_LEN && Y.WEAPON_LEN[weapon]) || 26);
         g.restore();
@@ -716,7 +839,22 @@
       poly(g, [hx - 6.5 * s * b, hy - 4, hx + 6.5 * s * b, hy - 4, hx + 7.5 * s * b - tl * 0.4, hy + 12 * s, hx - 8 * s * b - tl, hy + 12 * s], D(cc));
     }
 
-    arm(p.la1, p.la2, true, o.weapon2);
+    // two-handed grip: the back hand reaches for the handle just past the front hand
+    let la1 = p.la1, la2 = p.la2;
+    if (o.twoHand && o.weapon) {
+      const ex = sx + 1.0 * s + Math.sin(p.ra1) * UA, ey = sy + 2 * s + Math.cos(p.ra1) * UA;
+      const hx2 = ex + Math.sin(p.ra2) * FA, hy2 = ey + Math.cos(p.ra2) * FA, wa = p.ra2 + (p.wr || 0);
+      const tx = hx2 + Math.sin(wa) * 4 * s, ty = hy2 + Math.cos(wa) * 4 * s;
+      const ox = sx - 1.5 * s, oy = sy + 2 * s, dx = tx - ox, dy = ty - oy;
+      const d = Math.min(Math.hypot(dx, dy), (UA + FA) * 0.985);
+      const th = Math.atan2(dx, dy), cb = Math.max(-1, Math.min(1, (UA * UA + d * d - FA * FA) / (2 * UA * d || 1))), be = Math.acos(cb);
+      // of the two elbow solutions, keep the one with the elbow lower (more natural)
+      const c1 = th + be, c2 = th - be;
+      la1 = Math.cos(c1) > Math.cos(c2) ? c1 : c2;
+      const lex = ox + Math.sin(la1) * UA, ley = oy + Math.cos(la1) * UA;
+      la2 = Math.atan2(tx - lex, ty - ley);
+    }
+    arm(la1, la2, true, o.weapon2);
     leg(p.ll1, p.ll2, true);
     leg(p.rl1, p.rl2, false);
     // seat of the pants bridges the legs
@@ -777,8 +915,20 @@
       if (st.chain) { g.strokeStyle = C('#ffd040'); g.lineWidth = 1.2; g.beginPath(); g.arc(sx + nx * 2, sy + 3 * s, 3.5 * s, 0.2, 2.2); g.stroke(); }
     } else if (T === 'vest') {
       g.save(); g.translate(hx, hy); g.rotate(p.lean);
-      g.fillStyle = C(st.vest || '#ff7a10'); g.fillRect(-hw * 0.95, -TO + 1, hw * 1.95, TO - 1);
-      g.fillStyle = C('#e8f040'); g.fillRect(-hw * 0.95, -TO * 0.55, hw * 1.95, 1.6 * s); g.fillRect(-hw * 0.95, -TO * 0.25, hw * 1.95, 1.6 * s);
+      const vs = st.vestStyle || 'hivis', vc = st.vest || '#ff7a10', x0 = -hw * 0.95, vw = hw * 1.95;
+      if (vs === 'hivis' || vs === 'sweater') {
+        g.fillStyle = C(vc); g.fillRect(x0, -TO + 1, vw, TO - 1);
+        if (vs === 'hivis') { g.fillStyle = C('#e8f040'); g.fillRect(x0, -TO * 0.55, vw, 1.6 * s); g.fillRect(x0, -TO * 0.25, vw, 1.6 * s); }
+        else { // V-neck and a ribbed hem
+          g.fillStyle = C(st.shirt); g.beginPath(); g.moveTo(x0 + vw * 0.55, -TO + 1); g.lineTo(x0 + vw * 0.95, -TO + 1); g.lineTo(x0 + vw * 0.75, -TO * 0.55); g.closePath(); g.fill();
+          g.fillStyle = C(Y.shade(vc, 0.78)); g.fillRect(x0, -TO * 0.14, vw, TO * 0.14); for (let k = 0; k < vw; k += 2 * s) g.fillRect(x0 + k, -TO + 2, 0.6 * s, TO * 0.8);
+        }
+      } else { // open-front: two panels with the shirt showing between
+        const pw = vw * 0.34;
+        g.fillStyle = C(vc); g.fillRect(x0, -TO + 1, pw, TO - 1); g.fillRect(x0 + vw - pw, -TO + 1, pw, TO - 1);
+        if (vs === 'pockets') { g.fillStyle = C(Y.shade(vc, 0.8)); for (const px of [x0 + 1, x0 + vw - pw + 1]) { g.fillRect(px, -TO * 0.7, pw - 2, TO * 0.2); g.fillRect(px, -TO * 0.4, pw - 2, TO * 0.24); } }
+        else { g.fillStyle = C(st.vestTrim || '#f4f0e0'); g.fillRect(x0 + pw - 1, -TO + 1, 1, TO - 1); g.fillRect(x0 + vw - pw, -TO + 1, 1, TO - 1); for (let k = 3; k < TO; k += 4 * s) { g.fillRect(x0 + 1, -TO + k, pw - 2, 0.8 * s); g.fillRect(x0 + vw - pw + 1, -TO + k, pw - 2, 0.8 * s); } }
+      }
       g.restore();
     } else if (T === 'overalls') {
       g.save(); g.translate(hx, hy); g.rotate(p.lean);

@@ -76,6 +76,12 @@
     paddleSwing: A({ dur: 34, active: [15, 19], dmg: 13, stun: 26, r: [6, 54], zr: [10, 86], pose: 'swing', wind: 'swingWind', sfx: 'thwack', hs: 7, depth: 14 }),
     clubSpin: A({ dmg: 10, kd: true, kb: 3.8, lift: 3.8, r: [-48, 48], zr: [0, 84], pose: 'spin', sfx: 'thwack', hs: 5, depth: 15, omni: true }),
     reelYank: A({ dmg: 5, stun: 34, kb: 5, sfx: 'whoosh', hs: 4 }),
+    lumberSwing: A({ dur: 46, active: [21, 26], dmg: 14, kd: true, kb: 3.4, r: [8, 50], zr: [0, 70], pose: 'swing', wind: 'swingWind', sfx: 'thwack', hs: 7, depth: 13 }),
+    micSwing: A({ dur: 32, active: [14, 18], dmg: 12, kd: true, kb: 3.4, lift: 3.6, r: [6, 52], zr: [0, 84], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 6, depth: 14 }),
+    accordionBash: A({ dur: 34, active: [15, 19], dmg: 10, stun: 26, r: [6, 34], pose: 'swing', wind: 'swingWind', sfx: 'bong', hs: 6 }),
+    crowbarSwing: A({ dur: 30, active: [13, 17], dmg: 13, stun: 24, r: [6, 50], zr: [10, 86], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 7, depth: 14 }),
+    staffSwing: A({ dur: 32, active: [14, 18], dmg: 12, stun: 26, r: [6, 58], zr: [10, 86], pose: 'swing', wind: 'swingWind', sfx: 'thwack', hs: 7, depth: 14 }),
+    mtbRam: A({ dmg: 11, kd: true, kb: 4, lift: 4.2, r: [-4, 34], zr: [0, 48], pose: 'grab', sfx: 'crash', hs: 6, depth: 12 }),
   };
   // thrown things the enemies lob (arc) or fling (straight)
   const RANGED = {
@@ -83,6 +89,11 @@
     jar: { arc: true, T: 42, vz: 2.0, grav: 0.17, z: 36, atk: { dmg: 9, stun: 22, sfx: 'glass' } },
     plate: { vx: 4.8, z: 34, spin: true, atk: { dmg: 7, stun: 20, sfx: 'glass' } },
     golfball: { vx: 6.4, z: 30, atk: { dmg: 8, stun: 22, sfx: 'thwack', hs: 4 }, trail: 'rgba(255,255,255,0.35)' },
+    toiletseat: { arc: true, T: 42, vz: 2.2, grav: 0.18, z: 38, atk: { dmg: 10, stun: 24, sfx: 'bong', hs: 5 }, drop: 0.35 },
+    pinecone: { arc: true, T: 38, vz: 2.4, grav: 0.2, z: 40, n: 3, spread: 16, atk: { dmg: 5, stun: 18, sfx: 'thwack' } },
+    record: { vx: 5.4, z: 32, spin: true, atk: { dmg: 8, stun: 20, sfx: 'slash', hs: 4 }, trail: 'rgba(200,200,220,0.25)' },
+    nail: { vx: 7.4, z: 30, n: 3, spread: 7, atk: { dmg: 5, stun: 16, sfx: 'slash' }, trail: 'rgba(220,220,230,0.45)' },
+    note: { vx: 3.2, z: 30, n: 2, spread: 10, wave: true, atk: { dmg: 7, stun: 20, sfx: 'tick', hs: 3 } },
   };
   const THROWN_HIT = A({ dmg: 10, kd: true, kb: 3, lift: 3.4, sfx: 'hit', hs: 5 });
   // sitting astride a moped / motorbike, hands on the bars
@@ -129,6 +140,7 @@
     }
     dropWeapon(G) {
       if (!this.weapon) return;
+      if (!Y.WEAPONS[this.weapon.type]) { G.debris(this.x, this.y, this.z + 24, ['#e0c020', '#2a2a2a', '#9aa0a8'], 6); this.weapon = null; return; }
       G.dropItem('weapon', this.weapon.type, this.x, this.y, this.weapon.uses, this.z + 24);
       this.weapon = null;
     }
@@ -158,6 +170,7 @@
         case 'run': return Y.walkPose(this.wph, 0.95, 0.34);
         case 'attack': {
           const a = this.atk;
+          if (a.pose === 'swing' && t <= a.active[1] + 7) return Y.swingAt(t, a, this._sw || (this._sw = {}));
           if (t < a.active[0]) return P[a.wind];
           if (t <= a.active[1] + 4) return P[a.pose];
           return this.stance();
@@ -186,7 +199,7 @@
       if (this.jig > 0) this.jig *= 0.82;
       const tp = this.targetPose();
       const st = this.state;
-      const fast = (st === 'attack' && this.atk && this.t >= this.atk.active[0] - 1) ||
+      const fast = (st === 'attack' && this.atk && (this.t >= this.atk.active[0] - 1 || this.atk.pose === 'swing')) ||
         ((st === 'hurt' || st === 'fall' || st === 'grabbed') && this.t < 4);
       this.pose = Y.lerpPose(this.pose, tp, fast ? 0.65 : this.poseK);
     }
@@ -230,12 +243,34 @@
       const o = this._fo || (this._fo = {});
       o.flash = this.flash > 0 ? '#ffffff' : this.tint || null;
       o.weapon = this.weapon && this.weapon.type; o.time = G.frame;
+      o.twoHand = !!(o.weapon && Y.TWO_HANDED.has(o.weapon) && TWO_STATES.has(this.state) && !(this.state === 'attack' && this.atk && this.atk.pose !== 'swing'));
       o.sway = this.sway; o.expr = this.expr(); o.jiggle = this.jig;
       o.blink = ((G.frame + ((this.seed * 40) | 0)) % 170) < 6;
       const pts = Y.drawFigure(ctx, this.style, this.pose, x, this.y - this.z, this.drawFace || this.facing, o);
       // motion smear on strikes
       const key = this.strikeLimb();
       const tr = this.trail;
+      // weapon swings sweep a swoosh between the hand and the tip of the weapon
+      const sw = this.sw || (this.sw = []);
+      if (key === 'tip' && pts && this.weapon && this.state === 'attack' && this.atk && this.atk.pose === 'swing') {
+        sw.push([this.x + pts.hand.x, this.y - this.z + pts.hand.y, this.x + pts.tip.x, this.y - this.z + pts.tip.y]);
+        if (sw.length > 6) sw.shift();
+      } else if (sw.length) sw.splice(0, 2);
+      if (sw.length >= 2) {
+        ctx.save();
+        for (let i = 1; i < sw.length; i++) {
+          const a = sw[i - 1], b = sw[i], k = i / (sw.length - 1);
+          ctx.globalAlpha = 0.12 + 0.3 * k; ctx.fillStyle = '#eef4ff';
+          ctx.beginPath();
+          ctx.moveTo(a[0] + (a[2] - a[0]) * 0.45 - cam, a[1] + (a[3] - a[1]) * 0.45); ctx.lineTo(a[2] - cam, a[3]);
+          ctx.lineTo(b[2] - cam, b[3]); ctx.lineTo(b[0] + (b[2] - b[0]) * 0.45 - cam, b[1] + (b[3] - b[1]) * 0.45);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.globalAlpha = 0.7; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath();
+        sw.forEach((p, i) => (i ? ctx.lineTo(p[2] - cam, p[3]) : ctx.moveTo(p[2] - cam, p[3]))); ctx.stroke();
+        ctx.restore();
+        return;
+      }
       if (key && pts) {
         tr.push(this.x + pts[key].x, this.y - this.z + pts[key].y);
         if (tr.length > 10) tr.splice(0, 2);
@@ -254,6 +289,8 @@
       }
     }
   }
+
+  const TWO_STATES = new Set(['idle', 'walk', 'run', 'attack', 'enter', 'land', 'prejump']);
 
   // ================================================================== Player
   class Player extends Fighter {
@@ -415,9 +452,9 @@
       let uses = w.uses;
       if (W.multiThrow && w.uses > 1) { w.uses--; uses = 0; } // darts: throw one, keep the rest
       else this.weapon = null;
-      const straight = w.type === 'knife' || w.type === 'dart';
-      G.spawnProj({ kind: 'weapon', wtype: w.type, uses: W.multiThrow ? 0 : uses, x: this.x + this.facing * 14, y: this.y, z: 34, vx: this.facing * (straight ? 7 : 6.4), vz: 0.5, grav: straight ? 0.02 : 0.035,
-        team: 'player', atk: A({ dmg: W.throwDmg, kd: !W.multiThrow, stun: 24, kb: 3, sfx: W.sfx, hs: 6 }), spin: !straight });
+      const straight = w.type === 'knife' || w.type === 'dart', disc = w.type === 'record';
+      G.spawnProj({ kind: 'weapon', wtype: w.type, uses: W.multiThrow ? 0 : uses, x: this.x + this.facing * 14, y: this.y, z: 34, vx: this.facing * (straight || disc ? 7 : 6.4), vz: disc ? 0.2 : 0.5, grav: straight || disc ? 0.012 : 0.035,
+        team: 'player', atk: A({ dmg: W.throwDmg, kd: !W.multiThrow, stun: 24, kb: 3, sfx: W.sfx, hs: 6 }), spin: !straight, trail: disc ? 'rgba(200,200,220,0.25)' : null });
     }
     tryPickup(G) {
       const it = G.items.find((i) => !i.remove && i.z <= 1 && Math.abs(i.x - this.x) < 18 && Math.abs(i.y - this.y) < 10);
@@ -538,7 +575,7 @@
       });
       super({ team: 'enemy', style: T.style, x, y, hp: T.hp, maxHp: T.hp });
       this.type = type; this.T = T; this.name = T.name; this.heavy = !!T.heavy; this.D = D;
-      this.weapon = T.weapon ? { type: T.weapon, uses: Y.WEAPONS[T.weapon].uses } : null;
+      this.weapon = T.weapon ? { type: T.weapon, uses: Y.WEAPONS[T.weapon] ? Y.WEAPONS[T.weapon].uses : 0 } : null;
       this.thinkT = randi(10, 30); this.cool = randi(30, 70) * D.cool; this.projCool = randi(90, 170) * D.proj; this.specCool = randi(60, 140) * D.special;
       this.token = false; this.tokenT = 0; this.mode = 'hover'; this.hoverOff = { x: 90, y: 0 };
       this.poise = T.armor ? (T.poiseMax || 30) : 0; this.walkRate = T.speed;
@@ -548,7 +585,7 @@
     draw(ctx, cam, G) {
       super.draw(ctx, cam, G);
       if (this.state === 'cast' && this.castLen > 0) {
-        const sx = Math.round(this.x - cam), sy = Math.round(this.y - 40 * this.scale), ex = sx + this.facing * this.castLen, ey = Math.round(this.y - 26);
+        const sx = Math.round(this.x - cam), sy = Math.round(this.y - 40 * this.scale), ex = sx + this.facing * this.castLen, ey = Math.round(this.y - 26 + (G && G.slope ? G.yoff(this.x + this.facing * this.castLen) - G.yoff(this.x) : 0));
         ctx.strokeStyle = 'rgba(235,235,245,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx + this.facing * 14, sy); ctx.quadraticCurveTo((sx + ex) / 2, sy - 18, ex, ey); ctx.stroke();
         ctx.fillStyle = '#e02020'; ctx.fillRect(ex - 2, ey - 2, 4, 3); ctx.fillStyle = '#f4f4f4'; ctx.fillRect(ex - 2, ey + 1, 4, 2);
       }
@@ -703,9 +740,13 @@
         } else if (this.projKind === 'rivet') {
           G.spawnProj({ kind: 'weapon', wtype: 'rivet', x: this.x + f * 12, y: this.y, z: 34, vx: f * 5.4, team: 'enemy', atk: A({ dmg: 8, stun: 20, sfx: 'clang' }) });
         } else if (RANGED[this.projKind]) {
-          const R = RANGED[this.projKind], w = this.projKind;
-          if (R.arc) G.spawnProj({ kind: 'weapon', wtype: w, x: this.x + f * 10, y: this.y, z: R.z, vx: clamp(dist / R.T, -4, 4), vy: clamp((p.y - this.y) / R.T, -1, 1), vz: R.vz, grav: R.grav, team: 'enemy', spin: true, atk: A(R.atk) });
-          else G.spawnProj({ kind: 'weapon', wtype: w, x: this.x + f * 12, y: this.y, z: R.z, vx: f * R.vx, team: 'enemy', spin: !!R.spin, trail: R.trail, atk: A(R.atk) });
+          const R = RANGED[this.projKind], w = this.projKind, n = R.n || 1;
+          for (let k = 0; k < n; k++) {
+            const oy = n > 1 ? (k - (n - 1) / 2) * (R.spread || 14) : 0;
+            if (R.arc) G.spawnProj({ kind: 'weapon', wtype: w, x: this.x + f * 10, y: this.y, z: R.z, vx: clamp(dist / R.T, -4, 4) * (n > 1 ? 0.9 + 0.1 * k : 1), vy: clamp((p.y + oy - this.y) / R.T, -1.2, 1.2), vz: R.vz, grav: R.grav, team: 'enemy', spin: true,
+              dropAs: R.drop && Math.random() < R.drop ? w : null, atk: A(R.atk) });
+            else G.spawnProj({ kind: 'weapon', wtype: w, x: this.x + f * (12 + k * 6), y: this.y, z: R.z, vx: f * R.vx, vy: oy / 60, team: 'enemy', spin: !!R.spin, wave: R.wave, trail: R.trail, atk: A(R.atk) });
+          }
         } else if (this.projKind === 'chair' && this.weapon) {
           this.weapon = null;
           G.spawnProj({ kind: 'weapon', wtype: 'chair', x: this.x + f * 12, y: this.y, z: 34, vx: f * 4.4, vz: 0.6, grav: 0.05, team: 'enemy', spin: true, dropAs: 'chair', atk: A({ dmg: 12, kd: true, kb: 3, sfx: 'crash', hs: 6 }) });
@@ -763,21 +804,21 @@
         case 'recover': if (this.t >= 30) this.afterAttack(); break;
         case 'cartWind': { // Coupon Carol rams a shopping cart; Gino and the bikers ride theirs
           const V = this.T.vehicle || 'cart';
-          if (this.t === 1) this.bubbleSay(G, choice(V === 'moped' ? ['BEEP BEEP!', 'CIAO, JAGOFF!'] : V === 'bike' ? ['VROOOM!', 'EAT ASPHALT!'] : V === 'board' ? ['KICKFLIP!', 'GRIND TIME!'] : ['OUTTA MY WAY!', 'CLEANUP ON AISLE YOU!']));
+          if (this.t === 1) this.bubbleSay(G, choice(V === 'moped' ? ['BEEP BEEP!', 'CIAO, JAGOFF!'] : V === 'bike' ? ['VROOOM!', 'EAT ASPHALT!'] : V === 'board' ? ['KICKFLIP!', 'GRIND TIME!'] : V === 'mtb' ? ['SEND IT!', 'DROPPIN\' IN!', 'STRAVA SEGMENT!'] : ['OUTTA MY WAY!', 'CLEANUP ON AISLE YOU!']));
           this.tint = this.t % 6 < 3 ? '#ffffff' : null;
-          if (V !== 'cart' && this.t % 4 === 0) Y.Audio.sfx('tick');
-          if (this.t >= (V === 'bike' ? 30 : V === 'board' ? 16 : 22)) { this.set('cart'); this.atk = Y.EATK[V === 'moped' ? 'mopedRam' : V === 'bike' ? 'bikeRam' : V === 'board' ? 'boardRam' : 'cartRam']; Y.Audio.sfx(V === 'cart' || V === 'board' ? 'whoosh' : 'roar'); }
+          if (V !== 'cart' && V !== 'mtb' && this.t % 4 === 0) Y.Audio.sfx('tick');
+          if (this.t >= (V === 'bike' ? 30 : V === 'board' || V === 'mtb' ? 16 : 22)) { this.set('cart'); this.atk = Y.EATK[V === 'moped' ? 'mopedRam' : V === 'bike' ? 'bikeRam' : V === 'board' ? 'boardRam' : V === 'mtb' ? 'mtbRam' : 'cartRam']; Y.Audio.sfx(V === 'cart' || V === 'board' || V === 'mtb' ? 'whoosh' : 'roar'); }
           break;
         }
         case 'cart': {
           const V = this.T.vehicle || 'cart';
-          this.vx = f * (V === 'bike' ? 5.2 : V === 'moped' ? 4.4 : V === 'board' ? 4.8 : 3.9); this.vy = 0; this.move(); G.hits(this, this.atk);
+          this.vx = f * (V === 'bike' ? 5.2 : V === 'moped' ? 4.4 : V === 'board' ? 4.8 : V === 'mtb' ? 5.0 : 3.9); this.vy = 0; this.move(); G.hits(this, this.atk);
           if (this.t % 5 === 0) Y.Audio.sfx('tick');
           if (V !== 'cart' && this.t % 4 === 0) G.dust(this.x - f * 18, this.y, true);
           const b = G.bounds();
           if (this.t > 70 || this.x < b.l + 14 || this.x > b.r - 14) {
             this.set('recover'); this.vx = 0; Y.Audio.sfx('crash');
-            G.debris(this.x + f * 20, this.y, 10, V === 'moped' ? ['#e8e4d8', '#1e8a3a', '#c02424'] : V === 'board' ? ['#c8a060', '#2a2a2a', '#40c0c0'] : V === 'bike' ? ['#1a1a1a', '#c8ccd2', '#c02020'] : ['#c8ccd2', '#9aa0a8', '#e83030'], 8);
+            G.debris(this.x + f * 20, this.y, 10, V === 'moped' ? ['#e8e4d8', '#1e8a3a', '#c02424'] : V === 'board' ? ['#c8a060', '#2a2a2a', '#40c0c0'] : V === 'mtb' ? ['#5a3a1e', '#e0ff30', '#2a2a2a'] : V === 'bike' ? ['#1a1a1a', '#c8ccd2', '#c02020'] : ['#c8ccd2', '#9aa0a8', '#e83030'], 8);
           }
           break;
         }
@@ -963,6 +1004,8 @@
       if (M.flood && Math.random() < M.flood) return go('floodWind', 200, 280);
       if (M.brine && dx > 50 && Math.random() < M.brine) return go('brineWind', 170, 250);
       if (M.sonic && dx > 60 && Math.random() < M.sonic) return go('sonicWind', 150, 230);
+      if (M.drop && Math.random() < M.drop) return go('dropWind', 170, 250);
+      if (M.volley && dx > 60 && Math.random() < M.volley) return go('volleyWind', 140, 210);
       if (M.slam && Math.random() < M.slam) return go('slamWind', 160, 240);
     }
     chooseAttack(G) { this.comboStep = 0; this.startAtk(G, Y.EATK[this.cfg.combo[0]]); }
@@ -1037,7 +1080,7 @@
           break;
         case 'sonicWind': // Keytar Kenny shreds a sonic wave along the floor (jump it!)
           this.facing = sign(p.x - this.x) || f;
-          if (this.t === 1) G.bubble(this, choice(['SHRED!', 'FEEL THE SYNTH!']), 50);
+          if (this.t === 1) G.bubble(this, choice(C.sonicLines || ['SHRED!', 'FEEL THE SYNTH!']), 50);
           if (this.t % 4 === 0) Y.Audio.sfx('tick');
           {
             const waves = this.hp < this.maxHp * 0.5 ? [22, 40, 58] : [22, 44];
@@ -1158,6 +1201,34 @@
           if (this.t >= at[at.length - 1] + 16) { this.set('idle'); this.cool = 22; }
           break;
         }
+        case 'dropWind': { // things come down from the racks / the canopy / the crate stacks — watch the shadows!
+          this.facing = sign(p.x - this.x) || f;
+          this.tint = this.t % 6 < 3 ? '#ffe0a0' : null;
+          if (this.t === 1) G.bubble(this, choice(C.dropLines || ['LOOK OUT BELOW!']), 60);
+          if (this.t === 14) { Y.Audio.sfx('crash'); G.shakeIt(5); }
+          const enr = this.hp < this.maxHp * 0.5, at = enr ? [14, 20, 26, 32, 38] : [14, 22, 30], i = at.indexOf(this.t);
+          if (i >= 0) {
+            const types = C.dropTypes || ['crate'], b = G.bounds();
+            const tx = clamp(i === 0 ? p.x : p.x + rand(-90, 90), b.l + 16, b.r - 16), ty = clamp(i === 0 ? p.y : p.y + rand(-26, 26), Y.FLOOR_TOP + 4, Y.FLOOR_BOT - 4);
+            G.spawnProj({ kind: 'drop', wtype: types[i % types.length], x: tx, y: ty, z: 280, delay: 34, team: 'enemy', pierce: true, life: 400, depth: 9,
+              atk: A({ dmg: 13, kd: true, kb: 2.6, lift: 3.6, sfx: 'crash', hs: 6 }) });
+          }
+          if (this.t >= at[at.length - 1] + 20) { this.set('idle'); this.cool = 25; }
+          break;
+        }
+        case 'volleyWind': { // Vinyl Vic flings fans of records like frisbees
+          this.facing = sign(p.x - this.x) || f;
+          if (this.t === 1) G.bubble(this, choice(C.volleyLines || ['SPIN THIS!']), 50);
+          const enr = this.hp < this.maxHp * 0.5, at = enr ? [16, 32, 48] : [18, 38];
+          if (at.includes(this.t)) {
+            Y.Audio.sfx('throw');
+            const fan = enr ? [-24, -12, 0, 12, 24] : [-16, 0, 16];
+            for (const oy of fan) G.spawnProj({ kind: 'weapon', wtype: C.volleyType || 'record', x: this.x + this.facing * 18, y: this.y, z: 36, vx: this.facing * 4.6, vy: oy / 46,
+              team: 'enemy', spin: true, trail: 'rgba(200,180,255,0.3)', atk: A({ dmg: 9, stun: 22, sfx: 'slash', hs: 4 }) });
+          }
+          if (this.t >= at[at.length - 1] + 16) { this.set('idle'); this.cool = 22; }
+          break;
+        }
         case 'summon':
           if (this.t === 8) { G.bubble(this, C.summonLine, 90); Y.Audio.sfx('roar'); }
           if (this.t === 30) {
@@ -1179,7 +1250,8 @@
         case 'summon': return P.whistle;
         case 'rollWind': return this.t < 20 ? P.pickup : P.throwRel;
         case 'sonicWind': return Object.assign(Y.copyPose(P.taunt), { ra2: 2.9 + Math.sin(this.t * 0.9) * 0.25, lean: -0.15 });
-        case 'tossWind': case 'brineWind': return (this.t % 10) < 5 ? P.throwWind : P.throwRel;
+        case 'tossWind': case 'brineWind': case 'volleyWind': return (this.t % 10) < 5 ? P.throwWind : P.throwRel;
+        case 'dropWind': return this.t < 12 ? P.swingWind : (this.t < 18 ? P.upper : Object.assign(Y.copyPose(P.taunt), { la1: -2.6, ra1: -2.6, la2: 0.3, ra2: 0.3, head: -0.25 }));
         case 'rivetWind': return this.shot === 'golfball' ? ((this.t % 10) < 6 ? P.swingWind : P.swing) : ((this.t % 10) < 5 ? P.throwWind : P.throwRel);
         case 'floodWind': return this.t < 26 ? P.crouch : P.upper;
         case 'dirtWind': return (this.t % 16) < 10 ? P.swingWind : P.swing;
@@ -1269,7 +1341,28 @@
       ctx.fillStyle = '#8a8a90'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.45, 0, 7); ctx.fill();
       const a = moving ? t * 0.6 : 0; ctx.fillStyle = '#d8d8e0'; ctx.fillRect(cx + Math.cos(a) * r * 0.6 - 0.5, cy + Math.sin(a) * r * 0.6 - 0.5, 1.5, 1.5);
     };
-    if (V === 'board') { // skateboard deck with griptape
+    if (V === 'mtb') { // full-suspension mountain bike, mud on the tires
+      const knob = (cx, cy) => {
+        ctx.fillStyle = '#141414'; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill();
+        ctx.fillStyle = '#3a3a3a'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.fill();
+        ctx.fillStyle = '#141414'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, 7); ctx.fill();
+        const a0 = moving ? t * 0.5 : 0;
+        ctx.fillStyle = '#c8ccd2'; for (let k = 0; k < 4; k++) { const a = a0 + k * 1.57; ctx.fillRect(cx + Math.cos(a) * 2.5 - 0.5, cy + Math.sin(a) * 2.5 - 0.5, 1, 1); }
+        ctx.fillStyle = '#6a4a2a'; for (let k = 0; k < 8; k++) { const a = a0 + k * 0.785; ctx.fillRect(cx + Math.cos(a) * 7 - 1, cy + Math.sin(a) * 7 - 1, 2, 2); }
+      };
+      knob(-16, -7); knob(17, -7);
+      ctx.lineCap = 'round'; ctx.strokeStyle = '#141414'; ctx.lineWidth = 3.4;
+      const tube = (pts) => { ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let k = 2; k < pts.length; k += 2) ctx.lineTo(pts[k], pts[k + 1]); ctx.stroke(); };
+      tube([-16, -7, -2, -10, 10, -24]); tube([-2, -10, -6, -23]); tube([-16, -7, -6, -19]); tube([-6, -19, 9, -21]); tube([10, -24, 17, -7]);
+      ctx.strokeStyle = '#e0ff30'; ctx.lineWidth = 2;
+      tube([-16, -7, -2, -10, 10, -24]); tube([-2, -10, -6, -23]); tube([-16, -7, -6, -19]); tube([-6, -19, 9, -21]);
+      ctx.strokeStyle = '#c8ccd2'; tube([11, -22, 17, -7]); ctx.strokeStyle = '#2a2a2a'; tube([10, -24, 12, -19]);
+      R('#e03020', -8, -18, 4, 3); // rear shock spring
+      R('#141414', -11, -26, 10, 3); R('#3a3a3a', -10, -26, 8, 1); // saddle
+      R('#141414', 9, -29, 2, 5); R('#141414', 6, -30, 9, 2); R('#e0ff30', 5, -30, 2, 2); // bars + grips
+      R('#9aa0a8', -4, -12, 4, 4); R('#141414', -6, -9, 8, 1); // crank & chainring
+      if (moving && (t >> 1) % 2) { ctx.fillStyle = 'rgba(120,90,50,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-26 - k * 4 - (t % 5), -4 - k * 3, 2, 2); }
+    } else if (V === 'board') { // skateboard deck with griptape
       wheel(-9, -2, 2); wheel(9, -2, 2);
       R('#1a1a1a', -14, -5, 28, 2); R('#c8a060', -14, -3, 28, 1); R('#40c0c0', -6, -3, 12, 1);
       R('#1a1a1a', -15, -6, 2, 1); R('#1a1a1a', 13, -6, 2, 1);
@@ -1404,6 +1497,40 @@
         ctx.fillStyle = '#c88a30'; ctx.fillRect(-11, -9, 22, 3); ctx.fillStyle = '#e0a848'; ctx.fillRect(-10, -9, 20, 1);
         ctx.fillStyle = '#e8c070'; ctx.fillRect(-6, -12, 12, 3); ctx.fillStyle = '#ffe0a0'; ctx.fillRect(-4, -12, 5, 1);
         break;
+      case 'donut': // pink box, a few left
+        ctx.fillStyle = '#f0a0c0'; ctx.fillRect(-9, -6, 18, 6); ctx.fillStyle = '#d07090'; ctx.fillRect(-9, -6, 18, 1);
+        for (let i = 0; i < 3; i++) { ctx.fillStyle = ['#c87a3a', '#f4a0c0', '#5a3018'][i]; ctx.beginPath(); ctx.arc(-5 + i * 5, -8, 2.6, 0, 7); ctx.fill(); ctx.fillStyle = '#f0d8b0'; ctx.fillRect(-5.5 + i * 5, -8.5, 1, 1); }
+        ctx.fillStyle = '#ffe060'; ctx.fillRect(-1, -10, 1, 1); ctx.fillStyle = '#60c0ff'; ctx.fillRect(1, -9, 1, 1);
+        break;
+      case 'hotdog':
+        ctx.fillStyle = '#e8b868'; ctx.beginPath(); ctx.ellipse(0, -5, 9, 3, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#b8482a'; ctx.beginPath(); ctx.ellipse(0, -7, 10, 2, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#f0d020'; for (let i = 0; i < 5; i++) ctx.fillRect(-7 + i * 3, -8 + (i % 2), 2, 1);
+        break;
+      case 'apple':
+        ctx.fillStyle = '#c02020'; ctx.beginPath(); ctx.arc(-1.5, -5, 4, 0, 7); ctx.arc(1.5, -5, 4, 0, 7); ctx.fill();
+        ctx.fillStyle = '#ff6060'; ctx.fillRect(-3, -7, 2, 2); ctx.fillStyle = '#4a2a10'; ctx.fillRect(0, -11, 1, 3); ctx.fillStyle = '#3a8a2a'; ctx.fillRect(1, -11, 3, 2);
+        break;
+      case 'trailmix': // zip bag of gorp
+        ctx.fillStyle = 'rgba(230,240,250,0.85)'; ctx.fillRect(-6, -13, 12, 13); ctx.fillStyle = '#3a6ac0'; ctx.fillRect(-6, -13, 12, 2);
+        for (let i = 0; i < 12; i++) { ctx.fillStyle = ['#a86a30', '#e8c070', '#c02020', '#3a6ac0', '#5a3018'][i % 5]; ctx.fillRect(-5 + (i * 7) % 10, -9 + Math.floor(i / 4) * 3, 2, 2); }
+        break;
+      case 'pbj': // sandwich in waxed paper
+        ctx.fillStyle = '#f0ece0'; ctx.fillRect(-9, -4, 18, 4);
+        ctx.fillStyle = '#e8c890'; ctx.beginPath(); ctx.moveTo(-8, -4); ctx.lineTo(8, -4); ctx.lineTo(0, -13); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#7a2a5a'; ctx.fillRect(-5, -6, 10, 1); ctx.fillStyle = '#b07a3a'; ctx.fillRect(-6, -5, 12, 1);
+        break;
+      case 'pizza': // a big floppy slice
+        ctx.fillStyle = '#c8843a'; ctx.beginPath(); ctx.moveTo(-10, -9); ctx.lineTo(10, -9); ctx.lineTo(0, -1); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f4d060'; ctx.beginPath(); ctx.moveTo(-8, -8); ctx.lineTo(8, -8); ctx.lineTo(0, -2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#b02a1a'; ctx.fillRect(-4, -7, 2, 2); ctx.fillRect(2, -7, 2, 2); ctx.fillRect(-1, -5, 2, 2);
+        ctx.fillStyle = '#a86020'; ctx.fillRect(-10, -10, 20, 2);
+        break;
+      case 'pop': // glass bottle of pop
+        ctx.fillStyle = '#7a3a12'; ctx.fillRect(-2, -12, 4, 12); ctx.fillRect(-1, -15, 2, 3);
+        ctx.fillStyle = '#e8e0c0'; ctx.fillRect(-2, -8, 4, 3); ctx.fillStyle = '#c02020'; ctx.fillRect(-1, -16, 2, 1);
+        ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(-1, -11, 1, 3);
+        break;
       case 'towel':
         ctx.fillStyle = '#ffcc1a'; ctx.fillRect(-8, -7, 16, 7); ctx.fillStyle = '#c99a00'; ctx.fillRect(-8, -3, 16, 1);
         Y.text(ctx, '1UP', 0, -17 - (t >> 3) % 2, '#ffcc1a', 1, 'center');
@@ -1415,7 +1542,7 @@
   class Prop {
     constructor(type, x, y, drop) {
       this.type = type; this.x = x; this.y = y; this.z = 0; this.drop = drop; this.team = 'prop';
-      this.hp = type === 'crate' || type === 'keg' || type === 'amp' || type === 'toolbox' ? 2 : 1; this.flash = 0; this.shk = 0; this.remove = false; this.state = 'idle';
+      this.hp = type === 'crate' || type === 'keg' || type === 'amp' || type === 'toolbox' || type === 'toilet' || type === 'bin' || type === 'stump' ? 2 : 1; this.flash = 0; this.shk = 0; this.remove = false; this.state = 'idle';
       this.h = 40; this.w = type === 'crate' ? 12 : 9; // tall hit area so punches connect
     }
     hittable() { return !this.remove; }
@@ -1427,7 +1554,8 @@
       this.remove = true; Y.Audio.sfx(this.type === 'trash' ? 'clang' : 'break');
       const cols = { trash: ['#8a9098', '#6a7078', '#c8ccd0'], news: ['#2a5ab0', '#e8e8e8', '#1a3a80'], crate: ['#a8743a', '#8a5a28', '#c89050'], barrel: ['#ff6a10', '#f4f4f4'],
         produce: ['#a8743a', '#d82a1a', '#3a9a2a'], icebox: ['#2a6aa0', '#e8f4ff', '#8fb0c4'], keg: ['#9aa2aa', '#c8d0d8', '#e0a020'], amp: ['#1a1a1a', '#c8b070', '#3a3a3a'],
-        planter: ['#a8a090', '#c02424', '#3a8a3a', '#5a3a1e'], toolbox: ['#c02424', '#9aa0a8', '#2a2a2a'], urn: ['#6a6a62', '#8a8a80', '#5a3a1e', '#a03060'] }[this.type];
+        planter: ['#a8a090', '#c02424', '#3a8a3a', '#5a3a1e'], toolbox: ['#c02424', '#9aa0a8', '#2a2a2a'], urn: ['#6a6a62', '#8a8a80', '#5a3a1e', '#a03060'],
+        toilet: ['#f4f4f0', '#e8b0c0', '#c8ccd2'], bin: ['#8a5a30', '#141418', '#e04020', '#40a0e0'], stump: ['#5a3a20', '#c89a60', '#4a7a3a'] }[this.type];
       G.debris(this.x, this.y, 12, cols, 12);
       if (this.type === 'trash') G.debris(this.x, this.y, 10, ['#e8e0c0', '#7a6a50', '#4a8a3a'], 6);
       if (this.drop) G.dropItem(this.drop[0], this.drop[1], this.x, this.y + 2, null, 12);
@@ -1484,11 +1612,64 @@
           R('#a01818', -11, -12, 22, 12); R('#c02424', -10, -11, 20, 3); R('#7a1010', -11, -3, 22, 2);
           R('#2a2a2a', -4, -16, 8, 2); R('#2a2a2a', -5, -16, 1, 4); R('#2a2a2a', 4, -16, 1, 4); R('#c8ccd2', -1, -9, 2, 2);
           break;
+        case 'toilet': // a pink salvage toilet with a price tag
+          R('#5a3a44', -7, -26, 14, 11); R('#e8b0c0', -6, -25, 12, 9); R('#f4d0dc', -5, -24, 4, 1); R('#5a3a44', -7, -27, 14, 2);
+          R('#5a3a44', -9, -16, 18, 6); R('#e8b0c0', -8, -15, 16, 4); R('#5a3a44', -4, -10, 8, 10); R('#e8b0c0', -3, -10, 6, 9);
+          R('#f4f4f0', 5, -22, 6, 4); R('#1a1a1a', 6, -21, 4, 1); R('#c8a050', 4, -23, 1, 2);
+          break;
+        case 'bin': // wooden record bin stuffed with LPs
+          R('#5a3a1a', -12, -18, 24, 18); R('#8a5a30', -11, -17, 22, 16); R('#6a4220', -11, -10, 22, 1);
+          for (let k = -10; k < 11; k += 2) R(['#141418', '#c03020', '#2a5aa0', '#e8c040', '#3a8a3a'][(k + 10) % 5], k, -23 + ((k * 7) & 1), 2, 6);
+          R('#f4f0e0', -4, -26, 8, 4); R('#1a1a1a', -3, -25, 6, 1);
+          break;
+        case 'stump': // cut stump with rings, moss on the side
+          R('#3a2414', -10, -12, 20, 12); R('#5a3a20', -9, -12, 18, 12); R('#4a3018', -5, -11, 1, 11); R('#4a3018', 4, -11, 1, 11);
+          ctx.fillStyle = C('#c89a60'); ctx.beginPath(); ctx.ellipse(x, y - 13, 10, 3, 0, 0, 7); ctx.fill();
+          ctx.strokeStyle = C('#9a6a38'); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.ellipse(x, y - 13, 6, 1.8, 0, 0, 7); ctx.stroke();
+          R('#4a7a3a', -10, -8, 3, 7); R('#5a8a3a', -11, -4, 3, 4);
+          break;
         case 'amp': // guitar amp
           R('#1a1a1a', -10, -22, 20, 22); R('#3a3a3a', -8, -16, 16, 14); R('#c8b070', -9, -21, 18, 3);
           for (let i = 0; i < 4; i++) R('#2a2a2a', -8, -14 + i * 3, 16, 1);
           break;
       }
+    }
+  }
+
+  // things that fall on yinz' heads (origin: bottom centre)
+  function drawDropShape(g, type) {
+    const R = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(a, b, w, h); };
+    switch (type) {
+      case 'door': // salvaged six-panel door, falling flat-ish
+        R('#2a1a0c', -9, -36, 18, 36); R('#a8743a', -8, -35, 16, 34);
+        for (const yy of [-32, -21, -10]) { R('#8a5a28', -6, yy, 5, 8); R('#8a5a28', 1, yy, 5, 8); R('#c89050', -6, yy, 5, 1); R('#c89050', 1, yy, 5, 1); }
+        R('#e0c040', 5, -18, 2, 2); break;
+      case 'toilet': // a whole toilet, avocado green
+        R('#2a3a1a', -8, -26, 13, 12); R('#9aa858', -7, -25, 11, 10); R('#b8c878', -6, -24, 4, 1);
+        R('#2a3a1a', -9, -15, 19, 6); R('#9aa858', -8, -14, 17, 4); R('#2a3a1a', -4, -9, 9, 9); R('#9aa858', -3, -9, 7, 8); R('#7a8840', -3, -3, 7, 1); break;
+      case 'sink': // pedestal sink
+        R('#5a5a5a', -11, -24, 22, 7); R('#f0ece4', -10, -23, 20, 5); R('#c8c4bc', -8, -22, 16, 1);
+        R('#9aa0a8', -1, -27, 2, 4); R('#c8ccd2', -3, -28, 6, 1);
+        R('#5a5a5a', -4, -18, 8, 18); R('#f0ece4', -3, -18, 6, 17); R('#c8c4bc', -3, -2, 6, 2); break;
+      case 'branch': // big limb with leaves
+        g.strokeStyle = '#3a2414'; g.lineWidth = 4; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(-18, -4); g.lineTo(16, -10); g.moveTo(0, -7); g.lineTo(8, -20); g.moveTo(-8, -5); g.lineTo(-12, -16); g.stroke();
+        g.strokeStyle = '#5a3a20'; g.lineWidth = 2; g.beginPath(); g.moveTo(-18, -5); g.lineTo(16, -11); g.stroke();
+        for (const [a, b] of [[16, -12], [8, -22], [-12, -18], [-2, -12], [12, -16]]) { g.fillStyle = '#2e5a22'; g.beginPath(); g.arc(a, b, 5, 0, 7); g.fill(); g.fillStyle = '#4a7a2e'; g.beginPath(); g.arc(a - 1, b - 1, 3, 0, 7); g.fill(); }
+        break;
+      case 'rock': // mossy chunk of sandstone off the ravine wall
+        g.fillStyle = '#4a4a44'; g.beginPath(); g.moveTo(-11, 0); g.lineTo(-12, -9); g.lineTo(-5, -16); g.lineTo(6, -15); g.lineTo(12, -7); g.lineTo(10, 0); g.closePath(); g.fill();
+        g.fillStyle = '#7a7468'; g.beginPath(); g.moveTo(-9, -2); g.lineTo(-10, -9); g.lineTo(-4, -14); g.lineTo(5, -13); g.lineTo(9, -7); g.lineTo(7, -2); g.closePath(); g.fill();
+        R('#4a7a3a', -6, -15, 9, 2); R('#5a8a3a', -4, -16, 5, 1); R('#9a9488', -5, -11, 4, 1); break;
+      case 'crate': // milk crate full of records
+        R('#1a1a1a', -10, -18, 20, 18); R('#d0a020', -9, -17, 18, 16);
+        for (let k = -7; k < 9; k += 4) R('#a07a10', k, -14, 2, 12);
+        for (let k = -8; k < 9; k += 2) R(k % 4 ? '#141418' : '#2a2a30', k, -22, 2, 6);
+        R('#e04020', -3, -23, 4, 2); R('#40a0e0', 4, -22, 3, 1); break;
+      case 'speaker': // PA speaker cabinet
+        R('#0c0c0c', -11, -30, 22, 30); R('#2a2a2a', -10, -29, 20, 28);
+        g.fillStyle = '#141414'; g.beginPath(); g.arc(0, -10, 7, 0, 7); g.fill(); g.fillStyle = '#4a4a4a'; g.beginPath(); g.arc(0, -10, 3, 0, 7); g.fill();
+        g.fillStyle = '#141414'; g.beginPath(); g.arc(0, -24, 3, 0, 7); g.fill(); R('#c8b070', -10, -29, 20, 1); break;
     }
   }
 
@@ -1498,10 +1679,28 @@
       Object.assign(this, { x: 0, y: 0, z: 30, vx: 0, vy: 0, vz: 0, grav: 0, life: 220, t: 0, remove: false, depth: 10, pierce: false, rot: 0 }, o);
       this.hit = new Set();
       this.w = 6; this.h = 6;
+      if (this.wave) this.z0 = this.z;
+    }
+    updateDrop(G) { // a falling door / toilet / branch / crate: shadow first, then it comes down
+      if (this.t < this.delay) { if (this.t === this.delay - 12) Y.Audio.sfx('whoosh'); return; }
+      this.vz -= 0.5; this.z += this.vz;
+      const p = G.player;
+      if (this.z < 44 && !this.hit.has(p) && p.hittable() && Math.abs(p.x - this.x) < 15 && Math.abs(p.y - this.y) < this.depth && p.z < this.z + 10) {
+        this.hit.add(p); p.takeHit(this.atk, this, sign(p.x - this.x) || 1, G);
+      }
+      if (this.z <= 0) {
+        this.remove = true; G.shakeIt(5); Y.Audio.sfx(this.wtype === 'branch' || this.wtype === 'rock' ? 'thud' : 'crash'); G.dust(this.x - 10, this.y); G.dust(this.x + 10, this.y);
+        const cols = { door: ['#8a5a30', '#c8a070', '#e8e0d0'], toilet: ['#f4f4f0', '#c8ccd2', '#a8d0e0'], sink: ['#e8e4dc', '#c8ccd2', '#9aa0a8'], branch: ['#4a3020', '#3a6a2a', '#6a8a3a'],
+          rock: ['#7a7a70', '#5a5a52', '#4a6a3a'], crate: ['#d0a020', '#1a1a1a', '#e04020'], speaker: ['#1a1a1a', '#3a3a3a', '#c8b070'] }[this.wtype] || ['#9aa0a8', '#555555'];
+        G.debris(this.x, this.y, 4, cols, 14);
+        if (this.wtype === 'crate') for (let k = 0; k < 3; k++) G.spawnProj({ kind: 'weapon', wtype: 'record', x: this.x, y: this.y, z: 6, vx: rand(-2.5, 2.5), vy: rand(-0.6, 0.6), vz: rand(1.5, 2.6), grav: 0.2, team: 'none', spin: true, life: 60 });
+      }
     }
     update(G) {
       this.t++;
+      if (this.kind === 'drop') { this.updateDrop(G); return; }
       this.x += this.vx; this.y += this.vy; this.vz -= this.grav; this.z += this.vz;
+      if (this.wave) this.z = this.z0 + Math.sin(this.t * 0.2) * 7;
       if (this.spin) this.rot += 0.35 * sign(this.vx);
       const ground = this.kind === 'shock' || this.kind === 'roll' || this.kind === 'sonic' || this.kind === 'puddle' || this.kind === 'foam';
       if (!ground && this.z <= 0) { this.z = 0; this.land(G); return; }
@@ -1509,7 +1708,7 @@
       if (this.kind === 'shock' && this.t % 4 === 0) G.dust(this.x, this.y, true);
       if (this.kind === 'roll' && this.t % 8 === 0) G.dust(this.x - sign(this.vx) * 6, this.y, true);
       if (this.kind === 'foam' && this.t % 3 === 0) G.debris(this.x + rand(-6, 6), this.y + rand(-this.depth, this.depth), 4, ['#fff8e0', '#f0c040', '#e8a020'], 1);
-      const targets = this.team === 'enemy' ? [G.player] : G.enemies.concat(G.props);
+      const targets = this.team === 'enemy' ? [G.player] : this.team === 'none' ? [] : G.enemies.concat(G.props);
       for (const t of targets) {
         if (this.hit.has(t) || !t.hittable()) continue;
         if (Math.abs(t.x - this.x) < t.w + 7 && Math.abs(t.y - this.y) < this.depth && this.z >= t.z - 6 && this.z <= t.z + t.h) {
@@ -1528,6 +1727,11 @@
       if (this.wtype === 'growler' || this.wtype === 'jar') { Y.Audio.sfx('glass'); G.debris(this.x, this.y, this.z, this.wtype === 'jar' ? ['#c8f0d0', '#4a7a2a', '#e8f4e8'] : ['#5a2e0e', '#f0c040', '#fff8e0'], 10); return; }
       if (this.wtype === 'plate') { Y.Audio.sfx('glass'); G.debris(this.x, this.y, this.z, ['#f4f4f0', '#3a5aa8', '#e0c060'], 10); return; }
       if (this.wtype === 'golfball') { Y.Audio.sfx('thwack'); G.debris(this.x, this.y, this.z, ['#f8f8f8', '#c8c8d0'], 3); return; }
+      if (this.wtype === 'record') { Y.Audio.sfx('break'); G.debris(this.x, this.y, this.z, ['#121214', '#2e2e34', '#e04020'], 8); return; }
+      if (this.wtype === 'note') { G.debris(this.x, this.y, this.z, ['#141418', '#ffe060', '#ff80c0'], 5); return; }
+      if (this.wtype === 'nail') { Y.Audio.sfx('clang'); G.debris(this.x, this.y, this.z, ['#c8ccd4', '#8a8e96'], 3); return; }
+      if (this.wtype === 'pinecone') { G.debris(this.x, this.y, this.z, ['#6a4a2a', '#8a6a3a', '#4a3020'], 5); return; }
+      if (this.wtype === 'toiletseat') { Y.Audio.sfx('bong'); G.debris(this.x, this.y, this.z, ['#f4f4f0', '#c8ccd2'], 5); }
       if (this.wtype === 'bottle') { Y.Audio.sfx('glass'); G.debris(this.x, this.y, this.z, ['#6b3a12', '#a86a30', '#e8d6a0'], 10); }
       else if (this.wtype === 'pitcher') { Y.Audio.sfx('glass'); G.debris(this.x, this.y, this.z, ['#d8e0e8', '#e0a020', '#fffbe8'], 12); }
       else if (this.wtype === 'can') { Y.Audio.sfx('clang'); G.debris(this.x, this.y, this.z, ['#c8ccd4', '#c02030', '#f0e0a0'], 6); }
@@ -1548,6 +1752,12 @@
     }
     drawShadow(ctx, cam) {
       if (this.kind === 'shock' || this.kind === 'sonic' || this.kind === 'puddle' || this.kind === 'foam') return;
+      if (this.kind === 'drop') { // growing shadow + a pulsing warning ring
+        const k = clamp(1 - this.z / 280, 0, 1), sx = Math.round(this.x - cam), sy = Math.round(this.y), rw = 6 + k * 12;
+        ctx.fillStyle = 'rgba(0,0,0,' + (0.15 + k * 0.3) + ')'; ctx.beginPath(); ctx.ellipse(sx, sy, rw, rw * 0.3, 0, 0, 7); ctx.fill();
+        if ((this.t >> 2) % 2 === 0) { ctx.strokeStyle = 'rgba(255,70,40,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(sx, sy, 17, 5, 0, 0, 7); ctx.stroke(); }
+        return;
+      }
       ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(Math.round(this.x - cam), Math.round(this.y), 6, 2, 0, 0, 7); ctx.fill();
     }
     draw(ctx, cam, G) {
@@ -1600,8 +1810,13 @@
         }
         ctx.restore(); return;
       }
+      if (this.kind === 'drop') {
+        if (this.t < this.delay - 2) return;
+        ctx.save(); ctx.translate(Math.round(sx), Math.round(sy)); ctx.rotate(Math.sin(this.t * 0.3 + this.x) * 0.08);
+        drawDropShape(ctx, this.wtype); ctx.restore(); return;
+      }
       if (this.kind === 'roll') {
-        ctx.save(); ctx.translate(Math.round(sx), Math.round(sy - 7)); ctx.rotate(this.rot);
+        ctx.save(); ctx.translate(Math.round(sx), Math.round(sy - (this.wtype === 'log' ? 9 : 7))); ctx.rotate(this.rot);
         Y.drawWeaponShape(ctx, this.wtype || 'cheese');
         ctx.restore();
         return;

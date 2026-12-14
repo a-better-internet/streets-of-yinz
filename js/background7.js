@@ -90,11 +90,11 @@
       g.fillStyle = '#3a1e14'; g.beginPath(); g.arc(x + 11, y + 1, 13, Math.PI, 0); g.fill(); g.fillStyle = lit ? '#ffc870' : '#1e1a24'; g.beginPath(); g.arc(x + 11, y + 1, 11, Math.PI, 0); g.fill();
       R(g, '#3a1e14', x + 10, y - 10, 2, 42); R(g, '#3a1e14', x, y + 14, 22, 2);
     }
-    R(g, 'rgba(232,224,200,0.55)', x0 + 60, 24, 300, 14); Y.text(g, 'RIVERTOWN BREWING CO. EST 1888', x0 + 210, 28, '#5a2a1a', 1, 'center', null);
+    R(g, 'rgba(232,224,200,0.55)', x0 + 60, 24, 300, 14); Y.signText(g, 'RIVERTOWN BREWING CO.  EST. 1888', x0 + 60, 24, 300, 14, { face: 'serif', col: '#5a2a1a', max: 11 });
     // loading dock with roll-up doors and stacked kegs
     for (let k = 0; k < 3; k++) { const dx = x0 + 420 + k * 120; R(g, '#5a5a62', dx, 120, 80, BASE_Y - 120); for (let y = 122; y < BASE_Y; y += 5) R(g, '#4a4a52', dx, y, 80, 1); R(g, '#ffc020', dx, 116, 80, 4); for (let s = 0; s < 80; s += 10) R(g, '#1a1a1a', dx + s, 116, 5, 4); }
     for (let k = 0; k < 9; k++) { const kx = x0 + 380 + (k % 5) * 14 + (k > 4 ? 7 : 0), ky = BASE_Y - 14 - (k > 4 ? 13 : 0); R(g, '#9aa0a8', kx, ky, 12, 14); R(g, '#c8ccd2', kx + 2, ky, 3, 14); R(g, '#6a7078', kx, ky + 3, 12, 1); R(g, '#6a7078', kx, ky + 10, 12, 1); }
-    R(g, '#e0a030', x0 + 300, 120, 60, 16); Y.text(g, 'TAPROOM', x0 + 330, 125, '#2a1a0a', 1, 'center', null);
+    R(g, '#e0a030', x0 + 300, 120, 60, 16); Y.signText(g, 'Taproom', x0 + 300, 120, 60, 16, { face: 'italic', col: '#2a1a0a', lower: true, max: 12 });
     R(g, '#2a1a10', x0 + 304, 138, 52, BASE_Y - 138); R(g, '#ffd890', x0 + 308, 142, 20, 20); R(g, '#ffd890', x0 + 332, 142, 20, 20);
   }
   function tanks(g, rnd, x, n) { // stainless fermenters behind the beer garden
@@ -118,7 +118,7 @@
       R(g, '#6a4a2a', tx - 6, BASE_Y - 6, 56, 2);
       R(g, '#3a3a3e', tx + 21, 120, 2, BASE_Y - 132); poly(g, ['#c02a2a', '#2a6a3a', '#e0a020', '#2a4a8a'][k], [tx - 4, 124, tx + 48, 124, tx + 22, 110]);
     }
-    R(g, '#2a2a2a', x0 + 10, 92, 110, 20); R(g, '#e0a030', x0 + 12, 94, 106, 16); Y.text(g, 'BEER GARDEN', x0 + 65, 98, '#2a1a0a', 1, 'center', null);
+    R(g, '#2a2a2a', x0 + 10, 92, 110, 20); R(g, '#e0a030', x0 + 12, 94, 106, 16); Y.signText(g, 'BEER GARDEN', x0 + 12, 94, 106, 16, { face: 'black', col: '#2a1a0a', max: 12 });
   }
   function rowhouse(g, rnd, x, w, col) { Y.BGU.rowhouse(g, rnd, x, w, col); }
   function lamp(g, x) { // plain cobra-head street light
@@ -141,17 +141,23 @@
     let x = 0;
     for (const [name, col, bg, fg, aw] of shops.slice(0, 3)) { SF(g, rnd, x, 150, { color: col, sign: name, signBg: bg, signFg: fg, awning: aw }); x += 156; }
     floodLine(g, 0, x - 6);
-    rowhouse(g, rnd, x, 90, '#6a4038'); x += 96;
+    Y.HOUSES.mill(g, rnd, x + 3, 84, { wallTop: 140 }); x += 96;
     for (const [name, col, bg, fg, aw] of shops.slice(3)) { SF(g, rnd, x, 150, { color: col, sign: name, signBg: bg, signFg: fg, awning: aw }); x += 156; }
     // the borough building + library
     stoneTex(g, rnd, x, 40, 230, BASE_Y - 40, '#8a8478'); grime(g, x, 40, 230, BASE_Y - 40, 0.3);
     R(g, '#6a6458', x - 4, 36, 238, 6); poly(g, '#7a7468', [x + 60, 36, x + 170, 36, x + 115, 16]);
     for (let k = 0; k < 4; k++) R(g, '#c8c0b0', x + 40 + k * 50, 70, 8, 90);
-    R(g, '#1e2a3a', x + 70, 50, 90, 12); Y.text(g, 'BOROUGH OF MILLVALE', x + 115, 53, '#e8e0c8', 1, 'center', null);
+    R(g, '#1e2a3a', x + 70, 50, 90, 12); Y.signText(g, 'BOROUGH OF MILLVALE', x + 70, 50, 90, 12, { face: 'serif', col: '#e8e0c8' });
     R(g, '#3a2a1a', x + 98, 110, 34, BASE_Y - 110); R(g, '#ffd890', x + 102, 114, 12, 18); R(g, '#ffd890', x + 116, 114, 12, 18);
     R(g, '#2a4a8a', x + 10, 140, 50, 12); Y.text(g, 'LIBRARY', x + 35, 143, '#ffffff', 1, 'center', null);
     x += 240;
-    for (let k = 0; x < RR_X - 80; k++) { rowhouse(g, rnd, x, 84, ['#5a3a30', '#6a4a3a', '#4a3a3a'][k % 3]); x += 90; }
+    // up the hill: frame houses perched on retaining walls, and the city steps
+    for (let k = 0; x < RR_X - 150; k++) {
+      if (k === 3) { Y.HOUSES.cityStep(g, rnd, x, 92, 'CITY STEPS'); x += 96; continue; }
+      const w = [84, 76, 90, 80, 74][k % 5];
+      Y.HOUSES.mill(g, rnd, x, w, { wallTop: 126 + ((k * 7) % 16), insul: k === 5 });
+      x += w + 4 + (k % 2) * 4;
+    }
     // railroad crossing + tracks
     crossing(g, RR_X - 50); crossing(g, RR_X + 60);
     // the creek bridge: stone parapet, the creek below in the gap
@@ -167,7 +173,7 @@
     g.fillStyle = mg; g.fillRect(RR_X + 110, 100, 280, BASE_Y - 110);
     for (let k = 0; k < 6; k++) { g.strokeStyle = ['#e8f4ff', '#60c0e0'][k % 2]; g.lineWidth = 2; g.beginPath(); for (let xx = 0; xx <= 280; xx += 8) g.lineTo(RR_X + 110 + xx, 136 + k * 7 + Math.sin(xx * 0.08 + k) * 3); g.stroke(); }
     poly(g, '#2a2a34', [RR_X + 160, 132, RR_X + 220, 104, RR_X + 280, 132]); poly(g, '#3a3a44', [RR_X + 240, 132, RR_X + 300, 112, RR_X + 360, 132]);
-    Y.text(g, 'THE BORO', RR_X + 250, 108, '#ffd060', 2, 'center', null);
+    Y.signText(g, 'the Boro', RR_X + 190, 102, 120, 18, { face: 'italic', lower: true, col: '#ffd060', shadow: '#1a2a4a', max: 14 });
     // string lights over the beer garden
     for (let k = 0; k < 6; k++) { const x0 = GARDEN_X + k * 140, x1 = x0 + 140; for (let i = 0; i <= 14; i++) { const tt = i / 14, px = x0 + (x1 - x0) * tt, py = 80 + 16 * 4 * tt * (1 - tt); R(g, '#2a2a2a', px, py, 1, 1); if (i % 2) { R(g, '#ffe8a0', px - 1, py + 1, 3, 3); glow(g, px, py + 2, 8, 'rgba(255,220,140,0.45)'); } } }
     // ---- ground: rain-slick sidewalk and street

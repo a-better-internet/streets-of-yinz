@@ -217,7 +217,7 @@
       head: { hair: 'slick', hairColor: '#b8b8b0', stache: true, stacheColor: '#b8b8b0', calm: true },
     },
     chip: {
-      scale: 1.0, bulk: 0.98, skin: '#f4c8a0', shirt: '#f4f4f0', vest: '#3a6a9a', sleeves: 'short', torso: 'vest',
+      scale: 1.0, bulk: 0.98, skin: '#f4c8a0', shirt: '#f4f4f0', vest: '#3a6a9a', vestStyle: 'sweater', sleeves: 'short', torso: 'vest',
       pants: '#d8cca0', shoes: '#f4f4f4', shoeSole: '#3a2a1a', gloves: '#f4f4f4',
       head: { hair: 'slick', hairColor: '#c8a060', hat: 'cap', hatColor: '#f4f4f4', capLogo: '#3a6a9a', shades: true },
     },
@@ -225,6 +225,67 @@
       scale: 1.55, bulk: 1.35, belly: 1.15, skin: '#ecc0a0', shirt: '#1a1418', coat: '#2a1a2e', fur: '#e8e0d0', inner: '#6a0e18',
       sleeves: 'long', sleeveColor: '#2a1a2e', pants: '#18181c', shoes: '#0c0c0c', torso: 'furcoat', chain: true, rings: true,
       head: { hair: 'slick', hairColor: '#e8e8e8', hat: 'tophat', stache: true, stacheColor: '#f0f0f0', glasses: true, cigar: true },
+    },
+    // ---- Construction Junction (salvage warehouse)
+    ruth: {
+      scale: 0.98, bulk: 0.95, skin: '#e8b898', shirt: '#3a6a8a', sleeves: 'long', torso: 'flannel', pants: '#5a6a8a', shoes: '#6a4a2a',
+      kneePatch: '#c8b088', gloves: '#e0c060',
+      head: { hair: 'ponytail', hairColor: '#8a4a2a', hat: 'bandana', hatColor: '#c02a2a', glasses: true, lipstick: true, earring: true },
+    },
+    larry: {
+      scale: 1.12, bulk: 1.3, belly: 0.8, skin: '#d8a078', shirt: '#c8302a', sleeves: 'long', torso: 'flannel', pants: '#2a3a5a', shoes: '#7a5020',
+      gloves: '#c8a050', belt: '#3a2410',
+      head: { hair: 'buzz', hairColor: '#6a4020', hat: 'beanie', hatColor: '#e07a10', beard: true, beardColor: '#7a4a20' },
+    },
+    phil: {
+      scale: 1.0, bulk: 1.0, skin: '#f0c8a8', shirt: '#e8e4d8', vest: '#d8ff30', sleeves: 'short', torso: 'vest', pants: '#c8b890', shoes: '#a87a40',
+      gloves: '#3a3a3a', tattoo: '#3a5a8a',
+      head: { hair: 'slick', hairColor: '#d8b060', hat: 'cap', hatColor: '#1a1a1a', backwards: true, shades: true, stubble: true },
+    },
+    dom: {
+      scale: 1.58, bulk: 1.5, belly: 1.15, skin: '#d89a74', shirt: '#7a7a72', vest: '#ff7a10', sleeves: 'short', torso: 'overalls',
+      pants: '#3a3a30', shoes: '#5a3a1a', gloves: '#c8a050', tattoo: '#2a4a2a',
+      head: { hair: 'bald', hairColor: '#3a2410', hat: 'hardhat', hatColor: '#ffd020', beard: true, beardColor: '#3a2a1a', glasses: true },
+    },
+    // ---- Frick Park
+    trina: {
+      scale: 0.96, bulk: 0.86, skin: '#c88a5a', shirt: '#ff5a8a', sleeves: 'none', torso: 'tank', shorts: true, pants: '#1a1a24',
+      shoes: '#40e0a0', shoeSole: '#f4f4f4',
+      head: { hair: 'ponytail', hairColor: '#2a1a10', hat: 'headband', hatColor: '#40e0a0', lashes: true, earring: true },
+    },
+    bob: {
+      scale: 1.0, bulk: 1.05, belly: 0.7, skin: '#f0c8a8', shirt: '#8a9a6a', vest: '#6a7a4a', vestStyle: 'pockets', sleeves: 'long', torso: 'vest', shorts: true,
+      pants: '#a89a70', shoes: '#6a4a2a', shoeSole: '#2a2a2a',
+      head: { hair: 'buzz', hairColor: '#b8b0a0', hat: 'bucket', hatColor: '#c8b888', glasses: true, beard: true, beardColor: '#c8c0b0' },
+    },
+    dustin: {
+      scale: 0.98, bulk: 0.92, skin: '#f0c0a0', shirt: '#2a2a3a', trim: '#e0ff30', sleeveStripe: '#e0ff30', sleeves: 'long', torso: 'jersey', shorts: true,
+      pants: '#3a3a44', shoes: '#1a1a1a', shoeSole: '#e0ff30', gloves: '#1a1a1a', kneePatch: '#1a1a1a',
+      head: { hair: 'long', hairColor: '#c8903a', hat: 'helmet', hatColor: '#e0ff30', shades: true, stubble: true },
+    },
+    hermit: {
+      scale: 1.56, bulk: 1.35, belly: 0.9, skin: '#d8a880', shirt: '#4a5a3a', coat: '#5a4a2e', fur: '#8a7a5a', inner: '#3a4a2a',
+      sleeves: 'long', sleeveColor: '#5a4a2e', pants: '#3a3020', shoes: '#2a1a0c', torso: 'longcoat', kneePatch: '#6a5a3a',
+      head: { hair: 'long', hairColor: '#c8c0b0', beard: true, beardColor: '#d8d0c0', hat: 'bucket', hatColor: '#4a5a2a', calm: true },
+    },
+    // ---- Jerry's Records
+    dave: {
+      scale: 1.0, bulk: 1.0, belly: 0.5, skin: '#e8b898', shirt: '#2a2a30', sleeves: 'short', torso: 'tank', pants: '#3a4a6a', shoes: '#c02020', shoeSole: '#f4f4f4',
+      tattoo: '#3a3a6a',
+      head: { hair: 'long', hairColor: '#3a2414', hat: 'beanie', hatColor: '#c87a20', glasses: true, beard: true, beardColor: '#3a2414' },
+    },
+    artie: {
+      scale: 1.04, bulk: 0.94, skin: '#f0d0b8', shirt: '#e8e0cc', vest: '#5a3a2a', vestStyle: 'sweater', sleeves: 'long', torso: 'vest', pants: '#2a2a2a', shoes: '#4a2a14',
+      head: { hair: 'slick', hairColor: '#7a7a7a', glasses: true, stache: true, stacheColor: '#7a7a7a', headphones: true, phonesColor: '#1a1a1a', phonesAccent: '#c8a050', calm: true },
+    },
+    pauline: {
+      scale: 1.0, bulk: 1.05, belly: 0.6, skin: '#f2c6a4', shirt: '#f4f0e8', vest: '#c02a2a', vestStyle: 'open', vestTrim: '#2a8a3a', sleeves: 'short', torso: 'vest', pants: '#2a4a8a', shoes: '#1a1a1a',
+      head: { hair: 'beehive', hairColor: '#e8c860', lipstick: true, lashes: true, earring: true },
+    },
+    vic: {
+      scale: 1.52, bulk: 1.3, belly: 1.0, skin: '#c88a60', shirt: '#e8c020', coat: '#5a2a7a', fur: '#e8e0f0', inner: '#141418',
+      sleeves: 'long', sleeveColor: '#5a2a7a', pants: '#1a1a1e', shoes: '#f4f4f4', shoeSole: '#c02020', torso: 'furcoat', chain: true, rings: true,
+      head: { hair: 'pomp', hairColor: '#1a1a1a', shades: true, stache: true, stacheColor: '#1a1a1a', headphones: true, phonesColor: '#c02020', phonesAccent: '#f4f4f4' },
     },
   };
 
@@ -259,6 +320,19 @@
     chain:   { name: 'TOW CHAIN',       dmg: 14, reach: 50, uses: 8,  dur: 30, active: [12, 17], kd: true, sfx: 'clang', throwDmg: 0 },
     golfclub: { name: 'GOLF DRIVER',    dmg: 14, reach: 44, uses: 8,  dur: 24, active: [9, 13], kd: true, sfx: 'thwack', throwDmg: 0 },
     plate:   { name: 'FINE CHINA',      dmg: 8,  reach: 22, uses: 2,  dur: 16, active: [5, 8], kd: false, stun: 18, sfx: 'thwack', throwDmg: 16, breakSfx: 'glass', shatter: true, multiThrow: true },
+    // Construction Junction
+    toiletseat: { name: 'TOILET SEAT',  dmg: 13, reach: 30, uses: 6,  dur: 24, active: [9, 13], kd: false, stun: 26, sfx: 'bong', throwDmg: 18 },
+    plunger: { name: 'PLUNGER',         dmg: 9,  reach: 40, uses: 9,  dur: 20, active: [7, 11], kd: false, stun: 26, sfx: 'thwack', throwDmg: 0, stab: true },
+    lumber:  { name: '2X4',             dmg: 16, reach: 46, uses: 6,  dur: 30, active: [12, 17], kd: true, sfx: 'thwack', throwDmg: 0, breakSfx: 'break' },
+    crowbar: { name: 'CROWBAR',         dmg: 14, reach: 38, uses: 10, dur: 24, active: [9, 13], kd: false, stun: 26, sfx: 'clang', throwDmg: 0 },
+    // Frick Park
+    branch:  { name: 'FALLEN BRANCH',   dmg: 12, reach: 48, uses: 5,  dur: 28, active: [11, 16], kd: true, sfx: 'thwack', throwDmg: 0, breakSfx: 'break' },
+    pinecone: { name: 'PINECONES',      dmg: 5,  reach: 22, uses: 4,  dur: 14, active: [4, 7], kd: false, stun: 14, sfx: 'thwack', throwDmg: 10, multiThrow: true },
+    // Jerry's Records
+    record:  { name: 'VINYL RECORDS',   dmg: 8,  reach: 26, uses: 5,  dur: 16, active: [5, 8], kd: false, stun: 20, sfx: 'slash', throwDmg: 16, multiThrow: true, shatter: true },
+    micstand: { name: 'MIC STAND',      dmg: 14, reach: 50, uses: 8,  dur: 28, active: [11, 16], kd: true, sfx: 'clang', throwDmg: 0 },
+    accordion: { name: 'ACCORDION',    dmg: 14, reach: 30, uses: 5,  dur: 28, active: [11, 16], kd: true, sfx: 'bong', throwDmg: 18 },
+    crate:   { name: 'MILK CRATE',      dmg: 17, reach: 32, uses: 3,  dur: 30, active: [12, 17], kd: true, sfx: 'crash', throwDmg: 20 },
   };
   Y.WEAPONS.bottle.shatter = true;
 
@@ -282,6 +356,13 @@
     fries: { name: 'FRIES W/ KETCHUP', heal: 30 },
     pancakes: { name: 'PANCAKE STACK', heal: 60 },
     coffee: { name: 'HOT COFFEE', heal: 15 },
+    donut: { name: 'DOZEN DONUTS', heal: 25 },
+    hotdog: { name: 'HOT DOG CART DOG', heal: 30 },
+    apple: { name: 'APPLE', heal: 12 },
+    trailmix: { name: 'TRAIL MIX', heal: 20 },
+    pbj: { name: 'PB&J', heal: 35 },
+    pizza: { name: 'SLICE O\' PIZZA', heal: 40 },
+    pop: { name: 'BOTTLE O\' POP', heal: 15 },
   };
 
   // ------------------------------------------------------------------ enemy roster
@@ -377,6 +458,33 @@
                 attacks: ['clubSwing'], weapon: 'golfclub', ranged: 'golfball', quips: ['FORE!', 'NICE SHOES. DID YOUR MOM BUY THEM?', 'MEMBERS ONLY, PAL'] },
     elder:    { name: 'OLD MAN JAGGERBUSH', style: 'elder', hp: 560, speed: 1.1, range: 42, aggr: 1, cool: [28, 64], score: 100000,
                 attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
+    // ---- Construction Junction
+    ruth:     { name: 'REHAB RUTH', style: 'ruth', hp: 40, speed: 1.1, range: 26, aggr: 0.3, cool: [50, 95], score: 750,
+                attacks: ['slap', 'punch'], ranged: 'toiletseat', keepAway: true, quips: ['I\'M FLIPPIN\' THIS HOUSE!', 'IT\'S ALL ORIGINAL!', 'AVOCADO IS COMIN\' BACK!'] },
+    larry:    { name: 'LUMBER LARRY', style: 'larry', hp: 58, speed: 0.85, range: 36, aggr: 0.5, cool: [60, 110], score: 800,
+                attacks: ['lumberSwing'], weapon: 'lumber', quips: ['MEASURE TWICE, PUNCH ONCE', 'TIMBERRR!', 'THAT\'S A GOOD PIECE A WOOD'] },
+    phil:     { name: 'FLIPPER PHIL', style: 'phil', hp: 42, speed: 1.15, range: 24, aggr: 0.4, cool: [45, 90], score: 750,
+                attacks: ['punch', 'kick'], weapon: 'nailgun', ranged: 'nail', combo: true, quips: ['OPEN CONCEPT, BABY!', 'SHIPLAP EVERYTHING!', 'NAILED IT!'] },
+    dom:      { name: 'DEMO DOM', style: 'dom', hp: 520, speed: 1.05, range: 40, aggr: 1, cool: [30, 70], score: 65000,
+                attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
+    // ---- Frick Park
+    trina:    { name: 'TRAIL RUNNER TRINA', style: 'trina', hp: 40, speed: 1.75, range: 22, aggr: 0.65, cool: [28, 60], score: 750,
+                attacks: ['punch', 'kick', 'kick'], dash: true, leap: true, quips: ['TEN K BEFORE WORK!', 'HILL REPEATS!', 'STRAVA OR IT DIDN\'T HAPPEN'] },
+    bob:      { name: 'BIRDER BOB', style: 'bob', hp: 42, speed: 1.0, range: 24, aggr: 0.3, cool: [50, 95], score: 750,
+                attacks: ['slap', 'punch'], ranged: 'pinecone', keepAway: true, quips: ['SHHH! A WARBLER!', 'YOU SCARED OFF THE TITMOUSE!', 'THAT\'S A LIFER!'] },
+    dustin:   { name: 'DOWNHILL DUSTIN', style: 'dustin', hp: 44, speed: 1.3, range: 24, aggr: 0.5, cool: [45, 85], score: 800,
+                attacks: ['punch', 'kick'], vehicle: 'mtb', quips: ['SEND IT!', 'BRAAAP!', 'TRAIL\'S TOO TECHY FER YA?'] },
+    hermit:   { name: 'THE HERMIT', style: 'hermit', hp: 540, speed: 1.05, range: 42, aggr: 1, cool: [30, 70], score: 70000,
+                attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
+    // ---- Jerry's Records
+    dave:     { name: 'CRATE DIGGER DAVE', style: 'dave', hp: 42, speed: 1.05, range: 24, aggr: 0.3, cool: [50, 95], score: 800,
+                attacks: ['punch', 'slap'], ranged: 'record', keepAway: true, quips: ['FIRST PRESSING!', 'IT SOUNDS WARMER, MAN', 'DEEP CUT!'] },
+    artie:    { name: 'AUDIOPHILE ARTIE', style: 'artie', hp: 50, speed: 0.95, range: 40, aggr: 0.5, cool: [50, 95], score: 850,
+                attacks: ['micSwing', 'micSwing', 'punch'], weapon: 'micstand', combo: true, quips: ['YOU CAN HEAR THE DIFFERENCE', 'MONO IS SUPERIOR', 'CHECK ONE-TWO'] },
+    pauline:  { name: 'POLKA PAULINE', style: 'pauline', hp: 46, speed: 1.0, range: 26, aggr: 0.45, cool: [50, 95], score: 800,
+                attacks: ['accordionBash', 'slap'], weapon: 'accordion', ranged: 'note', quips: ['IN HEAVEN THERE IS NO BEER!', 'OOM-PAH-PAH!', 'ROLL OUT THE BARREL, HON!'] },
+    vic:      { name: 'VINYL VIC', style: 'vic', hp: 560, speed: 1.1, range: 42, aggr: 1, cool: [28, 66], score: 80000,
+                attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
   };
 
   // ------------------------------------------------------------------ bosses
@@ -403,5 +511,17 @@
     elder: { weapon: 'golfclub', combo: ['bossJab', 'clubSwing', 'clubSwing', 'bossUpper'], moves: { drive: 0.45, cash: 0.4, spin: 0.35, charge: 0.35, slam: 0.3 }, chargeSpeed: 5.8,
       tossType: 'cashbag', tossLines: ['KEEP THE CHANGE!', 'MONEY TALKS, JAGOFF!'], spinAtk: 'clubSpin', spinLines: ['A GENTLEMAN\'S SWING!', 'FORE! FORE! FORE!'],
       summons: [['bertram', 'chip', 'pam'], ['stelko', 'bertram', 'chip', 'pam']], summonLine: 'BERTRAM! THE HIRED HELP!', dizzy: 40, portrait: 'elder', color: '#d0b060' },
+    dom: { weapon: 'crowbar', combo: ['bossJab', 'crowbarSwing', 'crowbarSwing', 'bossUpper'], moves: { drop: 0.45, toss: 0.4, roll: 0.35, charge: 0.3, slam: 0.25 }, chargeSpeed: 5.4,
+      dropTypes: ['door', 'toilet', 'sink'], dropLines: ['LOOK OUT BELOW!', 'EVERYTHING MUST GO!', 'CLEARANCE!'],
+      rollType: 'paintcan', rollLines: ['OOPS, ALL PAINT!', 'EGGSHELL WHITE!'], tossType: 'toiletseat', tossLines: ['TAKE A SEAT!', 'GOT A FLUSH FER YA!'],
+      summons: [['ruth', 'larry', 'phil'], ['larry', 'phil', 'ruth', 'terry']], summonLine: 'CREW! WE GOT A WALK-IN!', dizzy: 44, portrait: 'dom', color: '#ff8a20' },
+    hermit: { weapon: 'staff', combo: ['bossJab', 'staffSwing', 'staffSwing', 'bossUpper'], moves: { drop: 0.45, roll: 0.4, toss: 0.35, charge: 0.3, slam: 0.25 }, chargeSpeed: 5.2,
+      dropTypes: ['branch', 'branch', 'rock'], dropLines: ['THE FOREST PROVIDES!', 'TIMBER!', 'MIND THE CANOPY!'],
+      rollType: 'log', rollLines: ['LOG ROLL!', 'NATURE\'S BOWLING BALL!'], tossType: 'pinecone', tossLines: ['PINECONES!', 'SEED DISPERSAL!'],
+      summons: [['trina', 'bob', 'dustin'], ['dustin', 'trina', 'bob', 'raven']], summonLine: 'CREATURES OF THE GLEN!', dizzy: 44, portrait: 'hermit', color: '#80c060' },
+    vic: { weapon: 'micstand', combo: ['bossJab', 'micSwing', 'micSwing', 'bossUpper'], moves: { volley: 0.5, sonic: 0.35, drop: 0.3, charge: 0.3, slam: 0.25 }, chargeSpeed: 5.6, chargePose: 'slide',
+      volleyType: 'record', volleyLines: ['SPIN THIS!', 'B-SIDES!', 'NEW RELEASES!'], sonicLines: ['BASS DROP!', 'TURN IT UP!'],
+      dropTypes: ['crate', 'crate', 'speaker'], dropLines: ['CRATE DIG THIS!', 'STACKS ON STACKS!'],
+      summons: [['dave', 'artie', 'pauline'], ['pauline', 'dave', 'artie', 'hank']], summonLine: 'DROP THE NEEDLE, BOYS!', dizzy: 42, portrait: 'vic', color: '#c060ff' },
   };
 })(window.Y);

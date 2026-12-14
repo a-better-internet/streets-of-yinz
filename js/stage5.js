@@ -6,6 +6,7 @@
     name: 'ALLEGHENY CEMETERY',
     short: 'THE CEMETERY',
     subtitle: 'STAGE 5',
+    slope: [[1500, 2080, 0.2], [2920, 3420, -0.18]], // the winding cemetery lanes: down into the hollow, back up the hill
     theme: 'cemetery', length: 5200, music: 'cemetery', snow: false, swatch: '#3a4a7a',
     difficulty: { dmg: 1.1, hp: 1.1, speed: 1.05, aggr: 1.1, cool: 0.9, tokens: 2, tokensMany: 3, manyAt: 4, proj: 0.9, special: 0.9 },
     story: [

@@ -82,7 +82,7 @@
     R(g, Y.shade(col, 0.6), x, 98, w, 4);
     if (o.sign) {
       R(g, o.signBg || '#141414', x + 6, 104, w - 12, 13);
-      Y.text(g, o.sign, x + w / 2, 107, o.signFg || '#ffffff', 1, 'center', null);
+      Y.signText(g, o.sign, x + 6, 104, w - 12, 13, { face: o.font || Y.faceFor(o.sign), col: o.signFg || '#ffffff', max: 11 });
       if (o.neon) glow(g, x + w / 2, 110, w * 0.4, o.neon, 0.45);
     }
     const gy = 122;
@@ -230,9 +230,9 @@
     R(g, '#c8a040', x0, 24, x1 - x0, 4);
     for (let x = x0; x < x1; x += 16) poly(g, '#9a1a2a', [x, 28, x + 16, 28, x + 8, 36]);
     // banner
-    const bt = '80S DANCE PARTY', bw = Y.textWidth(bt, 2) + 20, bx = (x0 + x1) / 2 - bw / 2;
+    const bt = '80S DANCE PARTY', bw = 150, bx = (x0 + x1) / 2 - bw / 2;
     R(g, '#141414', bx - 1, 42, bw + 2, 22); R(g, '#ff40a0', bx, 43, bw, 20);
-    Y.text(g, bt, (x0 + x1) / 2, 47, '#ffffff', 2, 'center', null);
+    Y.signText(g, bt, bx, 43, bw, 20, { face: 'black', col: '#ffffff', shadow: '#7a1050', max: 15, pad: 6 });
     // the stage platform
     R(g, '#2a1a10', x0, 136, x1 - x0, 6); R(g, '#3a2414', x0, 142, x1 - x0, BASE_Y - 142); R(g, '#c8a040', x0, 136, x1 - x0, 1);
     for (let x = x0; x < x1; x += 20) R(g, '#2a1a10', x, 142, 1, BASE_Y - 142);
@@ -288,7 +288,7 @@
     R(g, '#3a3a40', 110, 264, 34, 2); R(g, '#8a8a90', 110, 296, 34, 2);
     // painted sign, worn
     R(g, '#1a1216', 6, 178, TW - 12, 58); R(g, '#e8d8b0', 8, 180, TW - 16, 1); R(g, '#e8d8b0', 8, 233, TW - 16, 1);
-    Y.text(g, "BELVEDERE'S", TW / 2, 188, '#f0e2c0', 2, 'center', null);
+    Y.signText(g, "Belvedere's", 10, 182, TW - 20, 24, { face: 'italic', lower: true, col: '#f0e2c0', shadow: '#000', max: 20 });
     Y.text(g, 'COLD BEER', TW / 2, 210, '#ffb612', 1, 'center', null);
     Y.text(g, 'LIVE MUSIC', TW / 2, 221, '#ffb612', 1, 'center', null);
     for (let i = 0; i < 260; i++) { const x = 6 + rnd() * (TW - 12), y = 178 + rnd() * 58; R(g, Y.shade('#6a2e24', 0.8 + rnd() * 0.3), x, y, 1 + (rnd() < 0.3), 1); }

@@ -3,7 +3,28 @@
 (function (Y) {
   const { W, H } = Y;
   const { clamp, rand, randi, choice, sign } = Y;
-  const STAGES = Y.STAGE_LIST = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3, Y.STAGE4, Y.STAGE5, Y.STAGE6, Y.STAGE7, Y.STAGE8, Y.STAGE9].filter(Boolean);
+  // A stage's `slope` is a list of [x0, x1, k] runs: between x0 and x1 the street turns, and the
+  // ground drops k pixels on screen for every pixel walked to the right (negative climbs).
+  const SLOPE_EXT = 150;
+  function makeSlope(segs) {
+    if (!segs || !segs.length) return null;
+    const P = []; let o = 0;
+    const run = (a, b, k) => { if (!P.length || P[P.length - 1][0] !== a) P.push([a, o]); o += k * (b - a); P.push([b, o]); };
+    for (const [a, b, k, ease] of segs) { // ease the bend in and out so corners read as curves
+      const e = Math.min(ease == null ? 110 : ease, (b - a) / 3), n = 5, st = e / n;
+      for (let i = 0; i < n; i++) run(a + i * st, a + (i + 1) * st, k * (i + 0.5) / n);
+      run(a + e, b - e, k);
+      for (let i = 0; i < n; i++) run(b - e + i * st, b - e + (i + 1) * st, k * (n - i - 0.5) / n);
+    }
+    const end = o;
+    const at = (x) => {
+      if (x <= P[0][0]) return 0;
+      for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const [x0, y0] = P[i - 1], [x1, y1] = P[i]; return x1 === x0 ? y1 : y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
+      return end;
+    };
+    return { P, at };
+  }
+  const STAGES = Y.STAGE_LIST = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3, Y.STAGE4, Y.STAGE5, Y.STAGE6, Y.STAGE7, Y.STAGE8, Y.STAGE9, Y.STAGE10, Y.STAGE11, Y.STAGE12].filter(Boolean);
   let curStage = 0;
   const STAGE = () => STAGES()[curStage];
   const bgCache = {};
@@ -29,7 +50,35 @@
       this.stageI = curStage = i;
       const S = STAGE();
       this.bg = getBg(S.theme);
+      this.slope = makeSlope(S.slope);
+      if (this.slope) this.bg.extend(SLOPE_EXT, S.below);
+      this.camY = 0;
       Y.DIFF = S.difficulty;
+    }
+    // ---- angled streets: how far the ground at world x sits below the flat floor, minus the camera
+    yoff(x) { return this.slope ? this.slope.at(x) - this.camY : 0; }
+    updateCamY() {
+      if (!this.slope) { this.camY = 0; return; }
+      const a = this.camX, b = this.camX + W, sl = this.slope;
+      let lo = Math.min(sl.at(a), sl.at(b)), hi = Math.max(sl.at(a), sl.at(b));
+      for (const [px, py] of sl.P) if (px > a && px < b) { lo = Math.min(lo, py); hi = Math.max(hi, py); }
+      // keep the whole walkable band on screen: its deepest edge above the bottom, its far edge below the HUD
+      const want = sl.at(this.camX + W / 2), minY = hi - 6, maxY = lo + 140;
+      this.camY = minY <= maxY ? clamp(want, minY, maxY) : (minY + maxY) / 2;
+    }
+    // screen-space pieces of the view, each with its own straight run of slope
+    slopeSegs(cx) {
+      const sl = this.slope, xs = [cx];
+      for (const [px] of sl.P) if (px > cx && px < cx + W) xs.push(px);
+      xs.push(cx + W);
+      const out = [];
+      for (let i = 0; i < xs.length - 1; i++) {
+        const x0 = xs[i], x1 = xs[i + 1];
+        if (x1 - x0 < 0.5) continue;
+        const d0 = sl.at(x0) - this.camY, d1 = sl.at(x1) - this.camY;
+        out.push({ a: x0 - cx, b: x1 - cx, d0, k: (d1 - d0) / (x1 - x0) });
+      }
+      return out;
     }
     stageMusic() { return STAGE().music || 'stage'; }
     resetStage() {
@@ -493,11 +542,13 @@
       const sx = this.shake ? rand(-this.shake, this.shake) : 0, sy = this.shake ? rand(-this.shake, this.shake) * 0.6 : 0;
       ctx.save(); ctx.translate(Math.round(sx), Math.round(sy));
       const cam = Math.round(this.camX);
+      this.updateCamY();
       this.bg.draw(ctx, cam, this.frame, this);
       const list = [].concat(this.props, this.items, this.enemies, [this.player], this.projs, this.stamp ? this.stamp.drawables() : []);
-      for (const e of list) e.drawShadow(ctx, cam);
+      const sl = !!this.slope, at = (e, f) => { if (!sl) { f(); return; } const d = Math.round(this.yoff(e.x)); ctx.save(); ctx.translate(0, d); f(); ctx.restore(); };
+      for (const e of list) at(e, () => e.drawShadow(ctx, cam));
       list.sort((a, b) => a.y - b.y);
-      for (const e of list) e.draw(ctx, cam, this);
+      for (const e of list) at(e, () => e.draw(ctx, cam, this));
       this.bg.drawFore(ctx, cam, this.frame, this);
       this.drawFx(ctx, cam);
       this.drawBubbles(ctx, cam);
@@ -523,6 +574,11 @@
     }
     drawFx(ctx, cam) {
       for (const f of this.fx) {
+        if (this.slope) { ctx.save(); ctx.translate(0, Math.round(this.yoff(f.x))); this.drawFx1(ctx, cam, f); ctx.restore(); } else this.drawFx1(ctx, cam, f);
+      }
+    }
+    drawFx1(ctx, cam, f) {
+      {
         const k = f.t / f.life;
         if (f.k === 'spark') {
           const x = f.x - cam, y = f.y - f.z, r = (f.big ? 16 : 10) * (0.5 + k);
@@ -541,7 +597,7 @@
           ctx.fillStyle = f.col; ctx.globalAlpha = Math.min(1, (1 - k) * 3);
           ctx.fillRect(Math.round(f.x - cam), Math.round(f.y - f.z), f.s, f.s); ctx.globalAlpha = 1;
         } else if (f.k === 'pop') {
-          if (k > 0.75 && (f.t >> 1) % 2) continue;
+          if (k > 0.75 && (f.t >> 1) % 2) return;
           Y.text(ctx, f.text, f.x - cam, f.y, f.col, f.sc, 'center');
         }
       }
@@ -549,7 +605,7 @@
     drawBubbles(ctx, cam) {
       for (const b of this.bubbles) {
         const e = b.ent, txt = b.text;
-        const w = Y.textWidth(txt, 1) + 8, x = clamp(Math.round(e.x - cam - w / 2), 2, W - w - 2), y = Math.round(e.y - e.z - e.h - 22);
+        const w = Y.textWidth(txt, 1) + 8, x = clamp(Math.round(e.x - cam - w / 2), 2, W - w - 2), y = Math.max(24, Math.round(e.y - e.z - e.h - 22 + this.yoff(e.x)));
         ctx.fillStyle = '#000000'; ctx.fillRect(x - 1, y - 1, w + 2, 13);
         ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, w, 11);
         ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(e.x - cam) - 2, y + 11, 4, 3); ctx.fillRect(Math.round(e.x - cam) - 1, y + 14, 2, 2);
@@ -615,7 +671,7 @@
         const a = Math.min(1, this.bannerT / 30);
         ctx.globalAlpha = a;
         Y.textOutline(ctx, STAGE().subtitle, W / 2, 78, '#ffffff', 2, 'center');
-        Y.textOutline(ctx, STAGE().name, W / 2, 96, '#ffb612', 4, 'center');
+        Y.textOutline(ctx, STAGE().name, W / 2, 96, '#ffb612', Y.fitScale(STAGE().name, 440, 3), 'center');
         ctx.globalAlpha = 1;
       }
       if (this.goT > 0 && !this.lock && (this.frame >> 4) % 2) {
@@ -648,18 +704,19 @@
         ['', 'BACK TO TITLE'],
       ];
       rows.forEach(([a, b], i) => {
-        const on = i === w.row, y = 80 + i * 22;
-        if (on) { ctx.fillStyle = 'rgba(255,182,18,0.16)'; ctx.fillRect(40, y - 5, W - 80, 17); }
+        const on = i === w.row, y = 70 + i * 19;
+        if (on) { ctx.fillStyle = 'rgba(255,182,18,0.16)'; ctx.fillRect(40, y - 4, W - 80, 15); }
         Y.text(ctx, a, 150, y, on ? '#ffb612' : '#9a9aa8', 1, 'right');
         Y.text(ctx, b, 166, y, on ? '#ffffff' : '#c8c8d8');
       });
       // stage preview strip
       STAGES().forEach((st, i) => {
-        const x = 75 + (i % 3) * 115, y = 158 + Math.floor(i / 3) * 26, on = i === w.stage;
+        const x = 22 + (i % 4) * 111, y = 150 + Math.floor(i / 4) * 26, on = i === w.stage;
         ctx.fillStyle = on ? '#ffb612' : '#3a3a4a'; ctx.fillRect(x - 2, y - 2, 104, 24);
         ctx.fillStyle = st.swatch || '#202030'; ctx.fillRect(x, y, 100, 20);
-        Y.text(ctx, st.subtitle, x + 50, y + 2, '#ffffff', 1, 'center');
-        Y.text(ctx, st.short || st.name, x + 50, y + 11, on ? '#ffb612' : '#c8c8d8', 1, 'center');
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x, y + 9, 100, 11);
+        Y.signText(ctx, st.subtitle, x, y + 1, 100, 9, { col: '#ffffff', padY: 1 });
+        Y.signText(ctx, st.short || st.name, x, y + 10, 100, 10, { col: on ? '#ffb612' : '#e8e8f0', padY: 1, wrap: false });
       });
       Y.text(ctx, 'UP/DOWN: ROW   LEFT/RIGHT: CHANGE   ENTER: GO!   K: BACK', W / 2, 240, '#9a9aa8', 1, 'center');
       if ((this.frame >> 4) % 2) Y.text(ctx, 'PRESS ENTER TO WARP', W / 2, 254, '#ffb612', 1, 'center');
@@ -672,11 +729,11 @@
         '',
         'BOTH JAGGERBUSHES, BIG SAL, KEYTAR KENNY,',
         'BOCCE VITO, GRAVEDIGGER GUS, BIG RUSTY,',
-        "BREWMASTER BRUNO AND PICKLE PETE ARE SPLITTIN'",
-        'A CELL BLOCK DAHN AT THE COUNTY.',
+        'BRUNO, PICKLE PETE, DEMO DOM, THE HERMIT',
+        "AND VINYL VIC ARE SPLITTIN' A CELL BLOCK",
+        'DAHN AT THE COUNTY.',
         '',
         'THE LOOT IS BACK IN EVERY NEIGHBORHOOD.',
-        'THE PIEROGIES ARE SAFE. THE PICKLES TOO.',
         'STOSH BUYS A ROUND FER THE WHOLE CITY.',
       ];
       lines.forEach((ln, i) => {
@@ -716,7 +773,7 @@
       if (t > 200) {
         const nx = STAGES()[this.stageI + 1];
         Y.text(ctx, nx ? 'NEXT UP...' : 'THAT\'S THE LAST OF \'EM...', W / 2, 172, '#9a9aa8', 1, 'center');
-        if (nx) Y.textOutline(ctx, nx.subtitle + ': ' + nx.name, W / 2, 186, '#ffffff', 2, 'center');
+        if (nx) { const s = nx.subtitle + ': ' + nx.name; Y.textOutline(ctx, s, W / 2, 186, '#ffffff', Y.fitScale(s, 440, 2), 'center'); }
         if ((this.frame >> 4) % 2) Y.text(ctx, 'PRESS START', W / 2, 214, '#ffb612', 1, 'center');
       }
     }
@@ -761,7 +818,7 @@
         Y.text(ctx, ln, W / 2, 30 + i * 14, i === 0 ? '#ffb612' : '#ffffff', 1, 'center');
       });
       ctx.globalAlpha = clamp((t - full) / 40, 0, 1);
-      Y.textOutline(ctx, S.storyTitle[0], W / 2, 190, '#ffb612', 3, 'center');
+      Y.textOutline(ctx, S.storyTitle[0], W / 2, 190, '#ffb612', Y.fitScale(S.storyTitle[0], 400, 3), 'center');
       Y.text(ctx, S.storyTitle[1], W / 2, 218, '#ffffff', 1, 'center');
       ctx.globalAlpha = 1;
       if (t > 40 && (this.frame >> 4) % 2) Y.text(ctx, t < full + 80 ? 'PRESS ENTER TO SKIP' : 'PRESS ENTER', W - 8, H - 12, '#6a6a7a', 1, 'right');

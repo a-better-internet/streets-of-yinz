@@ -123,7 +123,7 @@
     R(g, Y.shade(col, 0.6), x, 94, w, 4);
     R(g, o.signBg || '#1e5a30', x + 4, 98, w - 8, 14);
     R(g, Y.shade(o.signBg || '#1e5a30', 1.5), x + 4, 98, w - 8, 1); R(g, Y.shade(o.signBg || '#1e5a30', 0.6), x + 4, 111, w - 8, 1);
-    Y.text(g, o.sign, x + w / 2, 102, o.signFg || '#f4e8c0', 1, 'center', null);
+    Y.signText(g, o.sign, x + 4, 98, w - 8, 14, { face: o.font || Y.faceFor(o.sign, ['italic', 'serif', 'tall', 'sans', 'bold', 'black']), col: o.signFg || '#f4e8c0', max: 11 });
     if (o.neon) glow(g, x + w / 2, 105, w * 0.4, o.neon, 0.5);
     const ac = o.awning || [TRI[0], TRI[1], TRI[2]];
     for (let i = 0; i < w - 8; i += 6) poly(g, ac[(i / 6) % ac.length], [x + 4 + i, 114, x + 10 + i, 114, x + 11 + i, 124, x + 3 + i, 124]);
@@ -242,10 +242,12 @@
     B.forEach(([x, ww, o]) => storefront(g, rnd, x, ww, o));
     // rowhouses
     const RC = ['#9a5a44', '#c8b8a0', '#8a4a3a', '#b8a088', '#a86a4a', '#7a5a4a'];
-    for (let x = 1890, k = 0; x < 2560; x += 84, k++) rowhouse(g, rnd, x, 84, RC[k % RC.length]);
+    { const H2 = Y.HOUSES; const kinds = ['brick', 'frame', 'brick', 'insul', 'brick', 'shingle', 'frame', 'brick'];
+      for (let x = 1890, k = 0; x < 2560 - 60; k++) { const w = [80, 72, 86, 76][k % 4]; H2.bloom(g, rnd, x, w, { kind: kinds[k % kinds.length], mary: k === 2 }); x += w + (k % 3 === 1 ? 5 : 0); } }
     crossStreet(g, rnd, 2560, 80, 'TAYLOR ST');
     church(g, rnd, 2660);
-    for (let x = 2920, k = 2; x < 3700; x += 84, k++) rowhouse(g, rnd, x, 84, RC[k % RC.length]);
+    { const H2 = Y.HOUSES; const kinds = ['frame', 'brick', 'insul', 'brick', 'frame', 'shingle', 'brick', 'brick', 'frame', 'insul'];
+      for (let x = 2920, k = 0; x < 3700 - 60; k++) { const w = [78, 84, 72, 80, 76][k % 5]; H2.bloom(g, rnd, x, w, { kind: kinds[k % kinds.length], mary: k === 4 }); x += w + (k % 4 === 2 ? 5 : 0); } }
     storefront(g, rnd, 3700, 150, { color: '#9a5a44', sign: 'GELATO', signBg: '#f4c0c8', signFg: '#8a2a4a', awning: ['#a0d8c0', '#f4f4f0', '#f4c0c8'], display: DISPLAY.bakery });
     storefront(g, rnd, 3850, 150, { color: '#7a4a3a', sign: 'MEATBALL HOAGIES', signBg: '#c82828', signFg: '#ffffff', display: DISPLAY.pizza, neon: 'rgba(255,90,60,0.5)' });
     crossStreet(g, rnd, 4000, 80, 'LIBERTY AVE');

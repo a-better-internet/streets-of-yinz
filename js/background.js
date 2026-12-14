@@ -306,7 +306,7 @@
     R(g, o.signBg || '#141414', x + 6, sy, w - 12, 12);
     R(g, Y.shade(o.signBg || '#141414', 1.6), x + 6, sy, w - 12, 1);
     if (o.sign) {
-      Y.text(g, o.sign, x + w / 2, sy + 3, o.signFg || '#ffb612', 1, 'center', null);
+      Y.signText(g, o.sign, x + 6, sy, w - 12, 12, { face: o.font || Y.faceFor(o.sign), col: o.signFg || '#ffb612' });
       if (o.neon) { glow(g, x + w / 2, sy + 6, w * 0.45, o.neon, 0.4); if (rnd() < 0.5 && NEON) NEON.push({ x: x + 6, y: sy, w: w - 12, h: 12, seed: rnd() * 1000 }); }
       // little bracket lamps over the sign
       R(g, '#1a1a1a', x + 10, sy - 3, 1, 3); R(g, '#1a1a1a', x + w - 11, sy - 3, 1, 3);
@@ -694,11 +694,45 @@
   // spec: { sky, skyPar, layers: [{ c, par, y }], near, neon, traffic, pigeons, steam, anim(g, cx, t, G), fore(g, cx, t, G) }
   class ParallaxBG {
     constructor(spec) { Object.assign(this, { neon: [], traffic: [], pigeons: [], steam: [] }, spec); this.pg = this.pigeons.map((p) => ({ x: p.x, y: p.y, hx: p.x, home: p.y, f: p.f || 1, fly: 0, vx: 0 })); }
+    // Angled streets need more street below the frame; paint it once (repeating the roadway,
+    // or with the theme's own `below` painter).
+    extend(ext, below) {
+      if (this.ext) return;
+      const n = Y.mkCanvas(this.near.width, H + ext), g = n.getContext('2d');
+      g.drawImage(this.near, 0, 0);
+      if (below || this.below) (below || this.below)(g, this.near.width, H, ext);
+      else {
+        const band = 26, src = H - band;
+        for (let y = H; y < H + ext; y += band) g.drawImage(this.near, 0, src, this.near.width, band, 0, y, this.near.width, band);
+        const gr = g.createLinearGradient(0, H, 0, H + ext); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.25)');
+        g.fillStyle = gr; g.fillRect(0, H, this.near.width, ext);
+      }
+      this.near = n; this.ext = ext;
+    }
     draw(g, camX, t, G) {
       if (this.sky) g.drawImage(this.sky, -Math.round(camX * (this.skyPar || 0)), 0);
-      for (const L of this.layers) { const lx = -Math.round(camX * L.par); g.drawImage(L.c, lx, L.y || 0); if (L.anim) L.anim(g, lx, t); }
       const cx = Math.round(camX);
-      g.drawImage(this.near, cx, 0, W, H, 0, 0, W, H);
+      this.updatePigeons(G);
+      if (!(G && G.slope)) { this.drawLayers(g, camX, t, G, null); return; }
+      for (const sg of G.slopeSegs(cx)) {
+        g.save(); g.beginPath(); g.rect(Math.floor(sg.a), -60, Math.ceil(sg.b - sg.a) + 1, H + 120); g.clip();
+        this.drawLayers(g, camX, t, G, sg);
+        g.restore();
+      }
+    }
+    // shear a piece of the view: verticals stay upright, horizontals tilt with the street
+    shear(g, sg, par) { if (sg) g.transform(1, sg.k * par, 0, 1, 0, par * (sg.d0 - sg.k * sg.a)); }
+    drawLayers(g, camX, t, G, sg) {
+      for (const L of this.layers) {
+        const lx = -Math.round(camX * L.par);
+        g.save(); this.shear(g, sg, L.par);
+        g.drawImage(L.c, lx, L.y || 0); if (L.anim) L.anim(g, lx, t);
+        g.restore();
+      }
+      const cx = Math.round(camX);
+      g.save(); this.shear(g, sg, 1);
+      const nh = H + (this.ext || 0);
+      g.drawImage(this.near, cx, 0, W, nh, 0, 0, W, nh);
       // flickering neon
       for (const n of this.neon) {
         const sx = n.x - cx;
@@ -727,18 +761,30 @@
         }
         g.globalAlpha = 1;
       }
-      // pigeons: peck about, scatter when Stosh comes near
-      const px = G && G.player && G.state === 'play' ? G.player.x : -9999;
       for (const p of this.pg) {
-        if (!p.fly && Math.abs(px - p.x) < 46) { p.fly = 1; p.vx = (p.x > px ? 1 : -1) * (1.6 + Math.random()); p.f = Math.sign(p.vx); }
-        if (p.fly) { p.fly++; p.x += p.vx; p.y -= 1.4; if (p.fly > 400 && Math.abs(px - p.hx) > 260) { p.fly = 0; p.x = p.hx; p.y = p.home; } }
         const sx = Math.round(p.x - cx);
         if (sx < -10 || sx > W + 10 || p.y < -10) continue;
         pigeonShape(g, sx, Math.round(p.y), p.f, ((t + p.x) % 40) / 40, p.fly > 0);
       }
       if (this.anim) this.anim(g, cx, t, G);
+      g.restore();
     }
-    drawFore(g, camX, t, G) { if (this.fore) this.fore(g, Math.round(camX), t, G); if (this.grade) g.drawImage(this.grade, 0, 0); }
+    // pigeons: peck about, scatter when Stosh comes near (once per frame, however the view is cut)
+    updatePigeons(G) {
+      const px = G && G.player && G.state === 'play' ? G.player.x : -9999;
+      for (const p of this.pg) {
+        if (!p.fly && Math.abs(px - p.x) < 46) { p.fly = 1; p.vx = (p.x > px ? 1 : -1) * (1.6 + Math.random()); p.f = Math.sign(p.vx); }
+        if (p.fly) { p.fly++; p.x += p.vx; p.y -= 1.4; if (p.fly > 400 && Math.abs(px - p.hx) > 260) { p.fly = 0; p.x = p.hx; p.y = p.home; } }
+      }
+    }
+    drawFore(g, camX, t, G) {
+      if (this.fore) {
+        const cx = Math.round(camX);
+        if (G && G.slope && !this.foreFlat) for (const sg of G.slopeSegs(cx)) { g.save(); g.beginPath(); g.rect(Math.floor(sg.a), -60, Math.ceil(sg.b - sg.a) + 1, H + 120); g.clip(); this.shear(g, sg, 1); this.fore(g, cx, t, G); g.restore(); }
+        else this.fore(g, cx, t, G);
+      }
+      if (this.grade) g.drawImage(this.grade, 0, 0);
+    }
   }
 
   function buildDowntown() {

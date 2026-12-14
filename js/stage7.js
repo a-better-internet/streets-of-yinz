@@ -6,6 +6,7 @@
     name: 'MILLVALE',
     short: 'MILLVALE',
     subtitle: 'STAGE 7',
+    slope: [[1250, 1850, -0.22]],
     theme: 'millvale', length: 5200, music: 'millvale', snow: false, swatch: '#2a5a8a',
     difficulty: { dmg: 1.2, hp: 1.2, speed: 1.1, aggr: 1.2, cool: 0.82, tokens: 3, tokensMany: 3, manyAt: 4, proj: 0.82, special: 0.82 },
     story: [

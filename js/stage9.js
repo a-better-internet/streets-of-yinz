@@ -1,87 +1,90 @@
 'use strict';
-// Stage 9 — HIGHLAND PARK RESERVOIR. Sunrise. Through the grand entrance, past the
-// Italian garden, around the reservoir to the old gatehouse — the final showdown.
+// Stage 9 — CONSTRUCTION JUNCTION. Saturday afternoon inside the salvage warehouse:
+// doors, windows, plumbing, lighting, lumber, cabinets, up the forklift ramp and out
+// to the loading dock.
 (function (Y) {
   Y.STAGE9 = {
-    name: 'HIGHLAND PARK RESERVOIR',
-    short: 'THE RESERVOIR',
-    subtitle: 'FINAL STAGE',
-    theme: 'reservoir', length: 5400, music: 'reservoir', snow: false, swatch: '#e89a70',
-    difficulty: { dmg: 1.3, hp: 1.3, speed: 1.15, aggr: 1.3, cool: 0.78, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.78, special: 0.78 },
+    name: 'CONSTRUCTION JUNCTION',
+    short: 'CONST. JUNCTION',
+    subtitle: 'STAGE 9',
+    theme: 'junction', length: 5200, music: 'junction', snow: false, swatch: '#e8780c',
+    slope: [[3760, 3980, -0.2]], // the forklift ramp up to the back half
+    difficulty: { dmg: 1.25, hp: 1.25, speed: 1.12, aggr: 1.25, cool: 0.8, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.8, special: 0.8 },
     story: [
-      'SUNRISE. HIGHLAND PARK.',
+      'SATURDAY AFTERNOON. POINT BREEZE.',
       '',
-      'PETE SPILLED THE BEANS (AND THE BRINE).',
-      '"THE OLD MAN" IS OLD MAN JAGGERBUSH,',
-      "BOSS JAGGERBUSH'S FATHER, THE BRAINS",
-      'BEHIND THE WHOLE OPERATION.',
+      "PETE'S LAST BARRELS NEVER MADE THE LIMO.",
+      'THEY WENT TO A SALVAGE WAREHOUSE, HID',
+      'BEHIND A WALL OF OLD DOORS AND TOILETS.',
       '',
-      'HIS LIMO LEAVES THE RESERVOIR AT SUNUP.',
-      'THIS IS IT, STOSH. ONE LAST FIGHT.',
+      'DEMO DOM RUNS THE LOADING DOCK. HE TEARS',
+      'DOWN HOUSES FER FUN AND KEEPS THE GOOD STUFF.',
+      '',
+      'MIND THE RACKS. THINGS FALL OFF.',
     ],
-    storyTitle: ['HIGHLAND PARK RESERVOIR', 'THE FINAL SHOWDOWN'],
-    clearLine: 'THE OLD MAN IS DONE. THE CITY IS YOURS, STOSH.',
+    storyTitle: ['CONSTRUCTION JUNCTION', 'THE SALVAGE WAREHOUSE'],
+    clearLine: "DOM'S DEMOLISHED. THE REST IS HID IN FRICK PARK.",
     sections: [
-      { at: 160, waves: [ // the grand entrance
-        [['pam', 'R'], ['jagoff', 'L'], ['bertram', 'R']],
-        [['chip', 'R'], ['pam', 'L'], ['jagoffJr', 'R']],
+      { at: 200, waves: [ // checkout
+        [['ruth', 'R'], ['jagoff', 'L'], ['phil', 'R']],
+        [['larry', 'R'], ['jagoffJr', 'L'], ['ruth', 'L']],
       ] },
-      { at: 800, waves: [ // the Italian garden
-        [['bertram', 'R'], ['chip', 'L'], ['pam', 'R']],
-        [['angie', 'L'], ['nonno', 'R'], ['pam', 'R'], ['chip', 'L']],
+      { at: 760, waves: [ // the doors aisle
+        [['phil', 'R'], ['larry', 'L']],
+        [['ruth', 'L'], ['phil', 'R'], ['hank', 'R'], ['larry', 'L']],
       ] },
-      { at: 1440, waves: [ // by the fountain
-        [['stelko', 'R'], ['bertram', 'L']],
-        [['pam', 'L'], ['chip', 'R'], ['raven', 'R'], ['darlene', 'L']],
+      { at: 1400, waves: [ // windows & stained glass
+        [['larry', 'R'], ['ruth', 'L'], ['carol', 'R']],
+        [['phil', 'L'], ['phil', 'R'], ['darlene', 'R']],
       ] },
-      { at: 2100, waves: [ // the reservoir promenade
-        [['chip', 'R'], ['chip', 'L'], ['pam', 'R']],
-        [['terry', 'L'], ['bertram', 'R'], ['skyler', 'R'], ['pam', 'L']],
+      { at: 2060, waves: [ // plumbing: the toilet-seat wall
+        [['ruth', 'R'], ['ruth', 'L'], ['phil', 'R']],
+        [['terry', 'L'], ['larry', 'R'], ['ruth', 'R'], ['mikey', 'L']],
       ] },
-      { at: 2800, waves: [
-        [['pam', 'R'], ['pam', 'L'], ['bertram', 'R']],
-        [['moe', 'R'], ['greg', 'L'], ['chip', 'R'], ['biker', 'L']],
+      { at: 2860, waves: [ // lighting
+        [['phil', 'R'], ['larry', 'L'], ['raven', 'R']],
+        [['stelko', 'L'], ['ruth', 'R'], ['phil', 'R'], ['larry', 'L']],
       ] },
-      { at: 3460, waves: [
-        [['chip', 'R'], ['bertram', 'L'], ['carl', 'R']],
-        [['tony', 'L'], ['pam', 'R'], ['rick', 'R'], ['chip', 'L']],
+      { at: 3480, waves: [ // lumber racks
+        [['larry', 'R'], ['larry', 'L'], ['ruth', 'R']],
+        [['phil', 'L'], ['rick', 'R'], ['larry', 'R'], ['ruth', 'L']],
       ] },
-      { at: 4140, waves: [
-        [['terry', 'R'], ['bertram', 'L'], ['pam', 'R']],
-        [['stelko', 'L'], ['chip', 'R'], ['pam', 'R'], ['bertram', 'L'], ['skyler', 'R']],
+      { at: 4120, waves: [ // cabinets & hardware, up the ramp
+        [['ruth', 'R'], ['phil', 'L'], ['larry', 'R']],
+        [['terry', 'L'], ['phil', 'R'], ['ruth', 'R'], ['larry', 'L']],
       ] },
-      { at: 4880, boss: true }, // the gatehouse
+      { at: 4640, boss: true }, // the loading dock
     ],
     props: [
-      ['planter', 320, 186, ['food', 'coffee']],
-      ['urn', 660, 186, ['weapon', 'golfclub']],
-      ['planter', 980, 187, ['food', 'pancakes']],
-      ['urn', 1320, 186, ['food', 'cash']],
-      ['planter', 1660, 186, ['food', 'coffee']],
-      ['trash', 2040, 188, ['weapon', 'plate']],
-      ['trash', 2440, 186, ['food', 'pancakes']],
-      ['trash', 2840, 186, ['food', 'towel']],
-      ['trash', 3260, 187, ['food', 'coffee']],
-      ['trash', 3640, 186, ['weapon', 'golfclub']],
-      ['trash', 4020, 186, ['food', 'pancakes']],
-      ['trash', 4500, 187, ['food', 'sammich']],
-      ['planter', 5200, 186, ['food', 'pancakes']],
+      ['crate', 360, 186, ['food', 'coffee']],
+      ['toilet', 700, 188, ['weapon', 'toiletseat']],
+      ['trash', 1060, 187, ['food', 'donut']],
+      ['crate', 1500, 186, ['weapon', 'crowbar']],
+      ['toilet', 1960, 186, ['food', 'cash']],
+      ['toilet', 2240, 190, ['weapon', 'plunger']],
+      ['toolbox', 2600, 186, ['food', 'hotdog']],
+      ['crate', 3000, 186, ['food', 'towel']],
+      ['crate', 3440, 187, ['weapon', 'lumber']],
+      ['toolbox', 3700, 186, ['food', 'pierogi']],
+      ['toilet', 4300, 187, ['food', 'pizza']],
+      ['crate', 4980, 186, ['food', 'pop']],
     ],
     items: [
-      ['weapon', 'pipe', 380, 240],
-      ['weapon', 'golfclub', 1140, 246],
-      ['weapon', 'bat', 1900, 238],
-      ['weapon', 'plate', 2700, 244],
-      ['weapon', 'chair', 3400, 240],
-      ['weapon', 'maul', 4400, 236],
+      ['weapon', 'toiletseat', 420, 240],
+      ['weapon', 'plunger', 1160, 246],
+      ['weapon', 'lumber', 1900, 238],
+      ['weapon', 'toiletseat', 2400, 250],
+      ['weapon', 'crowbar', 3200, 244],
+      ['weapon', 'pipe', 3600, 240],
+      ['weapon', 'wrench', 4400, 236],
     ],
     boss: {
-      id: 'elder',
+      id: 'dom',
       lines: [
-        ['OLD MAN JAGGERBUSH', 'SO YOU\'RE THE YINZER WHO\'S BEEN RUINING MY WEEK.'],
-        ['OLD MAN JAGGERBUSH', 'MY BOY, MY BREWER, MY PICKLE MAN... ALL BESTED BY A FELLOW IN A TOBOGGAN.'],
-        ['STOSH', "THE LOOT GOES BACK TO THE NEIGHBORHOODS, PAPPY. ALL OF IT."],
-        ['OLD MAN JAGGERBUSH', 'BERTRAM, MY DRIVER! ...VERY WELL. I\'LL PLAY THROUGH. FORE!'],
+        ['DEMO DOM', "WE'RE CLOSED, PAL. DONATIONS ONLY TILL FOUR."],
+        ['STOSH', "I'M HERE FER WHAT WAS IN PETE'S BARRELS."],
+        ['DEMO DOM', "EVERYTHING IN HERE GOT A SECOND LIFE. EXCEPT YOU."],
+        ['DEMO DOM', 'TIME FER A GUT REHAB!'],
       ],
     },
   };

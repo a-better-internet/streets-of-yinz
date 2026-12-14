@@ -66,7 +66,7 @@
   function fireHall(g, rnd, x) {
     brickTex(g, rnd, x, 34, 220, BASE_Y - 34, '#8a3a2a'); grime(g, x, 34, 220, BASE_Y - 34, 0.25);
     R(g, '#e8e0d0', x - 4, 30, 228, 6); R(g, '#e8e0d0', x + 20, 44, 180, 16);
-    Y.text(g, 'VOLUNTEER FIRE CO. NO. 1', x + 110, 49, '#8a1a1a', 1, 'center', null);
+    Y.signText(g, 'VOLUNTEER FIRE CO. No. 1', x + 20, 44, 180, 16, { face: 'serif', col: '#8a1a1a', lower: true, max: 11 });
     for (let k = 0; k < 2; k++) {
       const dx = x + 20 + k * 100; R(g, '#e8e0d0', dx - 4, 92, 88, 4); R(g, '#3a3a42', dx, 96, 80, BASE_Y - 96);
       for (let yy = 100; yy < BASE_Y; yy += 14) for (let xx = dx + 4; xx < dx + 76; xx += 18) R(g, '#ffe0a0', xx, yy, 14, 9);
@@ -83,14 +83,14 @@
     for (let k = 0; k < 5; k++) { R(g, '#2a2a34', x + 20 + k * 36, 106, 6, 12); R(g, '#e8c8a8', x + 21 + k * 36, 103, 4, 4); } // late-night regulars
     R(g, '#ffd080', x + 8, 130, 40, BASE_Y - 136); R(g, '#3a3a40', x + 27, 130, 2, BASE_Y - 136);
     R(g, '#141418', x + 30, 56, 140, 30); R(g, '#c8ccd2', x + 30, 56, 140, 2);
-    Y.text(g, 'SHARPSBURG', x + 100, 62, '#ff4070', 1, 'center', null); Y.text(g, 'DINER', x + 100, 72, '#40e0ff', 2, 'center', null);
+    Y.signText(g, 'SHARPSBURG', x + 30, 57, 140, 11, { face: 'small', col: '#ff4070', pad: 4 }); Y.signText(g, 'Diner', x + 30, 67, 140, 18, { face: 'italic', lower: true, col: '#40e0ff', max: 15 });
     glow(g, x + 100, 70, 80, 'rgba(255,80,140,0.22)');
     R(g, '#ff4070', x + 150, 132, 40, 10); Y.text(g, 'OPEN 24', x + 170, 134, '#ffffff', 1, 'center', null);
     neon.push({ x: x + 30, y: 56, w: 140, h: 30 });
   }
   function diveBar(g, rnd, x, neon) {
     brickTex(g, rnd, x, 50, 170, BASE_Y - 50, '#3a2a2a'); grime(g, x, 50, 170, BASE_Y - 50, 0.4);
-    R(g, '#141418', x + 10, 90, 150, 18); Y.text(g, 'THE RUSTY ANCHOR', x + 85, 96, '#ffb040', 1, 'center', null);
+    R(g, '#141418', x + 10, 90, 150, 18); Y.signText(g, 'The Rusty Anchor', x + 10, 90, 150, 18, { face: 'serif', lower: true, col: '#ffb040', max: 12 });
     for (const [dx, col, t] of [[14, '#ff3030', 'BEER'], [66, '#40c0ff', 'POOL'], [118, '#40ff80', 'OPEN']]) {
       R(g, '#0e0c10', x + dx, 118, 40, 30); Y.text(g, t, x + dx + 20, 128, col, 1, 'center', null); glow(g, x + dx + 20, 131, 24, col === '#ff3030' ? 'rgba(255,60,60,0.4)' : col === '#40c0ff' ? 'rgba(60,180,255,0.4)' : 'rgba(60,255,120,0.4)');
     }
@@ -138,8 +138,8 @@
     R(g, '#5a2a1a', x0 - 4, 30, x1 - x0 + 8, 6);
     // ghost sign painted on the brick
     R(g, 'rgba(232,224,190,0.45)', x0 + 40, 42, 420, 30);
-    Y.text(g, 'SHARPSBURG PICKLE & RELISH WORKS', x0 + 250, 46, '#2a4a1a', 1, 'center', null);
-    Y.text(g, 'PURE FOOD SINCE 1869', x0 + 250, 58, '#7a2a1a', 1, 'center', null);
+    Y.signText(g, 'SHARPSBURG PICKLE & RELISH WORKS', x0 + 40, 42, 420, 16, { face: 'black', col: '#2a4a1a', max: 13 });
+    Y.signText(g, 'Pure Food Since 1869', x0 + 40, 57, 420, 14, { face: 'italic', lower: true, col: '#7a2a1a', max: 11 });
     for (let x = x0 + 40; x < x1 - 40; x += 60) for (const y of [84]) { const lit = rnd() < 0.4; R(g, '#3a1e14', x - 2, y - 2, 34, 28); R(g, lit ? '#c8e890' : '#1a1e1a', x, y, 30, 24); for (let k = 0; k < 3; k++) R(g, '#3a1e14', x + k * 10, y, 1, 24); R(g, '#3a1e14', x, y + 12, 30, 1); }
     // the tall stack and the big neon pickle on the roof
     stoneTex(g, rnd, x0 + 600, -40, 26, 74, '#6a3424'); R(g, '#4a2014', x0 + 596, -40, 34, 6);
@@ -151,8 +151,8 @@
     neon.push({ x: px - 4, y: py - 4, w: 88, h: 20 });
     // the yard end, where Pickle Pete holds court: a second painted sign and the giant pickle
     R(g, 'rgba(232,224,190,0.45)', x0 + 790, 42, 400, 30);
-    Y.text(g, 'DILLS  -  SWEETS  -  RELISH', x0 + 990, 46, '#2a4a1a', 1, 'center', null);
-    Y.text(g, 'KRAUT BY THE BARREL', x0 + 990, 58, '#7a2a1a', 1, 'center', null);
+    Y.signText(g, 'DILLS  -  SWEETS  -  RELISH', x0 + 790, 42, 400, 16, { face: 'serif', col: '#2a4a1a', max: 12 });
+    Y.signText(g, 'KRAUT BY THE BARREL', x0 + 790, 57, 400, 14, { face: 'tall', col: '#7a2a1a' });
     stoneTex(g, rnd, x0 + 1240, -40, 26, 74, '#6a3424'); R(g, '#4a2014', x0 + 1236, -40, 34, 6);
     { const qx = x0 + 1040, qy = 96;
       R(g, '#3a3a40', qx - 30, qy + 10, 3, 24); R(g, '#3a3a40', qx + 28, qy + 10, 3, 24);

@@ -154,7 +154,7 @@
     // painted sign board
     R(g, o.signBg || '#1a3a2a', x + 4, 97, w - 8, 14);
     R(g, Y.shade(o.signBg || '#1a3a2a', 1.5), x + 4, 97, w - 8, 1); R(g, Y.shade(o.signBg || '#1a3a2a', 0.6), x + 4, 110, w - 8, 1);
-    Y.text(g, o.sign, x + w / 2, 101, o.signFg || '#f4e8c0', 1, 'center', null);
+    Y.signText(g, o.sign, x + 4, 97, w - 8, 14, { face: o.font || Y.faceFor(o.sign), col: o.signFg || '#f4e8c0', max: 11 });
     // awning
     const ac = o.awning || ['#2a6a3a', '#f0ece0'];
     for (let i = 0; i < w - 8; i += 6) poly(g, ac[(i / 6) % 2], [x + 4 + i, 113, x + 10 + i, 113, x + 11 + i, 123, x + 3 + i, 123]);
@@ -285,10 +285,10 @@
       R(g, Y.shade(col, 1.25), xx - 2, top + 42, 26, 2);
     }
     if (o.sign) {
-      const sw = Y.textWidth(o.sign, 2) + 16;
-      R(g, o.signBg || '#f0e8d0', (x0 + x1) / 2 - sw / 2, top + 50, sw, 20);
+      const sw = Math.min(x1 - x0 - 24, Y.textWidth(o.sign, 1) * 1.5 + 24);
+      R(g, o.signBg || '#f0e8d0', (x0 + x1) / 2 - sw / 2, top + 50, sw, 18);
       R(g, '#1a1a1a', (x0 + x1) / 2 - sw / 2, top + 50, sw, 1);
-      Y.text(g, o.sign, (x0 + x1) / 2, top + 54, o.signFg || '#8a2a1a', 2, 'center', null);
+      Y.signText(g, o.sign, (x0 + x1) / 2 - sw / 2, top + 51, sw, 17, { face: o.font || Y.faceFor(o.sign, ['serif', 'black', 'sans', 'mono']), col: o.signFg || '#8a2a1a', max: 13, pad: 6 });
     }
     // loading dock: raised platform, canopy, roll-up doors
     const dockTop = 138;

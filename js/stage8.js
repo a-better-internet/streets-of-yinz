@@ -6,6 +6,7 @@
     name: 'SHARPSBURG',
     short: 'SHARPSBURG',
     subtitle: 'STAGE 8',
+    slope: [[2060, 2620, 0.2]], // down the hill under the expressway toward the river
     theme: 'sharpsburg', length: 5200, music: 'sharpsburg', snow: false, swatch: '#4a8a3a',
     difficulty: { dmg: 1.25, hp: 1.25, speed: 1.12, aggr: 1.25, cool: 0.8, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.8, special: 0.8 },
     story: [
@@ -21,7 +22,7 @@
       'THE DINER IS OPEN. THE FIGHT IS ON.',
     ],
     storyTitle: ['SHARPSBURG', 'MAIN STREET, 2 A.M.'],
-    clearLine: 'NO MORE PICKLES. THE LOOT IS ON ITS WAY HOME.',
+    clearLine: 'NO MORE PICKLES. BUT HALF THE BARRELS ARE GONE.',
     sections: [
       { at: 200, waves: [ // Main Street
         [['darlene', 'R'], ['jagoff', 'L'], ['hank', 'R']],

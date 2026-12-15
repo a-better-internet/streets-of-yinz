@@ -12,14 +12,25 @@ const check = (id, ok, msg) => results.push({ id, ok: !!ok, msg });
 // ---- text checks
 const grepAll = (re, files) => files.flatMap((f) => read(f).split('\n').map((l, i) => re.test(l) ? `${f}:${i + 1}` : null).filter(Boolean));
 const sources = [...jsFiles, 'README.md', 'index.html'];
-const vault = grepAll(/vault/i, sources);
-check('J4', !vault.length, 'no "vault" in the game or README' + (vault.length ? ': ' + vault.join(', ') : ''));
+const vault = grepAll(/vault/i, ['js/stage12.js', 'js/background12.js']); // (the Cathedral's stone vaults are fine)
+check('J4', !vault.length, 'no "vault" at Jerry\'s Records' + (vault.length ? ': ' + vault.join(', ') : ''));
 const teams = grepAll(/steelers|stillers|penguins|\bpens\b|pirates|\bbucs\b|panthers/i, sources);
 check('D14', !teams.length, 'no sports team names' + (teams.length ? ': ' + teams.join(', ') : ''));
 const need = (id, file, strs) => { const s = read(file).replace(/ +/g, ' '); const miss = strs.filter((t) => !s.includes(t)); check(id, !miss.length, `${file} has ${strs.join(' / ')}` + (miss.length ? ' (missing: ' + miss.join(', ') + ')' : '')); };
 need('J1', 'js/background12.js', ["JERRY'S", 'FINE USED', 'BUY SELL TRADE', 'RECORDS', 'WE PAY', 'CASH', 'COME ON UP']);
 need('J3', 'js/background12.js', ['HEAVY METAL', 'GOOD', 'NEW ARRIVALS', '45']);
-need('T1', 'js/background13.js', ['TURN ON', 'HEADLIGHTS', 'NO LANE CHANGE', 'SQUIRREL HILL TUNNEL']);
+need('T1', 'js/background14.js', ['TURN ON', 'HEADLIGHTS', 'NO LANE CHANGE', 'SQUIRREL HILL TUNNEL']);
+// Round 9: Carrie without the festival look, nothing final, file numbers follow play order
+const carrie = read('js/background13.js');
+check('C1', !/HOT METAL/.test(carrie), 'Carrie background has no HOT METAL sign');
+const neon = (carrie.match(/#(?:ff40a0|40e0ff|60ff80|ff60c0|a040ff)/gi) || []);
+check('C2', !neon.length, 'Carrie graffiti has no neon colors' + (neon.length ? ': ' + [...new Set(neon)].join(' ') : ''));
+check('C2', !/rgba\(255, ?90, ?20/.test(carrie), 'Carrie color grade is not orange');
+check('C5', !/floodKind: 'lava'/.test(read('js/data.js')), "no boss uses floodKind 'lava'");
+const finals = grepAll(/FINAL STAGE|FINAL SHOWDOWN|ONE LAST FIGHT/i, jsFiles.filter((f) => /stage\d+\.js$/.test(f)));
+check('A5', !finals.length, 'no stage calls itself final' + (finals.length ? ': ' + finals.join(', ') : ''));
+check('A5', /TO BE CONTINUED/.test(read('js/game.js')) && !/CELL BLOCK|THE END\.\.\./.test(read('js/game.js')), 'the ending is TO BE CONTINUED and claims nothing is resolved');
+for (const f of jsFiles.filter((f) => /\/stage\d+\.js$/.test(f))) { const n = f.match(/stage(\d+)/)[1]; check('D23', new RegExp(`Y\\.STAGE${n} = \\{`).test(read(f)) && read(f).includes(`subtitle: 'STAGE ${n}'`), `${f} defines Y.STAGE${n} with subtitle STAGE ${n}`); }
 const html = read('index.html');
 const missingTags = jsFiles.filter((f) => !html.includes(`src="${f}"`));
 check('A1', !missingTags.length, 'every js/ file has a script tag' + (missingTags.length ? ' (missing: ' + missingTags.join(', ') + ')' : ''));
@@ -39,7 +50,10 @@ check('A1', !missingTags.length, 'every js/ file has a script tag' + (missingTag
     };
   });
   check('A1', !errs.length, 'page loads with no errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
-  check('A4', d.stages.length === 14, `14 stages in the stage list (found ${d.stages.length})`);
+  check('A4', d.stages.length === 15, `15 stages in the stage list (found ${d.stages.length})`);
+  check('D4', /CARRIE/.test((d.stages[12] || {}).name) && /TUNNEL/.test((d.stages[13] || {}).name) && /CATHEDRAL/.test((d.stages[14] || {}).name), 'stage order: 13 Carrie, 14 the tunnel, 15 the Cathedral of Learning');
+  check('C6', d.stages[12] && d.stages[12].escape, 'Carrie boss escapes (bossEscape)');
+  check('L5', d.etypes[(d.stages[14] || {}).boss] === 'NIGHT SHIFT NORM', 'the Cathedral boss is NIGHT SHIFT NORM');
   for (const s of d.stages) {
     check('A5', s.story && s.clear, `stage ${s.i} ${s.name} has a story card and a clearLine`);
     const B = d.bosses[s.boss];
@@ -47,7 +61,7 @@ check('A1', !missingTags.length, 'every js/ file has a script tag' + (missingTag
   }
   for (const [k, B] of Object.entries(d.bosses)) check('A3', B.summons, `boss ${k} has backup summons`);
   check('H1', d.stages[8] && d.stages[8].escape && /HIGHLAND/i.test(d.stages[8].name), 'stage 9 is Highland Park and the Old Man escapes (bossEscape)');
-  check('C3', d.stages[13] && d.etypes[d.stages[13].boss] === 'THE IRON BARON', 'the final boss is named THE IRON BARON');
+  check('C6', d.stages[12] && d.etypes[d.stages[12].boss] === 'THE IRON BARON', 'the Carrie boss is named THE IRON BARON');
   const noLen = d.weapons.filter((w) => !d.wlen.includes(w));
   check('A11', !noLen.length, 'every weapon has a WEAPON_LEN' + (noLen.length ? ' (missing: ' + noLen.join(', ') + ')' : ''));
   const readme = read('README.md').toUpperCase();

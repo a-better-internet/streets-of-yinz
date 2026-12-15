@@ -321,6 +321,24 @@
       pants: '#2a2a2a', shoes: '#2a1a0c', gloves: '#c8a050',
       head: { hair: 'bald', hairColor: '#3a2a1a', hat: 'hardhat', hatColor: '#c8ccd2', beard: true, beardColor: '#5a4a3a', glasses: true },
     },
+    // ---- Cathedral of Learning
+    greg: {
+      scale: 0.98, bulk: 0.92, skin: '#e0b090', shirt: '#6a2a3a', sleeves: 'long', torso: 'hoodie', pants: '#4a5a6a', shoes: '#c8c0b0',
+      head: { hair: 'long', hairColor: '#3a2a1a', glasses: true, stubble: true },
+    },
+    gary: {
+      scale: 1.12, bulk: 1.3, belly: 1.0, skin: '#c88a60', shirt: '#8aa0c0', sleeves: 'short', torso: 'shirt', pants: '#1e2638', shoes: '#141414', belt: '#141414',
+      head: { hair: 'buzz', hairColor: '#2a2a2a', hat: 'cap', hatColor: '#1e2638', stache: true, stacheColor: '#2a2a2a' },
+    },
+    mo: {
+      scale: 1.0, bulk: 1.05, skin: '#f0c8a8', shirt: '#3a4a6a', inner: '#3a4a6a', sleeves: 'long', torso: 'jacket', pants: '#5a5a5a', shoes: '#2a2a2a', gloves: '#e8d040',
+      head: { hair: 'ponytail', hairColor: '#8a4a2a', earring: true, lashes: true },
+    },
+    norm: {
+      scale: 1.5, bulk: 1.36, belly: 1.15, skin: '#e0a888', shirt: '#2e3e5e', inner: '#2e3e5e', sleeves: 'long', torso: 'jacket', pants: '#5a5a5a', shoes: '#1a1a1a',
+      gloves: '#e8d040', belt: '#2a1a0c',
+      head: { hair: 'buzz', hairColor: '#9a9a9a', hat: 'cap', hatColor: '#2e3e5e', capLogo: '#9a9a9a', stache: true, stacheColor: '#b0b0b0', glasses: true },
+    },
     elderF: {
       scale: 1.58, bulk: 1.38, belly: 1.15, skin: '#ecc0a0', shirt: '#1a1418', coat: '#b8bcc4', fur: '#8a8e96', inner: '#6a0e18',
       sleeves: 'long', sleeveColor: '#b8bcc4', pants: '#18181c', shoes: '#0c0c0c', torso: 'furcoat', chain: true, rings: true, stains: '#3a3a3a',
@@ -381,6 +399,12 @@
     rebar:   { name: 'REBAR',           dmg: 14, reach: 48, uses: 9,  dur: 26, active: [10, 15], kd: false, stun: 26, sfx: 'clang', throwDmg: 0 },
     spraycan: { name: 'SPRAY PAINT',    dmg: 7,  reach: 22, uses: 2,  dur: 16, active: [5, 8], kd: false, stun: 18, sfx: 'clang', throwDmg: 14, shatter: true },
     slag:    { name: 'SLAG CHUNK',      dmg: 12, reach: 24, uses: 2,  dur: 20, active: [7, 10], kd: true, sfx: 'thwack', throwDmg: 20, shatter: true },
+    // Cathedral of Learning
+    mop:     { name: 'MOP',             dmg: 11, reach: 50, uses: 8,  dur: 26, active: [10, 15], kd: false, stun: 26, sfx: 'thwack', throwDmg: 0 },
+    flashlight: { name: 'FLASHLIGHT',   dmg: 12, reach: 34, uses: 8,  dur: 22, active: [8, 12], kd: false, stun: 22, sfx: 'clang', throwDmg: 0 },
+    textbook: { name: 'TEXTBOOK',       dmg: 9,  reach: 22, uses: 3,  dur: 18, active: [6, 9], kd: false, stun: 22, sfx: 'thwack', throwDmg: 16 },
+    keyring: { name: 'RING OF KEYS',    dmg: 6,  reach: 20, uses: 3,  dur: 14, active: [5, 8], kd: false, stun: 18, sfx: 'clang', throwDmg: 14 },
+    wetsign: { name: 'WET FLOOR SIGN',  dmg: 12, reach: 44, uses: 6,  dur: 26, active: [10, 15], kd: true, sfx: 'bong', throwDmg: 0 },
     tapbar:  { name: 'TAPPING BAR',     dmg: 16, reach: 54, uses: 6,  dur: 30, active: [12, 17], kd: true, sfx: 'clang', throwDmg: 0 },
   };
   Y.WEAPONS.bottle.shatter = true;
@@ -551,7 +575,16 @@
     scott:    { name: 'SCRAPPER SCOTT', style: 'scott', hp: 52, speed: 1.0, range: 40, aggr: 0.5, cool: [50, 95], score: 950,
                 attacks: ['rebarSwing', 'rebarSwing', 'punch'], weapon: 'rebar', combo: true, quips: ['SCRAP\'S UP A NICKEL!', 'THAT COPPER\'S MINE!', 'FINDERS KEEPERS!'] },
     sid:      { name: 'SLAG HEAP SID', style: 'sid', hp: 130, speed: 0.8, range: 32, aggr: 0.5, cool: [65, 115], score: 2000,
-                attacks: ['axe', 'hug'], armor: true, heavy: true, charge: true, ranged: 'slag', quips: ['I POURED IRON THIRTY YEARS!', 'HOT METAL COMIN\' THRU!', 'HNNNGH!'] },
+                attacks: ['axe', 'hug'], armor: true, heavy: true, charge: true, ranged: 'slag', quips: ['I POURED IRON THIRTY YEARS!', 'COLD STEEL COMIN\' THRU!', 'HNNNGH!'] },
+    // ---- Cathedral of Learning
+    greg:     { name: 'GRAD STUDENT GREG', style: 'greg', hp: 40, speed: 1.1, range: 24, aggr: 0.35, cool: [45, 90], score: 850,
+                attacks: ['jab', 'jab', 'kick'], ranged: 'textbook', keepAway: true, quips: ['I HAVE A THESIS DUE!', 'SEVEN YEARS, JAGOFF!', 'SHHH! QUIET FLOOR!'] },
+    gary:     { name: 'NIGHT GUARD GARY', style: 'gary', hp: 110, speed: 0.85, range: 34, aggr: 0.5, cool: [60, 110], score: 1800,
+                attacks: ['lightSwing', 'hug'], weapon: 'flashlight', armor: true, heavy: true, quips: ['BUILDING\'S CLOSED, BUD!', 'LIGHTS OUT!', 'SHOW ME SOME ID!'] },
+    mo:       { name: 'MOP CREW MO', style: 'mo', hp: 52, speed: 1.0, range: 40, aggr: 0.5, cool: [50, 100], score: 900,
+                attacks: ['mopSwing'], weapon: 'mop', quips: ['I JUST MOPPED THAT!', 'WATCH YER STEP!', 'NIGHT SHIFT, BABY!'] },
+    norm:     { name: 'NIGHT SHIFT NORM', style: 'norm', hp: 600, speed: 1.08, range: 42, aggr: 1, cool: [28, 64], score: 100000,
+                attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
     elderF:   { name: 'THE IRON BARON', style: 'elderF', hp: 640, speed: 1.12, range: 44, aggr: 1, cool: [26, 60], score: 150000,
                 attacks: ['bossCombo'], armor: true, heavy: true, quips: [] },
   };
@@ -596,10 +629,15 @@
       sonicLines: ['HONNNNK!', 'LAY ON THE HORN!', 'GREEN MEANS GO!'],
       rollType: 'tire', rollLines: ['SPARE TIRE!', 'ROLL WITH IT!'], tossType: 'hubcap', tossLines: ['HUBCAPS!', 'NICE RIMS, HUH?'],
       summons: [['connie', 'roy', 'lou'], ['lou', 'roy', 'connie', 'terry']], summonLine: 'EVERYBODY OUTTA THE CARS!', dizzy: 42, portrait: 'randy', color: '#e04030' },
+    norm: { weapon: 'mop', combo: ['bossJab', 'mopSwing', 'mopSwing', 'bossUpper'], moves: { charge: 0.45, flood: 0.35, toss: 0.4, spin: 0.3, slam: 0.25 }, chargeSpeed: 5.6,
+      chargeRide: 'buffer', chargeLines: ['BUFFER COMIN\' THROUGH!', 'FRESHLY WAXED!'],
+      tossType: 'keyring', tossLines: ['CATCH, BUD!', 'WHICH KEY IS IT?'],
+      spinAtk: 'mopSpin', spinLines: ['MOP AND GLOW!', 'SWIRLY!'], floodKind: 'soap', floodLines: ['WET FLOOR!', 'CAUTION: SLIPPERY!'],
+      summons: [['greg', 'gary', 'mo'], ['mo', 'greg', 'gary', 'greg']], summonLine: 'NIGHT SHIFT! ON ME!', dizzy: 40, portrait: 'norm', color: '#6a8ac8' },
     elderF: { weapon: 'tapbar', combo: ['bossJab', 'barSwing', 'barSwing', 'bossUpper'], moves: { drop: 0.45, roll: 0.4, cash: 0.35, spin: 0.35, flood: 0.25, charge: 0.3, slam: 0.3 }, chargeSpeed: 6.0,
-      dropTypes: ['ingot', 'girder', 'ingot', 'scrap'], dropLines: ['DROP THE ORE BRIDGE!', 'PIG IRON, PAL!', 'HEAVY METAL!'],
-      rollType: 'slagball', rollLines: ['HOT SLAG!', 'MIND THE POUR!'], tossType: 'cashbag', tossLines: ['KEEP THE CHANGE!', 'I CAN BUY A NEW CITY!'],
-      spinAtk: 'barSpin', spinLines: ['STOKE THE FIRE!', 'IRON AND FIRE!'], floodKind: 'lava', floodLines: ['TAP THE FURNACE!', 'HOT METAL, HOT METAL!'],
-      summons: [['sasha', 'scott', 'sid'], ['stelko', 'bertram', 'scott', 'sasha']], summonLine: 'BERTRAM! EVERYONE! TO ME!', dizzy: 38, portrait: 'elder', color: '#ff6a20' },
+      dropTypes: ['scrap', 'girder', 'ingot', 'scrap'], dropLines: ['DROP THE ORE BRIDGE!', 'PIG IRON, PAL!', 'HEAVY METAL!'],
+      rollType: 'oreball', rollLines: ['ROLL OUT THE ORE!', 'TACONITE, PAL!'], tossType: 'cashbag', tossLines: ['KEEP THE CHANGE!', 'I CAN BUY A NEW CITY!'],
+      spinAtk: 'barSpin', spinLines: ['IRON FIST!', 'FEEL THE IRON!'], floodKind: 'cinder', floodLines: ['OPEN THE SLUICE!', 'MUD AND CINDER!'],
+      summons: [['sasha', 'scott', 'sid'], ['stelko', 'bertram', 'scott', 'sasha']], summonLine: 'BERTRAM! EVERYONE! TO ME!', dizzy: 38, portrait: 'elder', color: '#a8603a' },
   };
 })(window.Y);

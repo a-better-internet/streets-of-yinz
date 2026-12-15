@@ -248,6 +248,7 @@
     sky: buildSky(),
     layers: [{ c: buildRidge(), par: PAR.ridge }, { c: buildFar(), par: PAR.far, anim: farAnim }],
     near: buildNear(),
+    escapeCar: Y.RESERVOIR_LIMO,
     anim,
     grade: makeGrade({ top: 'rgba(255,150,120,0.1)', bottom: 'rgba(255,200,120,0.08)', vig: 'rgba(40,10,30,0.28)' }),
   });

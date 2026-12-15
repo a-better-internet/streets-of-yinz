@@ -476,15 +476,42 @@
         g.fillStyle = C('#ff40a0'); g.fillRect(-2.5, 2, 5, 4);
         g.fillStyle = C('#c8ccd4'); g.fillRect(-2, -2, 4, 2); g.fillStyle = C('#f4f4f4'); g.fillRect(-1, -3, 2, 1);
         break;
-      case 'slag': // a glowing chunk of slag
-        g.fillStyle = C('#2a2626'); g.beginPath(); g.moveTo(-5, 2); g.lineTo(-2, -3); g.lineTo(4, -2); g.lineTo(6, 3); g.lineTo(2, 7); g.lineTo(-4, 6); g.closePath(); g.fill();
-        g.fillStyle = C('#ff7a20'); g.fillRect(-2, 1, 4, 1); g.fillRect(1, 3, 2, 2); g.fillStyle = C('#ffd060'); g.fillRect(-1, 1, 1, 1);
+      case 'slag': // a cold, glassy chunk of old slag
+        g.fillStyle = C('#3a3836'); g.beginPath(); g.moveTo(-5, 2); g.lineTo(-2, -3); g.lineTo(4, -2); g.lineTo(6, 3); g.lineTo(2, 7); g.lineTo(-4, 6); g.closePath(); g.fill();
+        g.fillStyle = C('#6a5a48'); g.fillRect(-2, 1, 4, 1); g.fillRect(1, 3, 2, 2); g.fillStyle = C('#8a9a98'); g.fillRect(-1, 1, 1, 1);
         g.fillStyle = C('#5a524e'); g.fillRect(-2, -2, 3, 1);
         break;
-      case 'tapbar': // furnace tapping bar, the business end glowing
+      case 'tapbar': // an old furnace tapping bar, cold and scaled with rust
         g.fillStyle = C('#3a3a3e'); g.fillRect(-1.3, -8, 2.6, 44);
-        g.fillStyle = C('#ff7a20'); g.fillRect(-1.3, 30, 2.6, 6); g.fillStyle = C('#ffd060'); g.fillRect(-0.6, 33, 1.2, 3);
+        g.fillStyle = C('#7a4226'); g.fillRect(-1.3, 30, 2.6, 6); g.fillStyle = C('#a8603a'); g.fillRect(-0.6, 33, 1.2, 3);
         g.fillStyle = C('#1a1a1a'); g.fillRect(-2.5, -8, 5, 4);
+        break;
+      // ---- Cathedral of Learning (night custodians and the study crowd)
+      case 'mop': // wooden-handled string mop, still wet
+        g.fillStyle = C('#b08a58'); g.fillRect(-1, -6, 2, 34);
+        g.fillStyle = C('#9aa0a8'); g.fillRect(-3, 27, 6, 3);
+        g.fillStyle = C('#e8e4d0'); for (let k = -4; k <= 4; k += 2) g.fillRect(k - 0.5, 30, 1.4, 8 + (k & 2));
+        g.fillStyle = C('#c8c2a8'); g.fillRect(-4, 30, 9, 2);
+        break;
+      case 'flashlight': // a long, heavy guard's flashlight
+        g.fillStyle = C('#1a1a1e'); g.fillRect(-1.6, -2, 3.2, 20);
+        g.fillStyle = C('#3a3a40'); g.fillRect(-2.4, 16, 4.8, 6);
+        g.fillStyle = C('#f8f0c0'); g.fillRect(-2, 21, 4, 1.5);
+        g.fillStyle = C('#5a5a62'); for (let k = 0; k < 14; k += 3) g.fillRect(-1.6, k, 3.2, 1);
+        break;
+      case 'textbook': // a fat hardcover textbook
+        g.fillStyle = C('#2a3a6a'); g.fillRect(-5, -1, 10, 12);
+        g.fillStyle = C('#f4f0e0'); g.fillRect(4, 0, 1.5, 10);
+        g.fillStyle = C('#d8b040'); g.fillRect(-4, 2, 7, 1); g.fillRect(-4, 7, 5, 1);
+        break;
+      case 'keyring': // the custodian's big ring of keys
+        g.strokeStyle = C('#9aa0a8'); g.lineWidth = 1; g.beginPath(); g.arc(0, 4, 3.5, 0, 7); g.stroke();
+        g.fillStyle = C('#d8b040'); g.fillRect(2, 5, 1.5, 6); g.fillRect(-3, 6, 1.5, 5);
+        g.fillStyle = C('#c8ccd2'); g.fillRect(-0.5, 7, 1.5, 6); g.fillRect(3, 2, 5, 1.2);
+        break;
+      case 'wetsign': // yellow CAUTION WET FLOOR A-frame, folded
+        g.fillStyle = C('#e8c020'); g.beginPath(); g.moveTo(-1, -2); g.lineTo(1, -2); g.lineTo(6, 26); g.lineTo(-6, 26); g.closePath(); g.fill();
+        g.fillStyle = C('#1a1a1a'); g.fillRect(-3, 8, 6, 1); g.fillRect(-1, 11, 2, 5); g.fillRect(-4, 19, 8, 1);
         break;
       case 'tire': // a whole tire, rolling
         g.fillStyle = C('#141416'); g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill();
@@ -492,6 +519,13 @@
         g.fillStyle = C('#9aa0a8'); g.beginPath(); g.arc(0, 0, 4.6, 0, 7); g.fill();
         g.fillStyle = C('#5a5e66'); for (let k = 0; k < 5; k++) { const a = k * 1.2566; g.fillRect(Math.cos(a) * 2.6 - 0.6, Math.sin(a) * 2.6 - 0.6, 1.2, 1.2); }
         g.fillStyle = C('#3a3a40'); for (let k = 0; k < 10; k++) { const a = k * 0.628; g.fillRect(Math.cos(a) * 8.2 - 0.5, Math.sin(a) * 8.2 - 0.5, 1, 1); }
+        break;
+      case 'oreball': // a rolling ball of rusty taconite and scale, off the old ore pile
+        g.fillStyle = C('#3a2216'); g.beginPath(); g.arc(0, 0, 8, 0, 7); g.fill();
+        g.fillStyle = C('#7a4226'); g.beginPath(); g.arc(0, 0, 6.8, 0, 7); g.fill();
+        g.fillStyle = C('#a8603a'); g.beginPath(); g.arc(-1.8, -1.8, 3.4, 0, 7); g.fill();
+        g.fillStyle = C('#2a1a12'); g.fillRect(2, -5, 3, 2); g.fillRect(-6, 2, 3, 2); g.fillRect(1, 3, 2, 2); g.fillRect(-3, -6, 2, 1);
+        g.fillStyle = C('#6a6a66'); g.fillRect(3, 1, 2, 1); g.fillRect(-4, -2, 1, 1);
         break;
       case 'slagball': // a rolling ball of molten slag
         g.fillStyle = C('#5a1a0a'); g.beginPath(); g.arc(0, 0, 8, 0, 7); g.fill();
@@ -526,7 +560,7 @@
   Y.WEAPON_LEN = { pipe: 26, bat: 28, stick: 33, knife: 14, skillet: 22, chair: 22, bottle: 13, shovel: 34, cone: 8,
     fish: 25, salami: 22, cue: 40, stool: 25, dart: 8, pitcher: 13, can: 8, cleaver: 16, keytar: 30, mic: 9,
     rollingpin: 26, bocce: 8, cane: 33, spade: 35, lantern: 13, wrench: 28,
-    growler: 12, maul: 25, rod: 42, paddle: 30, tray: 14, jar: 10, chain: 30, golfclub: 33, plate: 8, cashbag: 10, golfball: 4 , toiletseat: 17, plunger: 25, lumber: 33, crowbar: 26, record: 14, micstand: 32, branch: 34, staff: 32, pinecone: 6, crate: 14, nailgun: 8, accordion: 12, tireiron: 24, stopsign: 34, hubcap: 10, mug: 8, rebar: 36, spraycan: 8, slag: 6, tapbar: 40 };
+    growler: 12, maul: 25, rod: 42, paddle: 30, tray: 14, jar: 10, chain: 30, golfclub: 33, plate: 8, cashbag: 10, golfball: 4 , toiletseat: 17, plunger: 25, lumber: 33, crowbar: 26, record: 14, micstand: 32, branch: 34, staff: 32, pinecone: 6, crate: 14, nailgun: 8, accordion: 12, tireiron: 24, stopsign: 34, hubcap: 10, mug: 8, rebar: 36, spraycan: 8, slag: 6, tapbar: 40, mop: 38, flashlight: 22, textbook: 10, keyring: 10, wetsign: 26 };
 
   // ------------------------------------------------------------------ head
   // o: { blink, expr ('hurt' | 'grit' | 'ko'), sway }

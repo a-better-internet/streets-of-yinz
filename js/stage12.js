@@ -24,7 +24,7 @@
       'COME ON UP, STOSH.',
     ],
     storyTitle: ["JERRY'S RECORDS", 'SQUIRREL HILL'],
-    clearLine: "VIC SPILLS IT: THE OLD MAN'S HEADED FER THE PARKWAY.",
+    clearLine: "VIC SPILLS IT: THE REST OF THE LOOT IS AT THE OLD FURNACES.",
     // Two places, one stage: the sidewalk out front, and (up the stairs) the store.
     areas: [
       { camMin: 0, camMax: G.EXT_END - 480, door: { x: G.DOOR_X, y: Y.BASE_Y + 10 } },

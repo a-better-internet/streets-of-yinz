@@ -84,6 +84,9 @@
     rebarSwing: A({ dur: 30, active: [13, 17], dmg: 9, stun: 24, r: [6, 46], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 5 }),
     tireSwing: A({ dur: 30, active: [13, 17], dmg: 13, stun: 24, r: [6, 48], zr: [10, 86], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 7, depth: 14 }),
     barSwing: A({ dur: 32, active: [14, 18], dmg: 14, kd: true, kb: 3.6, lift: 3.8, r: [6, 58], zr: [0, 86], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 7, depth: 14 }),
+    mopSwing: A({ dur: 32, active: [14, 18], dmg: 11, stun: 26, r: [6, 52], zr: [8, 86], pose: 'swing', wind: 'swingWind', sfx: 'thwack', hs: 6, depth: 14 }),
+    lightSwing: A({ dur: 28, active: [12, 16], dmg: 12, stun: 24, r: [6, 40], pose: 'swing', wind: 'swingWind', sfx: 'clang', hs: 6 }),
+    mopSpin: A({ dmg: 9, kd: true, kb: 3.4, lift: 3.4, r: [-50, 50], zr: [0, 84], pose: 'spin', sfx: 'thwack', hs: 5, depth: 15, omni: true }),
     barSpin: A({ dmg: 10, kd: true, kb: 3.8, lift: 3.8, r: [-52, 52], zr: [0, 84], pose: 'spin', sfx: 'clang', hs: 5, depth: 15, omni: true }),
     staffSwing: A({ dur: 32, active: [14, 18], dmg: 12, stun: 26, r: [6, 58], zr: [10, 86], pose: 'swing', wind: 'swingWind', sfx: 'thwack', hs: 7, depth: 14 }),
     mtbRam: A({ dmg: 11, kd: true, kb: 4, lift: 4.2, r: [-4, 34], zr: [0, 48], pose: 'grab', sfx: 'crash', hs: 6, depth: 12 }),
@@ -101,6 +104,8 @@
     note: { vx: 3.2, z: 30, n: 2, spread: 10, wave: true, atk: { dmg: 7, stun: 20, sfx: 'tick', hs: 3 } },
     mug: { arc: true, T: 40, vz: 2.0, grav: 0.17, z: 36, atk: { dmg: 8, stun: 22, sfx: 'thwack' } },
     spraycan: { arc: true, T: 40, vz: 2.2, grav: 0.18, z: 38, atk: { dmg: 7, stun: 22, sfx: 'clang' } },
+    textbook: { arc: true, T: 40, vz: 2.2, grav: 0.18, z: 38, atk: { dmg: 8, stun: 22, sfx: 'thwack' } },
+    keyring: { vx: 5.4, z: 32, spin: true, atk: { dmg: 7, stun: 20, sfx: 'clang', hs: 4 }, trail: 'rgba(220,220,200,0.3)' },
     slag: { arc: true, T: 46, vz: 2.4, grav: 0.17, z: 40, atk: { dmg: 11, kd: true, kb: 2.8, lift: 3.2, sfx: 'thwack', hs: 5 } },
   };
   const THROWN_HIT = A({ dmg: 10, kd: true, kb: 3, lift: 3.4, sfx: 'hit', hs: 5 });
@@ -597,6 +602,8 @@
         ctx.strokeStyle = 'rgba(235,235,245,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx + this.facing * 14, sy); ctx.quadraticCurveTo((sx + ex) / 2, sy - 18, ex, ey); ctx.stroke();
         ctx.fillStyle = '#e02020'; ctx.fillRect(ex - 2, ey - 2, 4, 3); ctx.fillStyle = '#f4f4f4'; ctx.fillRect(ex - 2, ey + 1, 4, 2);
       }
+      if (this.isBoss && (this.state === 'chargeWind' || this.state === 'charge') && (Y.BOSSES[this.type] || {}).chargeRide === 'buffer')
+        drawBuffer(ctx, Math.round(this.x - cam + this.facing * 22 * this.scale), Math.round(this.y), this.facing, this.t, this.state === 'charge');
       if (this.state === 'cartWind' || this.state === 'cart') {
         const V = this.T.vehicle;
         if (V) drawRide(ctx, V, Math.round(this.x - cam), Math.round(this.y), this.facing, this.t, this.state === 'cart');
@@ -1041,6 +1048,7 @@
             if (this.t >= 24) { this.set('charge'); this.atk = Y.EATK.charge; Y.Audio.sfx('whoosh'); }
             break;
           }
+          if (this.t === 1 && C.chargeLines) G.bubble(this, choice(C.chargeLines), 50);
           super.ctlSpecial(G); break;
         case 'charge': {
           this.vx = f * (C.chargeSpeed || 5.2); this.vy = 0; this.move();
@@ -1190,7 +1198,7 @@
             Y.Audio.sfx('crash'); G.shakeIt(6);
             const b = G.bounds(), fromBack = wi === 1, dir = fromBack ? -this.facing : this.facing;
             const x0 = fromBack ? (dir > 0 ? b.l - 20 : b.r + 20) : this.x + this.facing * 26;
-            G.spawnProj({ kind: 'foam', lava: C.floodKind === 'lava', x: x0, y: (Y.FLOOR_TOP + Y.FLOOR_BOT) / 2, z: 0, vx: dir * 3.4, team: 'enemy', pierce: true, life: 190, depth: (Y.FLOOR_BOT - Y.FLOOR_TOP) / 2 + 4,
+            G.spawnProj({ kind: 'foam', lava: C.floodKind === 'lava', fk: C.floodKind, x: x0, y: (Y.FLOOR_TOP + Y.FLOOR_BOT) / 2, z: 0, vx: dir * 3.4, team: 'enemy', pierce: true, life: 190, depth: (Y.FLOOR_BOT - Y.FLOOR_TOP) / 2 + 4,
               atk: A({ dmg: 11, kd: true, kb: 3.4, lift: 4.2, sfx: 'crash', hs: 5 }) });
           }
           if (this.t >= waves[waves.length - 1] + 26) { this.set('idle'); this.cool = 20; }
@@ -1324,6 +1332,18 @@
       const ph = (G.frame + this.x) % 90;
       if (ph < 10) { ctx.fillStyle = '#ffffff'; ctx.fillRect(sx - 8 + ph * 1.6, sy - 6, 1, 1); ctx.fillRect(sx - 9 + ph * 1.6, sy - 5, 3, 1); }
     }
+  }
+  // a floor buffer pushed out in front (Night Shift Norm's charge): round pad, motor housing, handle back to his hands
+  function drawBuffer(ctx, x, y, f, t, on) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(f, 1);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 13, 3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#2a2a2e'; ctx.fillRect(-12, -4, 24, 4);
+    ctx.fillStyle = on && t % 4 < 2 ? '#d84040' : '#c83030'; ctx.fillRect(-10, -12, 20, 8);
+    ctx.fillStyle = '#e86060'; ctx.fillRect(-9, -12, 18, 2);
+    ctx.fillStyle = '#6a6e76'; ctx.fillRect(-14, -30, 2, 20); ctx.fillRect(-18, -32, 8, 2);
+    ctx.strokeStyle = '#141414'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-13, -12); ctx.lineTo(-24, -24); ctx.stroke();
+    if (on) { ctx.fillStyle = 'rgba(230,240,250,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-14 - ((t * 3 + k * 7) % 18), -2 - k, 3, 1); }
+    ctx.restore();
   }
   function drawCart(ctx, x, y, f, t) {
     ctx.save(); ctx.translate(x, y); ctx.scale(f, 1);
@@ -1693,8 +1713,8 @@
         for (let k = -7; k < 9; k += 4) R('#a07a10', k, -14, 2, 12);
         for (let k = -8; k < 9; k += 2) R(k % 4 ? '#141418' : '#2a2a30', k, -22, 2, 6);
         R('#e04020', -3, -23, 4, 2); R('#40a0e0', 4, -22, 3, 1); break;
-      case 'ingot': // pig iron, still warm
-        R('#2a1a14', -12, -9, 24, 9); R('#5a3a2a', -11, -8, 22, 7); R('#7a5038', -10, -8, 20, 2); R('#ff7a20', -8, -3, 16, 1); R('#3a2418', -4, -8, 1, 7); R('#3a2418', 4, -8, 1, 7); break;
+      case 'ingot': // a cold, rusty pig of iron
+        R('#2a1a14', -12, -9, 24, 9); R('#5a3a2a', -11, -8, 22, 7); R('#8a5a3a', -10, -8, 20, 2); R('#6a3a22', -8, -3, 16, 1); R('#3a2418', -4, -8, 1, 7); R('#3a2418', 4, -8, 1, 7); break;
       case 'girder': // short length of rusted I-beam
         R('#3a1e10', -18, -12, 36, 3); R('#3a1e10', -18, -3, 36, 3); R('#5a3018', -2, -10, 4, 7); R('#8a4a22', -18, -12, 36, 1); R('#8a4a22', -18, -3, 36, 1);
         for (let k = -15; k < 18; k += 6) R('#2a140a', k, -11, 1, 1); R('#a86a30', -10, -12, 6, 1); break;
@@ -1727,7 +1747,7 @@
         this.remove = true; G.shakeIt(5); Y.Audio.sfx(this.wtype === 'branch' || this.wtype === 'rock' ? 'thud' : 'crash'); G.dust(this.x - 10, this.y); G.dust(this.x + 10, this.y);
         const cols = { door: ['#8a5a30', '#c8a070', '#e8e0d0'], toilet: ['#f4f4f0', '#c8ccd2', '#a8d0e0'], sink: ['#e8e4dc', '#c8ccd2', '#9aa0a8'], branch: ['#4a3020', '#3a6a2a', '#6a8a3a'],
           rock: ['#7a7a70', '#5a5a52', '#4a6a3a'], crate: ['#d0a020', '#1a1a1a', '#e04020'], speaker: ['#1a1a1a', '#3a3a3a', '#c8b070'],
-          ingot: ['#5a3a2a', '#ff7a20', '#2a1a14'], girder: ['#5a3018', '#8a4a22', '#3a1e10'], scrap: ['#6a4a30', '#9aa0a8', '#4a3a30'] }[this.wtype] || ['#9aa0a8', '#555555'];
+          ingot: ['#5a3a2a', '#8a5a3a', '#2a1a14'], girder: ['#5a3018', '#8a4a22', '#3a1e10'], scrap: ['#6a4a30', '#9aa0a8', '#4a3a30'] }[this.wtype] || ['#9aa0a8', '#555555'];
         G.debris(this.x, this.y, 4, cols, 14);
         if (this.wtype === 'crate') for (let k = 0; k < 3; k++) G.spawnProj({ kind: 'weapon', wtype: 'record', x: this.x, y: this.y, z: 6, vx: rand(-2.5, 2.5), vy: rand(-0.6, 0.6), vz: rand(1.5, 2.6), grav: 0.2, team: 'none', spin: true, life: 60 });
       }
@@ -1743,7 +1763,7 @@
       if (this.t > this.life || this.x < G.camX - 90 || this.x > G.camX + Y.W + 90) { this.remove = true; return; }
       if (this.kind === 'shock' && this.t % 4 === 0) G.dust(this.x, this.y, true);
       if (this.kind === 'roll' && this.t % 8 === 0) G.dust(this.x - sign(this.vx) * 6, this.y, true);
-      if (this.kind === 'foam' && this.t % 3 === 0) G.debris(this.x + rand(-6, 6), this.y + rand(-this.depth, this.depth), 4, this.lava ? ['#fff0a0', '#ff8020', '#c02a10'] : ['#fff8e0', '#f0c040', '#e8a020'], 1);
+      if (this.kind === 'foam' && this.t % 3 === 0) G.debris(this.x + rand(-6, 6), this.y + rand(-this.depth, this.depth), 4, this.lava ? ['#fff0a0', '#ff8020', '#c02a10'] : this.fk === 'cinder' ? ['#b8b0a0', '#6a5a48', '#8a5a3a'] : this.fk === 'soap' ? ['#ffffff', '#d8ecf8', '#a8c8e8'] : ['#fff8e0', '#f0c040', '#e8a020'], 1);
       const targets = this.team === 'enemy' ? [G.player] : this.team === 'none' ? [] : G.enemies.concat(G.props);
       for (const t of targets) {
         if (this.hit.has(t) || !t.hittable()) continue;
@@ -1835,9 +1855,9 @@
         ctx.save(); ctx.globalAlpha = Math.max(0, a);
         const top = sy - this.depth, bot = sy + this.depth;
         const R = (x1, x2, y, h) => ctx.fillRect(Math.round(Math.min(x1, x2)), Math.round(y), Math.round(Math.abs(x2 - x1)), Math.round(h));
-        const L = this.lava, P4 = L ? ['#7a1a08', '#e04a10', '#ffb040', '#fff0b0'] : ['#b86a10', '#e8a020', '#ffd050', '#fff8e0'];
-        ctx.fillStyle = L ? 'rgba(60,20,10,0.4)' : 'rgba(232,160,32,0.28)'; R(sx - d * 70, sx - d * 20, top - 2, bot - top + 4); // wet wash (or cooling crust) behind the wave
-        ctx.fillStyle = L ? 'rgba(255,120,40,0.4)' : 'rgba(255,248,224,0.35)'; for (let k = 0; k < 6; k++) R(sx - d * (30 + ((k * 23 + this.t * 2) % 40)), sx - d * (24 + ((k * 23 + this.t * 2) % 40)), top + k * (bot - top) / 6, 1);
+        const L = this.lava, K = this.fk === 'cinder', S = this.fk === 'soap', P4 = L ? ['#7a1a08', '#e04a10', '#ffb040', '#fff0b0'] : K ? ['#3a2e26', '#6a5040', '#8a7462', '#c8c0b0'] : S ? ['#6a9ac8', '#a8cce8', '#e0f0fa', '#ffffff'] : ['#b86a10', '#e8a020', '#ffd050', '#fff8e0'];
+        ctx.fillStyle = L ? 'rgba(60,20,10,0.4)' : K ? 'rgba(60,46,36,0.4)' : S ? 'rgba(160,200,235,0.3)' : 'rgba(232,160,32,0.28)'; R(sx - d * 70, sx - d * 20, top - 2, bot - top + 4); // wet wash (or cooling crust) behind the wave
+        ctx.fillStyle = L ? 'rgba(255,120,40,0.4)' : K ? 'rgba(200,190,170,0.35)' : 'rgba(255,248,224,0.35)'; for (let k = 0; k < 6; k++) R(sx - d * (30 + ((k * 23 + this.t * 2) % 40)), sx - d * (24 + ((k * 23 + this.t * 2) % 40)), top + k * (bot - top) / 6, 1);
         for (let yy = top; yy <= bot; yy += 3) { // back rows first so nearer rows overlap
           const ph = this.t * 0.35 + yy * 0.3, h = 15 + Math.sin(ph) * 3, fx = sx + d * Math.sin(ph * 0.7) * 2;
           ctx.fillStyle = P4[0]; R(fx - d * 26, fx, yy - h * 0.55, h * 0.55);
@@ -1856,7 +1876,7 @@
         drawDropShape(ctx, this.wtype); ctx.restore(); return;
       }
       if (this.kind === 'roll') {
-        ctx.save(); ctx.translate(Math.round(sx), Math.round(sy - (this.wtype === 'log' || this.wtype === 'tire' ? 9 : 7))); ctx.rotate(this.rot);
+        ctx.save(); ctx.translate(Math.round(sx), Math.round(sy - (this.wtype === 'log' || this.wtype === 'tire' ? 9 : this.wtype === 'oreball' ? 8 : 7))); ctx.rotate(this.rot);
         Y.drawWeaponShape(ctx, this.wtype || 'cheese');
         ctx.restore();
         return;

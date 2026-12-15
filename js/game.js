@@ -24,7 +24,7 @@
     };
     return { P, at };
   }
-  const STAGES = Y.STAGE_LIST = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3, Y.STAGE4, Y.STAGE5, Y.STAGE6, Y.STAGE7, Y.STAGE8, Y.STAGE9, Y.STAGE10, Y.STAGE11, Y.STAGE12, Y.STAGE13, Y.STAGE14].filter(Boolean);
+  const STAGES = Y.STAGE_LIST = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3, Y.STAGE4, Y.STAGE5, Y.STAGE6, Y.STAGE7, Y.STAGE8, Y.STAGE9, Y.STAGE10, Y.STAGE11, Y.STAGE12, Y.STAGE13, Y.STAGE14, Y.STAGE15].filter(Boolean);
   let curStage = 0;
   const STAGE = () => STAGES()[curStage];
   const bgCache = {};
@@ -253,15 +253,17 @@
         Y.Audio.stopMusic(); Y.Audio.sfx('roar');
         for (const o of this.enemies) if (o !== e && o.hp > 0) { o.hp = 0; o.knockDown(this, sign(o.x - e.x), 3, 4); }
         this.projs = [];
-        if (STAGE().bossEscape && Y.RESERVOIR_LIMO) this.escape = { e, t: 0, ph: 'down', dx: 0, v: 0, door: false, done: false };
+        if (STAGE().bossEscape && this.bg.escapeCar) this.escape = { e, t: 0, ph: 'down', dx: 0, v: 0, door: false, done: false };
       }
     }
-    // a boss who gets away: gets up, limps to the waiting car and is driven off (stage bossEscape)
+    // a boss who gets away: gets up, limps to the waiting car and is driven off (stage bossEscape).
+    // The background theme supplies escapeCar {x, door} and draws the car itself from G.escape
+    // ({ph, dx, v, door}) in its anim hook; see background9.js.
     updateEscape() {
       const E = this.escape; if (!E || E.done) return;
-      const L = Y.RESERVOIR_LIMO, e = E.e; E.t++; E.all = (E.all || 0) + 1;
+      const L = this.bg.escapeCar, e = E.e; E.t++; E.all = (E.all || 0) + 1;
       if (E.all > 900) { E.done = true; e.remove = true; return; } // never let the scene stall the stage
-      if (E.ph === 'down' && E.t > 110) { E.ph = 'limp'; E.t = 0; e.set('idle'); e.blink = false; e.escaping = true; this.bubble(e, 'BERTRAM! THE CAR!', 120); }
+      if (E.ph === 'down' && E.t > 110) { E.ph = 'limp'; E.t = 0; e.set('idle'); e.blink = false; e.escaping = true; this.bubble(e, STAGE().escapeLine || 'BERTRAM! THE CAR!', 120); }
       if (E.ph === 'limp') {
         const tx = L.x + L.door + 8, ty = Y.BASE_Y + 12, ddx = tx - e.x, ddy = ty - e.y, d = Math.hypot(ddx, ddy);
         if (d < 2) { E.ph = 'board'; E.t = 0; E.door = true; e.moving = false; e.facing = 1; Y.Audio.sfx('door'); }
@@ -745,27 +747,26 @@
     drawEnding(ctx) {
       const t = this.endT;
       ctx.fillStyle = '#07050f'; ctx.fillRect(0, 0, W, H);
+      // nothing is final yet: more stages are coming, and the Old Man is still out there
       const lines = [
-        'THE SUN COMES UP OVER THE MON VALLEY.',
+        'MIDNIGHT. OAKLAND.',
         '',
-        'BOTH JAGGERBUSHES, BIG SAL, KEYTAR KENNY,',
-        'BOCCE VITO, GRAVEDIGGER GUS, BIG RUSTY,',
-        'BRUNO, PICKLE PETE, DEMO DOM, THE HERMIT,',
-        "VINYL VIC AND ROAD RAGE RANDY ARE SPLITTIN'",
-        'A CELL BLOCK DAHN AT THE COUNTY.',
+        'THE LOOT STOSH WON BACK IS GOIN\' HOME,',
+        'ONE NEIGHBORHOOD AT A TIME.',
         '',
-        'THE LOOT IS BACK IN EVERY NEIGHBORHOOD.',
-        'STOSH BUYS A ROUND FER THE WHOLE CITY.',
+        'BUT SOMEWHERE OUT THERE, AN OLD MAN IN A',
+        'TOP HAT IS COUNTIN\' WHAT\'S LEFT...',
+        'AND MAKIN\' PLANS.',
       ];
       lines.forEach((ln, i) => {
         const a = clamp((t - i * 30) / 30, 0, 1);
         if (a <= 0) return;
-        ctx.globalAlpha = a; Y.text(ctx, ln, W / 2, 12 + i * 11, i === 0 ? '#ffb612' : '#ffffff', 1, 'center');
+        ctx.globalAlpha = a; Y.text(ctx, ln, W / 2, 16 + i * 11, i === 0 ? '#ffb612' : '#ffffff', 1, 'center');
       });
-      ctx.globalAlpha = clamp((t - 300) / 40, 0, 1);
-      Y.drawFigure(ctx, Y.STYLES.stosh, (t >> 5) % 2 ? Y.POSES.victory : Y.POSES.taunt, W / 2, 236, 1, { time: t });
-      Y.textOutline(ctx, 'THE END... FER NAH', W / 2, 136, '#ffb612', 2, 'center');
-      Y.text(ctx, 'FINAL SCORE ' + this.player.score, W / 2, 248, '#ffffff', 1, 'center');
+      ctx.globalAlpha = clamp((t - 270) / 40, 0, 1);
+      Y.drawFigure(ctx, Y.STYLES.stosh, (t >> 5) % 2 ? Y.POSES.idle : Y.POSES.taunt, W / 2, 236, 1, { time: t });
+      Y.textOutline(ctx, 'TO BE CONTINUED...', W / 2, 130, '#ffb612', 2, 'center');
+      Y.text(ctx, 'SCORE ' + this.player.score, W / 2, 248, '#ffffff', 1, 'center');
       ctx.globalAlpha = 1;
       if (t > 240 && (this.frame >> 4) % 2) Y.text(ctx, 'PRESS ENTER', W - 8, H - 12, '#6a6a7a', 1, 'right');
     }

@@ -71,13 +71,37 @@
     const top = o.top != null ? o.top : 34 + rnd() * 20, col = o.color;
     brickTex(g, rnd, x, top, w, BASE_Y - top, col);
     grime(g, x, top + 50, w, BASE_Y - top - 50, 0.3);
-    R(g, Y.shade(col, 0.5), x - 2, top - 2, w + 4, 6); R(g, Y.shade(col, 1.3), x - 2, top + 4, w + 4, 1);
-    for (let i = x; i < x + w; i += 4) R(g, Y.shade(col, 0.5), i, top + 5, 2, 2);
+    if (o.cornice === 'corbel') { // stepped brick corbels under a stone cap
+      for (let k = 0; k < 3; k++) R(g, Y.shade(col, 0.75 + k * 0.1), x - 3 + k, top - 2 + k * 3, w + 6 - k * 2, 3);
+      for (let i = x + 3; i < x + w - 3; i += 7) R(g, Y.shade(col, 0.45), i, top + 7, 3, 4);
+      R(g, '#6a6470', x - 4, top - 4, w + 8, 2);
+    } else if (o.cornice === 'pediment') { // a pressed-metal cornice with a little pediment and a date
+      R(g, '#2a2a34', x - 3, top - 3, w + 6, 8); R(g, '#4a4a58', x - 3, top - 3, w + 6, 1);
+      poly(g, '#2a2a34', [x + w / 2 - 20, top - 2, x + w / 2 + 20, top - 2, x + w / 2, top - 12]);
+      for (let i = x; i < x + w; i += 4) R(g, '#1a1a22', i, top + 2, 2, 2);
+      for (const bx of [x - 2, x + w - 2]) R(g, '#2a2a34', bx, top - 3, 4, 14);
+      if (o.year) Y.signText(g, o.year, x + w / 2 - 9, top - 8, 18, 6, { face: 'small', col: '#8a8a9a', pad: 0, padY: 0 });
+    } else {
+      R(g, Y.shade(col, 0.5), x - 2, top - 2, w + 4, 6); R(g, Y.shade(col, 1.3), x - 2, top + 4, w + 4, 1);
+      for (let i = x; i < x + w; i += 4) R(g, Y.shade(col, 0.5), i, top + 5, 2, 2);
+    }
+    const bay = o.bay ? { x0: x + w / 2 - 20, x1: x + w / 2 + 20 } : null;
     for (let yy = top + 14; yy + 16 <= 96; yy += 22) for (let xx = x + 8; xx + 11 <= x + w - 6; xx += 18) {
-      R(g, Y.shade(col, 1.25), xx - 2, yy - 3, 15, 3); R(g, Y.shade(col, 0.5), xx - 1, yy - 1, 13, 17);
+      if (bay && xx + 11 > bay.x0 - 2 && xx < bay.x1 + 2) continue;
+      if (o.arch) { g.fillStyle = Y.shade(col, 1.25); g.beginPath(); g.arc(xx + 5.5, yy, 8, Math.PI, 0); g.fill(); R(g, Y.shade(col, 1.4), xx + 4, yy - 9, 3, 3); }
+      else R(g, Y.shade(col, 1.25), xx - 2, yy - 3, 15, 3);
+      R(g, Y.shade(col, 0.5), xx - 1, yy - 1, 13, 17);
       const lit = rnd() < 0.5, lc = LIT[Math.floor(rnd() * 4)];
+      if (o.arch) { g.fillStyle = lit ? lc : '#1e2238'; g.beginPath(); g.arc(xx + 5.5, yy, 5.5, Math.PI, 0); g.fill(); }
       R(g, lit ? lc : '#1e2238', xx, yy, 11, 16); winDetail(g, rnd, xx, yy, 11, 16, lit ? lc : null);
       R(g, Y.shade(col, 0.5), xx + 5, yy, 1, 16); R(g, Y.shade(col, 1.2), xx - 2, yy + 16, 15, 2);
+      if (lit) glow(g, xx + 5, yy + 8, 12, 'rgba(255,210,140,0.12)');
+    }
+    if (bay) { // a two-storey pressed-tin bay window
+      const by0 = top + 8, by1 = 96, bc = o.bayC || '#3a3a48';
+      R(g, Y.shade(bc, 0.6), bay.x0 - 2, by0 - 3, 44, 4); R(g, bc, bay.x0, by0, 40, by1 - by0); R(g, Y.shade(bc, 0.7), bay.x0, by0, 6, by1 - by0); R(g, Y.shade(bc, 0.7), bay.x1 - 6, by0, 6, by1 - by0);
+      for (let yy = by0 + 6; yy + 16 <= by1 - 2; yy += 22) { const lit = rnd() < 0.6, lc = LIT[Math.floor(rnd() * 4)]; R(g, lit ? lc : '#1e2238', bay.x0 + 9, yy, 22, 16); winDetail(g, rnd, bay.x0 + 9, yy, 22, 16, lit ? lc : null); R(g, bc, bay.x0 + 19, yy, 2, 16); R(g, lit ? Y.shade(lc, 0.7) : '#161a2a', bay.x0 + 2, yy + 1, 3, 14); R(g, lit ? Y.shade(lc, 0.7) : '#161a2a', bay.x1 - 5, yy + 1, 3, 14); }
+      poly(g, Y.shade(bc, 0.6), [bay.x0, by1, bay.x1, by1, bay.x1 - 6, by1 + 5, bay.x0 + 6, by1 + 5]);
     }
     R(g, Y.shade(col, 0.6), x, 98, w, 4);
     if (o.sign) {
@@ -93,7 +117,8 @@
       if (o.display) o.display(g, x + 6, gy + 2, w - 12, BASE_Y - gy - 8, rnd);
       R(g, '#2a2420', x + w / 2 - 1, gy + 2, 2, BASE_Y - gy - 8);
       glow(g, x + w / 2, BASE_Y - 4, w * 0.5, 'rgba(255,190,120,0.2)');
-    } else { // stoop + front door
+    } else { // stoop + front door, a parlour window either side
+      for (const wx of [x + 10, x + w - 23]) { R(g, Y.shade(col, 1.25), wx - 2, gy + 1, 17, 3); R(g, Y.shade(col, 0.5), wx - 1, gy + 4, 15, 24); const lit = rnd() < 0.6, lc = LIT[Math.floor(rnd() * 4)]; R(g, lit ? lc : '#1e2238', wx, gy + 5, 13, 22); winDetail(g, rnd, wx, gy + 5, 13, 22, lit ? lc : null); R(g, Y.shade(col, 0.5), wx + 6, gy + 5, 1, 22); R(g, Y.shade(col, 1.2), wx - 2, gy + 27, 17, 2); }
       R(g, '#3a1e14', x + w / 2 - 8, gy + 4, 16, BASE_Y - gy - 14); R(g, '#e8c070', x + w / 2 - 6, gy + 6, 12, 5);
       R(g, '#d8b060', x + w / 2 + 4, gy + 22, 2, 2);
       for (let k = 0; k < 3; k++) R(g, '#8a8a90', x + w / 2 - 12 - k * 2, BASE_Y - 10 + k * 3, 24 + k * 4, 3);
@@ -101,10 +126,41 @@
     }
     if (rnd() < 0.6) poster(g, rnd, x + 2, 130 + rnd() * 10);
     if (rnd() < 0.5) graffiti(g, rnd, x + 8, 156, 22);
+    if (o.awning) { // a canvas awning over the shop window
+      const ac = o.awning;
+      for (let i = 0; i < w - 8; i += 5) poly(g, ac[(i / 5) % 2], [x + 4 + i, 118, x + 9 + i, 118, x + 10 + i, 126, x + 3 + i, 126]);
+      R(g, Y.shade(ac[0], 0.6), x + 3, 126, w - 6, 2); R(g, 'rgba(0,0,0,0.3)', x + 6, 128, w - 12, 3);
+    }
+    if (o.blade) { // a neon blade sign sticking out over the sidewalk
+      const bx = o.bladeX != null ? o.bladeX : x + w - 8, t = o.blade, bh = t.length * 7 + 6;
+      R(g, '#1a1a1a', bx - 2, 52, 1, bh + 4); R(g, '#1a1a1a', bx - 2, 54, 6, 1); R(g, '#1a1a1a', bx - 2, 52 + bh, 6, 1);
+      R(g, '#0c0a14', bx + 3, 50, 12, bh); g.strokeStyle = o.bladeCol; g.lineWidth = 1; g.strokeRect(bx + 3.5, 50.5, 11, bh - 1);
+      for (let i = 0; i < t.length; i++) Y.signText(g, t[i], bx + 4, 53 + i * 7, 10, 7, { face: 'pixel', col: o.bladeCol, pad: 0, padY: 0 });
+      glow(g, bx + 9, 50 + bh / 2, bh * 0.7, o.bladeGlow, 0.7);
+    }
+  }
+  function butlerLamp(g, x) { // acorn street lamp with neighbourhood banners
+    R(g, '#14181c', x - 1, 58, 3, BASE_Y + 14 - 58); R(g, '#14181c', x - 3, BASE_Y + 6, 7, 8); R(g, '#14181c', x - 2, 74, 5, 2);
+    R(g, '#14181c', x - 3, 56, 7, 3); g.fillStyle = '#fff0c0'; g.beginPath(); g.ellipse(x + 0.5, 50, 4, 6, 0, 0, 7); g.fill(); R(g, '#14181c', x - 2, 42, 5, 3); R(g, '#14181c', x, 39, 1, 3);
+    glow(g, x, 52, 52, 'rgba(255,220,150,0.45)');
+    for (const [d, c1, c2] of [[-1, '#2a5a7a', '#f0c040'], [1, '#7a2a3a', '#f4e8c0']]) {
+      const bx = d < 0 ? x - 12 : x + 2;
+      R(g, '#14181c', bx, 78, 11, 1); R(g, c1, bx + 1, 79, 9, 22); poly(g, c1, [bx + 1, 101, bx + 10, 101, bx + 5.5, 104]);
+      R(g, c2, bx + 3, 83, 5, 1); R(g, c2, bx + 3, 97, 5, 1);
+      poly(g, c2, [bx + 5.5, 86, bx + 8.5, 90, bx + 5.5, 94, bx + 2.5, 90]);
+    }
+  }
+  function streetTree(g, rnd, x) { // a sidewalk tree in its pit, lit from below by the lamps
+    R(g, '#2a2420', x - 7, BASE_Y + 6, 14, 3); R(g, '#1a1410', x - 6, BASE_Y + 6, 12, 2);
+    R(g, '#2a2018', x - 1, 96, 3, BASE_Y + 7 - 96); R(g, '#3a2e22', x, 98, 1, BASE_Y + 5 - 98);
+    R(g, '#2a2018', x - 6, 104, 6, 1); R(g, '#2a2018', x + 2, 100, 7, 1);
+    const pal = ['#0e1a14', '#16281c', '#24402a', '#3a5a34'];
+    Y.BGU.foliage(g, rnd, x - 8, 92, 14, pal, 0.7, 1); Y.BGU.foliage(g, rnd, x + 9, 88, 13, pal, 0.7, 1); Y.BGU.foliage(g, rnd, x, 80, 15, pal, 0.75, 1);
   }
   const SHOW = {
     vintage(g, x, y, w, h) { for (let i = 4; i < w - 8; i += 12) { R(g, ['#c04080', '#40a0c0', '#e0c040'][(i / 12) % 3 | 0], x + i, y + 8, 9, 16); R(g, '#e8d8c0', x + i + 3, y + 4, 3, 4); } },
     tattoo(g, x, y, w, h) { for (let i = 0; i < 6; i++) R(g, '#f4f0e8', x + 4 + (i % 3) * 14, y + 4 + Math.floor(i / 3) * 14, 10, 10); Y.text(g, 'INK', x + w / 2, y + h - 10, '#ff4060', 1, 'center', null); glow(g, x + w / 2, y + h - 7, 14, 'rgba(255,60,90,0.6)'); },
+    flowers(g, x, y, w, h) { for (let i = 4; i < w - 8; i += 10) { R(g, '#5a6068', x + i, y + h - 10, 8, 10); for (let k = 0; k < 5; k++) R(g, ['#e83a5a', '#f0d040', '#f4f4f0', '#c060c0', '#ff8a40'][(i / 10 + k) % 5 | 0], x + i + (k % 3) * 3, y + h - 16 - (k % 2) * 4, 3, 3); R(g, '#3a7a3a', x + i + 3, y + h - 12, 1, 3); } R(g, '#3a7a3a', x + 4, y + 4, w - 8, 2); for (let i = 6; i < w - 6; i += 7) R(g, '#5a9a4a', x + i, y + 6, 2, 5 + (i % 3)); },
     pizza(g, x, y, w, h) { for (let i = 4; i < w - 14; i += 16) { poly(g, '#e8b040', [x + i, y + h - 4, x + i + 14, y + h - 4, x + i + 7, y + h - 16]); R(g, '#c02020', x + i + 6, y + h - 9, 2, 2); } },
   };
   function doughboy(g, x) { // WWI soldier statue on a stone plinth in a tiny triangle park
@@ -149,29 +205,61 @@
     return { x: x - 1, y: y - 1, w: w + 2, h: 12 };
   }
   function bar(g, rnd, x0, x1, neon) {
-    // back bar: shelves of bottles in front of a mirror
-    const bx = x0 + 40, bw = x1 - x0 - 80;
-    R(g, '#2a1408', bx - 4, 40, bw + 8, 84);
-    const mg = g.createLinearGradient(0, 44, 0, 100); mg.addColorStop(0, '#5a6a80'); mg.addColorStop(1, '#2a3040');
-    g.fillStyle = mg; g.fillRect(bx, 44, bw, 56);
-    g.globalAlpha = 0.18; for (let i = 0; i < bw; i += 40) poly(g, '#ffffff', [bx + i, 44, bx + i + 10, 44, bx + i - 6, 100, bx + i - 16, 100]); g.globalAlpha = 1;
-    for (const sy of [62, 84, 104]) {
-      R(g, '#4a2a14', bx, sy, bw, 3);
-      for (let x = bx + 2; x < bx + bw - 4; x += 4 + Math.floor(rnd() * 2)) {
-        const h = 8 + rnd() * 6, c = ['#3a6a2a', '#8a4a1a', '#c8c0a0', '#2a2a6a', '#8a1a1a', '#d8a020'][Math.floor(rnd() * 6)];
-        R(g, c, x, sy - h, 3, h); R(g, Y.shade(c, 0.6), x + 1, sy - h - 3, 1, 3);
-        if (rnd() < 0.3) R(g, '#f4f0e0', x, sy - h * 0.6, 3, 2);
+    // back bar: carved wood bays round mirrors, each bay holding something different
+    const bx = x0 + 40, bw = x1 - x0 - 80, top = 46;
+    R(g, '#2a1408', bx - 6, top - 6, bw + 12, 128 - top + 6);
+    R(g, '#3a1c0c', bx - 8, top - 8, bw + 16, 5); R(g, '#6a3a1a', bx - 8, top - 8, bw + 16, 1); // crown
+    for (let x = bx - 6; x < bx + bw + 6; x += 6) R(g, '#4a2410', x, top - 3, 3, 3);
+    const KINDS = ['bottles', 'cooler', 'bottles', 'register', 'bottles', 'glasses', 'bottles'];
+    const n = KINDS.length, bayW = bw / n;
+    for (let i = 0; i < n; i++) {
+      const x = Math.round(bx + i * bayW) + 5, w = Math.round(bayW) - 10, k = KINDS[i];
+      // mirror with a little arch at the top
+      const mg = g.createLinearGradient(0, top, 0, 120); mg.addColorStop(0, '#4a5a70'); mg.addColorStop(1, '#222838');
+      g.fillStyle = mg; g.fillRect(x, top + 6, w, 120 - top - 6); g.beginPath(); g.ellipse(x + w / 2, top + 6, w / 2, 6, 0, Math.PI, 0); g.fill();
+      g.globalAlpha = 0.14; for (let d = 0; d < w; d += 30) poly(g, '#ffffff', [x + d + 6, top + 2, x + d + 14, top + 2, x + d + 2, 120, x + d - 6, 120]); g.globalAlpha = 1;
+      if (k === 'bottles' || k === 'cooler') {
+        const shelves = k === 'cooler' ? [70, 90] : [70, 92, 114];
+        for (const sy of shelves) {
+          R(g, '#4a2a14', x, sy, w, 3); R(g, '#7a4a24', x, sy, w, 1);
+          for (let px = x + 2; px < x + w - 4; px += 4 + Math.floor(rnd() * 2)) {
+            const tall = rnd(), h = tall < 0.2 ? 14 + rnd() * 3 : 8 + rnd() * 5, c = ['#3a6a2a', '#8a4a1a', '#c8c0a0', '#2a2a6a', '#8a1a1a', '#d8a020', '#6a3a1a', '#e8e8f0'][Math.floor(rnd() * 8)];
+            R(g, c, px, sy - h, 3, h); R(g, Y.shade(c, 0.6), px + 1, sy - h - 3, 1, 3); R(g, Y.lighten(c, 0.3), px, sy - h + 1, 1, h - 2);
+            if (rnd() < 0.35) R(g, '#f4f0e0', px, sy - h * 0.55, 3, 2);
+          }
+        }
+        if (k === 'cooler') { // glass-door cooler of beer under the shelves
+          R(g, '#1a1a1e', x, 96, w, 24); for (let d = 0; d < 3; d++) { const dx = x + 2 + d * (w - 4) / 3, dw = (w - 4) / 3 - 2; R(g, '#c8e0f0', dx, 98, dw, 20); for (let r = 0; r < 3; r++) for (let c2 = dx + 1; c2 < dx + dw - 2; c2 += 3) R(g, ['#c02020', '#f0c040', '#2a5aa8', '#e8e8e8', '#3a8a3a'][(r + Math.floor(c2)) % 5], c2, 100 + r * 6, 2, 5); R(g, '#8a8e96', dx + dw - 2, 104, 1, 6); }
+          glow(g, x + w / 2, 108, w * 0.6, 'rgba(180,220,255,0.25)');
+        }
+      } else if (k === 'register') { // the old brass register, a clock, the house monogram etched on the mirror
+        g.strokeStyle = 'rgba(220,230,255,0.35)'; g.lineWidth = 1; g.beginPath(); g.arc(x + w / 2, 72, 14, 0, 7); g.stroke();
+        Y.signText(g, 'B', x + w / 2 - 10, 62, 20, 20, { face: 'italic', col: 'rgba(220,230,255,0.45)', max: 18 });
+        g.fillStyle = '#f4f0e0'; g.beginPath(); g.arc(x + w / 2, top + 12, 6, 0, 7); g.fill(); R(g, '#141414', x + w / 2, top + 8, 1, 4); R(g, '#141414', x + w / 2, top + 12, 3, 1);
+        R(g, '#4a2a14', x, 96, w, 3);
+        R(g, '#a8803a', x + w / 2 - 14, 100, 28, 20); R(g, '#d8b060', x + w / 2 - 14, 100, 28, 2); R(g, '#1a1a1a', x + w / 2 - 10, 102, 20, 5); R(g, '#ff8040', x + w / 2 - 8, 103, 10, 3);
+        for (let r = 0; r < 2; r++) for (let c2 = 0; c2 < 5; c2++) R(g, '#f4f0e0', x + w / 2 - 11 + c2 * 5, 110 + r * 4, 3, 2);
+        for (const ox of [x + 6, x + w - 18]) { R(g, '#3a6a2a', ox, 80, 4, 16); R(g, '#c8c0a0', ox + 6, 82, 4, 14); R(g, '#8a1a1a', ox + 12, 84, 3, 12); }
+      } else { // rows of pint glasses and stacked rocks glasses
+        for (const sy of [70, 92, 114]) { R(g, '#4a2a14', x, sy, w, 3); for (let px = x + 2; px < x + w - 5; px += 6) { R(g, 'rgba(220,235,255,0.45)', px, sy - 9, 5, 9); R(g, 'rgba(255,255,255,0.6)', px, sy - 9, 1, 9); } }
       }
+      // carved column between bays
+      const cx = Math.round(bx + i * bayW) - 3;
+      R(g, '#3a1c0c', cx, top - 3, 8, 128 - top); R(g, '#5a3018', cx + 1, top - 3, 2, 128 - top); R(g, '#4a2410', cx - 1, top + 2, 10, 3); R(g, '#4a2410', cx - 1, 112, 10, 3);
     }
-    glow(g, bx + bw / 2, 80, bw * 0.5, 'rgba(255,180,100,0.15)');
+    { const cx = Math.round(bx + bw) - 3; R(g, '#3a1c0c', cx, top - 3, 8, 128 - top); R(g, '#5a3018', cx + 1, top - 3, 2, 128 - top); }
+    glow(g, bx + bw / 2, 84, bw * 0.5, 'rgba(255,180,100,0.15)');
     // the bar counter
     R(g, '#3a1c0c', x0, 128, x1 - x0, BASE_Y - 128);
-    for (let x = x0; x < x1; x += 24) { R(g, '#4a2410', x + 2, 136, 20, BASE_Y - 142); R(g, '#5a3018', x + 3, 137, 18, 1); }
-    R(g, '#6a3a1a', x0 - 4, 122, x1 - x0 + 8, 7); R(g, '#9a5a2a', x0 - 4, 122, x1 - x0 + 8, 2);
-    R(g, '#c8a040', x0, BASE_Y - 6, x1 - x0, 2); // brass foot rail
-    // taps, glasses, a bowl of pretzels
-    for (let x = x0 + 80; x < x1 - 60; x += 160) {
-      R(g, '#b8bcc4', x, 108, 30, 3); for (let k = 0; k < 5; k++) { R(g, '#d8dce4', x + 2 + k * 6, 111, 2, 8); R(g, ['#ffb612', '#141414', '#c02020', '#2a6aa0', '#3a8a3a'][k], x + 1 + k * 6, 100, 4, 8); }
+    for (let x = x0; x < x1; x += 24) { R(g, '#4a2410', x + 2, 136, 20, BASE_Y - 142); R(g, '#5a3018', x + 3, 137, 18, 1); R(g, '#2a1408', x + 2, BASE_Y - 7, 20, 1); }
+    R(g, '#6a3a1a', x0 - 4, 122, x1 - x0 + 8, 7); R(g, '#9a5a2a', x0 - 4, 122, x1 - x0 + 8, 2); R(g, 'rgba(255,220,160,0.25)', x0 - 4, 123, x1 - x0 + 8, 1);
+    R(g, '#c8a040', x0, BASE_Y - 6, x1 - x0, 2); R(g, '#f0d070', x0, BASE_Y - 6, x1 - x0, 1); // brass foot rail
+    for (let x = x0 + 12; x < x1; x += 60) R(g, '#a88030', x, BASE_Y - 6, 2, 6);
+    // taps: a tower of handles, every one different
+    const HANDLES = ['#ffb612', '#141414', '#c02020', '#2a6aa0', '#3a8a3a', '#e8e0c8', '#8a4a1a', '#6a2a8a'];
+    for (let x = x0 + 80, t = 0; x < x1 - 60; x += 160, t++) {
+      R(g, '#b8bcc4', x - 2, 110, 34, 3); R(g, '#e8ecf0', x - 2, 110, 34, 1); R(g, '#8a8e96', x - 2, 119, 34, 3);
+      for (let k = 0; k < 5; k++) { const hc = HANDLES[(t * 3 + k) % HANDLES.length], tall = (t + k) % 3; R(g, '#d8dce4', x + 2 + k * 6, 113, 2, 6); R(g, hc, x + 1 + k * 6, 102 - tall * 2, 4, 8 + tall * 2); R(g, Y.lighten(hc, 0.3), x + 1 + k * 6, 102 - tall * 2, 1, 8 + tall * 2); }
     }
     for (let x = x0 + 30; x < x1 - 20; x += 46 + rnd() * 40) {
       const r = rnd();
@@ -185,6 +273,28 @@
     g.fillStyle = '#d8a078'; g.beginPath(); g.arc(tx, 90, 5, 0, 7); g.fill();
     R(g, '#3a2a1a', tx - 5, 85, 10, 3); R(g, '#3a2a1a', tx - 3, 93, 6, 2);
     R(g, '#f0e8d0', tx + 6, 108, 4, 6);
+  }
+  function beerMirror(g, x, y, w, l1, l2, col) { // a framed advertising mirror for an invented local brew
+    R(g, '#c8a040', x - 2, y - 2, w + 4, 30); R(g, '#1a1e2a', x, y, w, 26);
+    g.globalAlpha = 0.2; poly(g, '#ffffff', [x + 4, y, x + 10, y, x, y + 14, x, y + 6]); g.globalAlpha = 1;
+    Y.signText(g, l1, x + 2, y + 2, w - 4, 12, { face: 'italic', col, lower: true, max: 10 });
+    Y.signText(g, l2, x + 2, y + 15, w - 4, 8, { face: 'small', col: '#e8e0c8', pad: 1, padY: 0 });
+  }
+  function cueRack(g, x, y) {
+    R(g, '#5a3018', x, y, 28, 4); R(g, '#5a3018', x, y + 46, 28, 4);
+    for (let k = 0; k < 6; k++) { R(g, '#d8b070', x + 2 + k * 4, y - 4, 2, 52); R(g, '#3a2010', x + 2 + k * 4, y + 34, 2, 14); R(g, '#f4f0e8', x + 2 + k * 4, y - 4, 2, 1); }
+  }
+  function rulesBoard(g, x, y) {
+    R(g, '#5a3418', x - 2, y - 2, 54, 40); R(g, '#f0e8d0', x, y, 50, 36);
+    Y.signText(g, 'HOUSE RULES', x + 1, y + 1, 48, 8, { face: 'small', col: '#7a1a1a', pad: 1, padY: 0 });
+    R(g, '#7a1a1a', x + 4, y + 10, 42, 1);
+    Y.signText(g, 'NO JUMP SHOTS', x + 1, y + 13, 48, 7, { face: 'small', col: '#2a2a2a', pad: 1, padY: 0 });
+    Y.signText(g, 'CALL YER POCKET', x + 1, y + 20, 48, 7, { face: 'small', col: '#2a2a2a', pad: 1, padY: 0 });
+    Y.signText(g, 'LOSER RACKS', x + 1, y + 27, 48, 7, { face: 'small', col: '#2a2a2a', pad: 1, padY: 0 });
+  }
+  function dartScores(g, x, y) {
+    R(g, '#5a3418', x - 1, y - 1, 22, 30); R(g, '#1a2a22', x, y, 20, 28);
+    R(g, '#e8e8e0', x + 10, y + 2, 1, 24); for (let k = 0; k < 4; k++) { R(g, '#e8e8e0', x + 3, y + 4 + k * 6, 4, 1); R(g, '#e8e8e0', x + 13, y + 4 + k * 6, 3 + (k % 2) * 2, 1); }
   }
   function stool(g, x) {
     R(g, '#9aa0a8', x - 1, 152, 2, 26); R(g, '#7a8088', x - 6, 166, 12, 2); R(g, '#7a8088', x - 6, 176, 2, 2); R(g, '#7a8088', x + 4, 176, 2, 2);
@@ -208,10 +318,18 @@
     glow(g, x + 60, 120, 60, 'rgba(255,240,180,0.35)');
   }
   function pinball(g, x, label, col) {
-    R(g, '#141414', x - 1, 96, 30, 60);
-    R(g, col, x, 97, 28, 26); Y.text(g, label, x + 14, 104, '#ffffff', 1, 'center', null);
-    poly(g, Y.shade(col, 0.7), [x - 4, 124, x + 32, 124, x + 36, 140, x - 8, 140]);
-    R(g, '#2a2a2a', x - 6, 140, 40, 4); R(g, '#3a3a3a', x - 4, 144, 3, 26); R(g, '#3a3a3a', x + 29, 144, 3, 26);
+    // backbox with its art and marquee, the playfield tilted toward us, legs
+    R(g, '#141414', x - 1, 86, 30, 38); R(g, col, x, 87, 28, 36);
+    for (let k = 0; k < 6; k++) poly(g, Y.shade(col, k % 2 ? 0.8 : 1.25), [x + 14, 112, x + k * 6 - 2, 96, x + k * 6 + 2, 96]);
+    R(g, '#0a0a10', x + 1, 88, 26, 9); Y.signText(g, label, x + 1, 88, 26, 9, { face: 'small', col: '#ffffff', pad: 1, padY: 0 });
+    g.fillStyle = '#f4e8c0'; g.beginPath(); g.arc(x + 14, 110, 5, 0, 7); g.fill(); R(g, '#141414', x + 12, 109, 1, 1); R(g, '#141414', x + 15, 109, 1, 1);
+    R(g, '#2a2a2a', x + 10, 122, 8, 4);
+    poly(g, Y.shade(col, 0.55), [x - 4, 126, x + 32, 126, x + 38, 142, x - 10, 142]);
+    poly(g, '#1a1a3a', [x - 1, 127, x + 29, 127, x + 34, 140, x - 6, 140]);
+    for (const [bx, by, bc] of [[6, 130, '#ff4040'], [14, 129, '#40e0ff'], [22, 131, '#ffe040'], [10, 136, '#40ff80']]) { g.fillStyle = bc; g.beginPath(); g.arc(x + bx, by, 2, 0, 7); g.fill(); }
+    R(g, '#c8ccd2', x + 4, 138, 6, 1); R(g, '#c8ccd2', x + 18, 138, 6, 1);
+    R(g, '#2a2a2a', x - 10, 142, 48, 4); R(g, Y.shade(col, 0.7), x - 10, 146, 48, 6);
+    R(g, '#3a3a3a', x - 8, 152, 3, 18); R(g, '#3a3a3a', x + 33, 152, 3, 18); R(g, '#5a5a5a', x - 9, 168, 5, 2); R(g, '#5a5a5a', x + 32, 168, 5, 2);
   }
   function arcade(g, x) {
     R(g, '#2a1a4a', x, 84, 34, 86); R(g, '#141414', x + 4, 96, 26, 22); R(g, '#ff40a0', x, 84, 34, 8);
@@ -252,6 +370,35 @@
     // spotlights rig
     R(g, '#1a1a1a', x0, 30, x1 - x0, 3);
     for (let x = x0 + 30; x < x1; x += 70) { R(g, '#2a2a2a', x, 33, 8, 8); R(g, '#fff4c0', x + 2, 40, 4, 2); }
+  }
+  // the back room's wall of mirror tiles (catches the dance floor lights; anim adds the sparkle)
+  function mirrorWall(g, rnd, x0, x1, y0, y1) {
+    R(g, '#4a4660', x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4); R(g, '#8a8aa0', x0 - 2, y0 - 2, x1 - x0 + 4, 1);
+    for (let y = y0; y < y1; y += 12) for (let x = x0; x < x1; x += 12) {
+      const v = rnd(), base = ['#2a2440', '#30284a', '#262038', '#342c50'][Math.floor(v * 4)];
+      R(g, base, x, y, 11, 11);
+      if (rnd() < 0.14) R(g, ['rgba(255,64,160,0.22)', 'rgba(64,224,255,0.22)', 'rgba(255,224,64,0.18)'][Math.floor(rnd() * 3)], x + 1, y + 1, 9, 9);
+      R(g, 'rgba(255,255,255,0.05)', x, y, 11, 1);
+    }
+    g.globalAlpha = 0.12; for (let x = x0; x < x1; x += 70) poly(g, '#ffffff', [x + 10, y0, x + 26, y0, x + 4, y1, x - 12, y1]); g.globalAlpha = 1;
+    // the crowd reflected, dim, and the stage lights
+    for (let x = x0 + 8; x < x1 - 8; x += 17) { R(g, 'rgba(10,6,20,0.45)', x, y1 - 22 + (x % 5), 8, 22); R(g, 'rgba(10,6,20,0.45)', x + 1, y1 - 30 + (x % 5), 6, 7); }
+    R(g, '#c8a040', x0 - 2, y1 + 1, x1 - x0 + 4, 2);
+  }
+  function neonTube(g, col, glowCol, draw, gx, gy, gr) { g.save(); g.strokeStyle = col; g.lineWidth = 2; g.lineCap = 'round'; draw(); g.restore(); glow(g, gx, gy, gr, glowCol, 0.8); }
+  function neonCassette(g, x, y) {
+    R(g, '#0a0812', x - 4, y - 4, 70, 46);
+    neonTube(g, '#40e0ff', 'rgba(64,224,255,0.45)', () => { g.strokeRect(x + 4, y + 2, 52, 34); g.strokeRect(x + 14, y + 10, 32, 12); }, x + 30, y + 18, 46);
+    neonTube(g, '#ff40a0', 'rgba(255,64,160,0.35)', () => { g.beginPath(); g.arc(x + 22, y + 16, 4, 0, 7); g.stroke(); g.beginPath(); g.arc(x + 38, y + 16, 4, 0, 7); g.stroke(); }, x + 30, y + 16, 20);
+  }
+  function neonBoombox(g, x, y) {
+    R(g, '#0a0812', x - 4, y - 8, 90, 50);
+    neonTube(g, '#ffe040', 'rgba(255,224,64,0.4)', () => { g.strokeRect(x + 2, y + 4, 78, 34); g.beginPath(); g.moveTo(x + 22, y + 4); g.lineTo(x + 26, y - 4); g.lineTo(x + 56, y - 4); g.lineTo(x + 60, y + 4); g.stroke(); }, x + 41, y + 20, 50);
+    neonTube(g, '#ff40a0', 'rgba(255,64,160,0.35)', () => { for (const cx of [x + 18, x + 64]) { g.beginPath(); g.arc(cx, y + 21, 10, 0, 7); g.stroke(); } g.strokeRect(x + 33, y + 14, 16, 8); }, x + 41, y + 21, 40);
+  }
+  function neonBolt(g, x, y) {
+    R(g, '#0a0812', x - 6, y - 4, 64, 56);
+    neonTube(g, '#80ff60', 'rgba(128,255,96,0.4)', () => { g.beginPath(); g.moveTo(x + 32, y); g.lineTo(x + 14, y + 26); g.lineTo(x + 28, y + 26); g.lineTo(x + 20, y + 48); g.lineTo(x + 44, y + 18); g.lineTo(x + 30, y + 18); g.closePath(); g.stroke(); }, x + 28, y + 24, 36);
   }
   function dancePoster(g, x, y, t1, t2, col) { R(g, col, x, y, 26, 34); R(g, '#141414', x + 2, y + 2, 22, 2); Y.text(g, t1, x + 13, y + 8, '#141414', 1, 'center', null); Y.text(g, t2, x + 13, y + 20, '#141414', 1, 'center', null); }
 
@@ -350,9 +497,20 @@
     g.clearRect(WX0, 100, 200, BASE_Y - 100);
     for (let x = x0; x < WX0; x += 44) { R(g, '#6a6a74', x, 116, 2, BASE_Y - 116); R(g, '#8a8a94', x - 1, 115, 4, 2); }
     R(g, '#7a7a84', x0, 118, WX0 - x0, 2);
+    // a car or two parked in the dark lot behind the fence
+    for (const [cx, cc] of [[786, '#3a3044'], [846, '#2a3440']]) {
+      R(g, cc, cx, 146, 44, 12); poly(g, cc, [cx + 8, 146, cx + 34, 146, cx + 30, 137, cx + 12, 137]);
+      poly(g, '#4a5468', [cx + 11, 145, cx + 20, 145, cx + 20, 139, cx + 13, 139]); poly(g, '#4a5468', [cx + 22, 145, cx + 31, 145, cx + 29, 139, cx + 22, 139]);
+      R(g, '#0c0a10', cx + 6, 155, 7, 6); R(g, '#0c0a10', cx + 31, 155, 7, 6); R(g, '#8a2020', cx, 149, 2, 2);
+      R(g, 'rgba(255,170,90,0.25)', cx + 2, 137, 40, 1);
+    }
+    // sodium lot light on a tall pole
+    R(g, '#2a2a30', 990, 36, 3, BASE_Y - 36); R(g, '#2a2a30', 972, 36, 20, 2); R(g, '#3a3a40', 970, 37, 8, 3); R(g, '#ffb860', 971, 40, 6, 1);
+    glow(g, 974, 44, 60, 'rgba(255,170,80,0.35)');
     // sign on the fence
-    R(g, '#e8e4d8', 800, 128, 64, 22); R(g, '#c02020', 800, 128, 64, 4);
-    Y.text(g, 'BELVEDERES', 832, 134, '#141414', 1, 'center', null); Y.text(g, 'PARKING', 832, 142, '#141414', 1, 'center', null);
+    R(g, '#e8e4d8', 940, 118, 48, 24); R(g, '#c02020', 940, 118, 48, 4);
+    Y.signText(g, "BELVEDERE'S", 941, 123, 46, 9, { face: 'bold', col: '#141414', pad: 1, padY: 0 });
+    Y.signText(g, 'PATRONS ONLY', 941, 132, 46, 8, { face: 'small', col: '#c02020', pad: 1, padY: 0 });
     // dumpster + pallets + a bouncer's stool by the wall
     R(g, '#1e4a2e', 880, 140, 58, BASE_Y + 6 - 140); R(g, '#2a5e3a', 880, 140, 58, 3); poly(g, '#16381f', [876, 140, 942, 140, 938, 132, 880, 132]);
     for (let x = 884; x < 934; x += 8) R(g, '#18402a', x, 146, 1, 26);
@@ -434,11 +592,11 @@
     const w = LEN + W, c = Y.mkCanvas(w, H), g = c.getContext('2d');
     const rnd = Y.rng(399);
     // ================= outside: Butler Street
-    rowhouse(g, rnd, 0, 110, { color: '#7a3a2a', sign: 'BUTLER ST VINTAGE', signBg: '#2a1a3a', signFg: '#ffb0e0', neon: 'rgba(255,120,220,0.6)', store: '#c89a70', display: SHOW.vintage });
-    rowhouse(g, rnd, 110, 90, { color: '#6a3a3a' });
-    rowhouse(g, rnd, 200, 110, { color: '#5a3a2e', sign: 'INK & IRON TATTOO', signFg: '#ff4060', neon: 'rgba(255,60,90,0.6)', store: '#3a1a2a', display: SHOW.tattoo });
-    rowhouse(g, rnd, 310, 90, { color: '#7a4a3a' });
-    rowhouse(g, rnd, 400, 110, { color: '#6a2e26', sign: 'PIZZA BY THE SLICE', signBg: '#e8e0d0', signFg: '#a01818', store: '#e8b070', display: SHOW.pizza });
+    rowhouse(g, rnd, 0, 110, { color: '#7a3a2a', sign: 'BUTLER ST VINTAGE', font: 'serif', signBg: '#2a1a3a', signFg: '#ffb0e0', neon: 'rgba(255,120,220,0.6)', store: '#c89a70', display: SHOW.vintage, arch: true, cornice: 'corbel', blade: 'VINTAGE', bladeCol: '#ff8ad8', bladeGlow: 'rgba(255,120,220,0.6)', bladeX: 96 });
+    rowhouse(g, rnd, 110, 90, { color: '#5e3a3a', top: 46, sign: 'ARSENAL FLOWERS', font: 'italic', signBg: '#1e3a2a', signFg: '#f4e8c0', store: '#4a6a4a', display: SHOW.flowers, cornice: 'pediment', year: '1897', awning: ['#2a5a3a', '#e8e0c8'] });
+    rowhouse(g, rnd, 200, 110, { color: '#5a3a2e', sign: 'INK & IRON TATTOO', font: 'black', signFg: '#ff4060', neon: 'rgba(255,60,90,0.6)', store: '#3a1a2a', display: SHOW.tattoo, cornice: 'corbel' });
+    rowhouse(g, rnd, 310, 90, { color: '#7a4a3a', top: 30, bay: true, cornice: 'pediment', year: '1902' });
+    rowhouse(g, rnd, 400, 110, { color: '#6a2e26', sign: 'PIZZA BY THE SLICE', font: 'bold', signBg: '#e8e0d0', signFg: '#a01818', store: '#e8b070', display: SHOW.pizza, arch: true, awning: ['#a01818', '#e8e0d0'] });
     // little triangle park with the doughboy
     R(g, 'rgba(8,8,20,0.35)', 510, 100, 250, BASE_Y - 100);
     doughboy(g, 620);
@@ -457,7 +615,8 @@
     for (let i = 0; i < 700; i++) R(g, rnd() < 0.5 ? '#1e1e26' : '#3c3c46', rnd() * EXT_END, CURB_Y + 4 + rnd() * (H - CURB_Y - 4), 1, 1);
     Y.BGU.streetDetail(g, rnd, 0, 760);
     lotGround(g, rnd);
-    for (let x = 60; x < 500; x += 220) Y.BGU.lampPost(g, x);
+    for (const x of [60, 280]) butlerLamp(g, x);
+    for (const x of [170, 380]) streetTree(g, rnd, x);
     Y.BGU.hydrant(g, 470);
     // the bar's side wall, running toward us, door and all — plus its front face at the edge
     brickTex(g, rnd, WX0 + 100 * K, 0, 80, H, '#4a2018');
@@ -486,14 +645,19 @@
     neon.push(neonSign(g, BAR0 + 60, 30, 'COLD BEER', '#40e0ff', 'rgba(64,224,255,0.55)'));
     neon.push(neonSign(g, BAR0 + 460, 28, 'PIEROGI NIGHT', '#ffd040', 'rgba(255,208,64,0.55)'));
     neon.push(neonSign(g, BAR0 + 820, 30, 'LIVE MUSIC', '#ff40a0', 'rgba(255,64,160,0.55)'));
-    tvSet(g, TV_X[0], 28); tvSet(g, TV_X[1], 28);
-    for (let x = IW0 + 10; x < ROOM_X; x += 140) { poly(g, '#141414', [x, 28, x + 22, 32, x, 36]); R(g, '#ffb612', x, 31, 14, 1); }
+    for (const tx of TV_X) { R(g, '#141414', tx + 18, 22, 4, 6); tvSet(g, tx, 28); }
+    for (let x = IW0 + 10; x < ROOM_X; x += 140) { if (TV_X.some((tx) => x > tx - 26 && x < tx + 44)) continue; poly(g, '#141414', [x, 28, x + 22, 32, x, 36]); R(g, '#ffb612', x, 31, 14, 1); }
     xmasLights(g, rnd, ix, ROOM_X, 24);
     // --- archway into the game room
     pilaster(g, rnd, ROOM_X - 20, 26, null);
     dartboard(g, ROOM_X + 50, 70);
     booth(g, ROOM_X + 90, 70); patron(g, rnd, ROOM_X + 112, 140); patron(g, rnd, ROOM_X + 136, 140);
     // --- game room
+    dartScores(g, ROOM_X + 66, 56);
+    beerMirror(g, ROOM_X + 214, 46, 72, 'Mon Valley Lager', 'BREWED UP THE RIVER', '#f0c040');
+    cueRack(g, ROOM_X + 320, 46);
+    rulesBoard(g, ROOM_X + 800, 46);
+    beerMirror(g, ROOM_X + 920, 50, 46, 'Arsenal Ale', 'ON TAP', '#ff8080');
     poolTable(g, ROOM_X + 190);
     pinball(g, ROOM_X + 360, 'PIEROGI', '#c02060'); pinball(g, ROOM_X + 420, 'YINZ', '#2060c0');
     arcade(g, ROOM_X + 500);
@@ -506,16 +670,8 @@
     // --- back room: dance floor wall, then the stage
     pilaster(g, rnd, STAGE_X - 20, 26, null);
     neon.push(neonSign(g, STAGE_X + 20, 44, 'DANCE', '#ff40a0', 'rgba(255,64,160,0.6)'));
-    for (let x = STAGE_X + 80, k = 0; x < PLAT0 - 60; x += 120, k++) {
-      if (k % 2 === 0) { // mirror panel
-        R(g, '#c8c8d8', x, 40, 60, 70); R(g, '#3a3050', x + 2, 42, 56, 66); g.globalAlpha = 0.2; poly(g, '#ffffff', [x + 10, 42, x + 20, 42, x + 6, 108, x + 2, 108]); g.globalAlpha = 1;
-      } else { // neon cassette
-        g.strokeStyle = '#40e0ff'; g.lineWidth = 2; g.strokeRect(x + 4, 50, 52, 34); g.strokeRect(x + 14, 58, 32, 12);
-        g.strokeStyle = '#ff40a0'; g.beginPath(); g.arc(x + 22, 64, 4, 0, 7); g.stroke(); g.beginPath(); g.arc(x + 38, 64, 4, 0, 7); g.stroke();
-        glow(g, x + 30, 66, 44, 'rgba(64,224,255,0.4)');
-        Y.text(g, 'MIXTAPE', x + 30, 90, '#ff70c0', 1, 'center', null);
-      }
-    }
+    mirrorWall(g, rnd, STAGE_X + 60, PLAT0 - 64, 36, 114);
+    neonCassette(g, STAGE_X + 96, 50); neonBoombox(g, STAGE_X + 262, 48); neonBolt(g, STAGE_X + 440, 44);
     for (let x = STAGE_X + 60; x < PLAT0 - 20; x += 90) booth(g, x, 60);
     dancePoster(g, PLAT0 - 50, 60, 'KEY', 'TAR', '#ffe040');
     stage(g, rnd, PLAT0, PLAT1);
@@ -575,7 +731,7 @@
   }
 
   // ---------------------------------------------------------------- animation & foreground
-  const TV_X = [BAR0 + 270, BAR0 + 640];
+  const TV_X = [BAR0 + 196, BAR0 + 330, BAR0 + 640, BAR0 + 950];
   function doorOpen(g, x0, side, cx, a, warm) {
     // doorway glows, the door leaf swings toward us, light spills across the floor
     const q = wquad(x0, side, DOOR.tx, TH - DOOR.h - 2, DOOR.w, DOOR.h).map((v, i) => (i % 2 ? v : v - cx));
@@ -606,15 +762,33 @@
       const T = G && G.trans, open = T && T.phase >= 2 ? (T.phase === 3 ? Math.max(0, 1 - T.t / 40) : 1) : (G && G.doorOpenT > 0 && G.areaI === 1 ? Math.min(1, G.doorOpenT / 10) : 0);
       if (open > 0) doorOpen(g, IW0, 'L', cx, open, false);
     }
-    // the game on the TVs
-    for (const tx of TV_X) {
+    // the TVs over the bar: the game, a hockey rink, the bowling show, the weather
+    TV_X.forEach((tx, ti) => {
       const sx = tx - cx;
-      if (sx < -50 || sx > W) continue;
-      R(g, '#2a7a2a', sx, 28, 40, 26);
-      for (let k = 0; k < 4; k++) R(g, '#e8e8e8', sx + k * 10 + 4, 28, 1, 26);
-      for (let k = 0; k < 6; k++) { const px = sx + 4 + ((t * (0.3 + k * 0.05) + k * 13) % 32); R(g, k < 3 ? '#141414' : '#e8e8e8', px, 34 + k * 3, 2, 3); R(g, '#ffb612', px, 34 + k * 3, 2, 1); }
+      if (sx < -50 || sx > W) return;
+      if (ti === 0) {
+        R(g, '#2a7a2a', sx, 28, 40, 26);
+        for (let k = 0; k < 4; k++) R(g, '#e8e8e8', sx + k * 10 + 4, 28, 1, 26);
+        for (let k = 0; k < 6; k++) { const px = sx + 4 + ((t * (0.3 + k * 0.05) + k * 13) % 32); R(g, k < 3 ? '#141414' : '#e8e8e8', px, 34 + k * 3, 2, 3); R(g, '#ffb612', px, 34 + k * 3, 2, 1); }
+      } else if (ti === 1) {
+        R(g, '#e8eef4', sx, 28, 40, 26); R(g, '#c02020', sx + 19, 28, 2, 26); R(g, '#2a5aa8', sx + 10, 28, 1, 26); R(g, '#2a5aa8', sx + 29, 28, 1, 26);
+        g.strokeStyle = '#c02020'; g.lineWidth = 1; g.beginPath(); g.arc(sx + 20, 41, 5, 0, 7); g.stroke();
+        const px = sx + 6 + Math.abs(((t * 0.7) % 56) - 28), py = 32 + Math.abs(((t * 0.45) % 36) - 18);
+        R(g, '#141414', px, py, 2, 2);
+        for (let k = 0; k < 4; k++) { const qx = sx + 4 + ((t * 0.5 + k * 9) % 32); R(g, k % 2 ? '#141414' : '#c02020', qx, 32 + k * 5, 2, 4); }
+      } else if (ti === 2) {
+        R(g, '#3a2a1a', sx, 28, 40, 26); R(g, '#d8b070', sx, 36, 40, 12); for (let k = 0; k < 40; k += 4) R(g, '#c8a060', sx + k, 36, 1, 12);
+        const ph = (t % 160) / 160, bxp = sx + 2 + ph * 30;
+        for (let k = 0; k < 6; k++) if (ph < 0.85 || k > 2) R(g, '#f4f4f0', sx + 34 + (k % 3) * 2, 38 + Math.floor(k / 3) * 4 + (k % 3) * 1, 1, 3);
+        if (ph < 0.95) { g.fillStyle = '#2a2a6a'; g.beginPath(); g.arc(bxp, 43, 2.5, 0, 7); g.fill(); }
+        R(g, '#141414', sx, 48, 40, 6); if (ph > 0.9) Y.text(g, 'X', sx + 20, 49, '#ffd040', 1, 'center', null);
+      } else {
+        R(g, '#2a4a8a', sx, 28, 40, 26); poly(g, '#3a8a4a', [sx + 2, 54, sx + 6, 36, sx + 18, 32, sx + 30, 38, sx + 38, 34, sx + 40, 54]);
+        const cxw = sx + 6 + ((t * 0.2) % 30); g.fillStyle = 'rgba(240,240,255,0.8)'; g.beginPath(); g.ellipse(cxw, 36, 7, 3, 0, 0, 7); g.fill();
+        R(g, '#f0d040', sx + 28, 30, 6, 6); R(g, '#141414', sx, 48, 40, 6); R(g, '#e8e8e8', sx + 2, 50, 14, 2);
+      }
       g.globalAlpha = 0.12; R(g, '#ffffff', sx, 28 + ((t >> 1) % 26), 40, 1); g.globalAlpha = 1;
-    }
+    });
     // pinball + arcade + jukebox lights
     for (const [x, c] of [[ROOM_X + 360, '#ffe040'], [ROOM_X + 420, '#40e0ff']]) { const sx = x - cx; if (sx < -40 || sx > W) continue; for (let k = 0; k < 5; k++) if (((t >> 3) + k) % 3 === 0) R(g, c, sx + 2 + k * 5, 117, 3, 3); }
     { const sx = ROOM_X + 500 - cx; if (sx > -40 && sx < W) { R(g, '#000', sx + 4, 96, 26, 22); for (let k = 0; k < 3; k++) R(g, ['#ff40a0', '#40e0ff', '#ffe040'][k], sx + 6 + ((t * (k + 1)) % 20), 100 + k * 6, 3, 3); } }
@@ -628,6 +802,11 @@
           const v = ((k * 7 + r * 13 + (t >> 4)) % 9);
           if (v < 2) { g.fillStyle = cols[(k + r + (t >> 4)) % 4]; g.fillRect(x - cx, y, 20, 12); }
         }
+      }
+      for (let i = 0; i < 40; i++) { // mirror-tile glints
+        const mx = STAGE_X + 64 + ((i * 97) % (PLAT0 - 64 - STAGE_X - 64)), my = 38 + ((i * 53) % 70), sx = mx - cx;
+        if (sx < -4 || sx > W || ((t >> 3) + i * 5) % 11 > 2) continue;
+        R(g, ['#ffffff', '#ff9ae0', '#9ae8ff'][i % 3], sx, my, 2, 2); R(g, 'rgba(255,255,255,0.5)', sx - 2, my + 0.5, 6, 1);
       }
       for (let i = 0; i < 30; i++) {
         const bx = STAGE_X + 30 + i * 37 + ((i * 13) % 11), sx = bx - cx;

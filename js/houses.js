@@ -67,6 +67,15 @@
     }
   }
 
+  function winAwning(g, x, y, w, ac) { // a little striped aluminum awning over an upper window
+    const x0 = x - 3, x1 = x + w + 3, y0 = y - 6, y1 = y + 3;
+    R(g, 'rgba(0,0,0,0.25)', x, y + 3, w, 3);
+    for (let i = 0; x0 + i < x1; i += 3) poly(g, ac[(i / 3) % 2], [x0 + i, y0, Math.min(x1, x0 + i + 3), y0, Math.min(x1, x0 + i + 3), y1, x0 + i, y1]);
+    R(g, Y.shade(ac[0], 0.7), x0, y0 - 1, x1 - x0, 1);
+    for (let i = 0; x0 + i < x1; i += 3) { g.fillStyle = ac[(i / 3) % 2]; g.beginPath(); g.arc(x0 + i + 1.5, y1, 1.5, 0, Math.PI); g.fill(); }
+    poly(g, Y.shade(ac[0], 0.8), [x0, y0, x0, y1, x0 - 1, y1]); poly(g, Y.shade(ac[0], 0.8), [x1, y0, x1, y1, x1 + 1, y1]);
+  }
+
   // ---------------------------------------------------------------- Bloomfield
   // kind: 'brick' (flat roof, bracketed cornice), 'frame' (front gable, siding), 'insul', 'shingle'
   const AWN = [['#2a6a3a', '#f0ece0'], ['#6a3a1a', '#e8d8b0'], ['#8a1e2a', '#f4f0e8'], ['#1e3a6a', '#f0f0f0'], ['#3a5a3a', '#e8e0a0']];
@@ -96,19 +105,27 @@
       R(g, trim, x - 4, top, w + 8, 2);
       if (rnd() < 0.3) dish(g, x + w - 14, top - 8);
     } else {
-      // flat roof: a bracketed sheet-metal cornice with dentils
+      // flat roof: a bracketed sheet-metal cornice with dentils, or a plain parapet with clay tile coping
+      if (o.parapet || (o.parapet == null && rnd() < 0.35)) {
+        R(g, Y.shade(col, 0.85), x, top - 6, w, 6); R(g, '#a85a3a', x - 2, top - 8, w + 4, 3); for (let k = x - 2; k < x + w + 2; k += 4) R(g, '#7a3a2a', k + 3, top - 8, 1, 3);
+        for (let k = x + 6; k < x + w - 6; k += 8) R(g, Y.shade(col, 0.6), k, top - 3, 4, 1);
+        R(g, '#c8c0b0', x + w / 2 - 10, top + 2, 20, 4); // a stone date panel
+      } else {
       const cc = o.cornice || ['#3a2a20', '#2a2a30', '#e8e0c8', '#5a3a2a'][Math.floor(rnd() * 4)];
       R(g, cc, x - 2, top - 8, w + 4, 8); R(g, Y.lighten(cc, 0.2), x - 2, top - 8, w + 4, 1);
       for (let k = x + 2; k < x + w - 2; k += 4) R(g, Y.shade(cc, 0.7), k, top - 3, 2, 2);
       for (const bx of [x - 1, x + w / 2 - 2, x + w - 3]) { R(g, cc, bx, top - 8, 4, 12); R(g, Y.shade(cc, 0.7), bx, top + 2, 4, 2); }
+      }
       if (rnd() < 0.35) dish(g, x + 10 + rnd() * (w - 20), top - 13);
     }
     // second floor windows
     const n = w >= 78 ? 2 : 1, ww = 12, wh = 18, wy = top + 14 + (gable ? 0 : 4);
     const acI = rnd() < 0.35 ? Math.floor(rnd() * n) : -1;
+    const upAwn = o.upAwn !== undefined ? o.upAwn : (kind !== 'frame' && rnd() < 0.45 ? AWN[Math.floor(rnd() * AWN.length)] : null);
     for (let i = 0; i < n; i++) {
       const wx = n === 1 ? x + w / 2 - ww / 2 : x + 12 + i * (w - 24 - ww);
       sash(g, rnd, wx, wy, ww, wh, kind === 'brick' ? '#e8e0d0' : trim, { lintel: kind === 'brick' ? '#c8b8a0' : null, ac: i === acI });
+      if (upAwn) winAwning(g, wx, wy, ww, upAwn);
     }
     // first floor: door one side, picture window the other
     const doorLeft = rnd() < 0.5, dw = 11, dx = doorLeft ? x + 9 : x + w - 9 - dw, dy = porchY - 26;
@@ -121,7 +138,7 @@
     // porch floor and foundation
     const fnd = kind === 'brick' ? Y.shade(col, 0.8) : '#8a8478';
     if (kind === 'brick') brickTex(g, rnd, x, porchY + 3, w, BASE_Y - porchY - 3, Y.shade(col, 0.85)); else stoneTex(g, rnd, x, porchY + 3, w, BASE_Y - porchY - 3, fnd);
-    R(g, '#2a2838', x + (doorLeft ? w - 20 : 8), porchY + 12, 12, 7); // basement window
+    { const bx = x + (doorLeft ? w - 22 : 8); R(g, '#5a5a5a', bx - 1, porchY + 11, 15, 10); for (let yy = 0; yy < 2; yy++) for (let xx = 0; xx < 3; xx++) { R(g, '#b8c8d0', bx + xx * 4.5, porchY + 12 + yy * 4.5, 4, 4); R(g, '#e0ecf0', bx + xx * 4.5, porchY + 12 + yy * 4.5, 2, 1); } } // glass-block basement window
     R(g, '#9a9a9e', x + 1, porchY, w - 2, 3); R(g, '#c8c8cc', x + 1, porchY, w - 2, 1);
     // porch roof: striped aluminum awning (brick) or a shingled shed roof on wooden posts (frame)
     const awnY = porchY - 34, iron = kind === 'brick' || rnd() < 0.4;
@@ -139,6 +156,9 @@
       R(g, trim, x - 2, awnY + 4, w + 4, 3);
       for (const k of [x + 2, x + w / 2 - 1, x + w - 5]) R(g, trim, k, awnY + 7, 3, porchY - awnY - 7);
     }
+    // porch light by the door, already on; sometimes a hanging fern
+    { const lx = doorLeft ? dx - 6 : dx + dw + 3; R(g, '#2a2a2a', lx, dy + 1, 3, 2); R(g, '#fff0c0', lx, dy + 3, 3, 4); glow(g, lx + 1.5, dy + 5, 14, 'rgba(255,220,150,0.5)'); }
+    if (rnd() < 0.4) { const fx = doorLeft ? x + w - 18 : x + 14; R(g, '#3a3a3a', fx, awnY + 6, 1, 6); R(g, '#8a5a3a', fx - 4, awnY + 12, 9, 4); for (let k = 0; k < 5; k++) R(g, k % 2 ? '#4a8a3a' : '#3a7a2a', fx - 6 + k * 3, awnY + 13 + (k % 2) * 2, 2, 5 + (k % 3)); }
     // railing: iron balusters or wooden spindles, open where the steps come up
     const sx0 = dx - 3, sx1 = dx + dw + 3, railC = iron ? '#f0f0f0' : trim;
     R(g, railC, x + 1, porchY - 10, sx0 - x - 1, 2); R(g, railC, sx1, porchY - 10, x + w - 1 - sx1, 2);
@@ -157,6 +177,8 @@
     R(g, '#8a8a8a', x + w - 3, top, 2, BASE_Y - top); R(g, '#6a6a6a', x + w - 5, BASE_Y - 3, 5, 3);
     if (rnd() < 0.5) { R(g, '#7a7a70', x + 3, BASE_Y - 12, 6, 8); R(g, '#c8c8c0', x + 4, BASE_Y - 11, 4, 3); }
     grime(g, x, top, w, BASE_Y - top, 0.12);
+    const sun = g.createLinearGradient(0, top, 0, porchY); sun.addColorStop(0, 'rgba(255,170,90,0.16)'); sun.addColorStop(1, 'rgba(255,170,90,0)');
+    g.fillStyle = sun; g.fillRect(x, top, w, porchY - top);
     return kind;
   }
 

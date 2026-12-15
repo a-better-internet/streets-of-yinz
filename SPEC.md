@@ -3,8 +3,9 @@
 The living spec. Read it before work; update it after. Each decision records its reason. Each
 feature has acceptance criteria that the `reviewer` agent checks against.
 
-Status: rounds 1-7 are built. This spec was written after the fact from those rounds and the user
-approved it as the baseline (Round 8), along with decisions D14-D19.
+Status: rounds 1-8 are built. The spec was written after the fact from rounds 1-7; the user
+approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) is specified and awaiting
+the user's approval.
 
 ## Goals
 
@@ -31,8 +32,8 @@ approved it as the baseline (Round 8), along with decisions D14-D19.
 | D1 | Vanilla JS on a 480x270 canvas, scaled up crisp; split into files under `js/` sharing a global `Y` | Runs from `file://` with no server or build; separate files keep stages independent so they can be worked on in parallel |
 | D2 | All art drawn in code, all audio synthesized | No asset licensing, tiny download, art can be tuned in code |
 | D3 | Stages are data objects; backgrounds are themes built on a shared parallax kit | Adding a stage is mostly data plus one background file |
-| D4 | Stage order follows the story chain below | The user set it (Round 7: Highland Park comes right after Sharpsburg; tunnel and furnace added at the end) |
-| D5 | Stage 1 gentle, difficulty rises per stage (`difficulty` multipliers from dmg 0.65 / 1 attacker at a time in stage 1, up to 1.32 / 3-4 attackers in stage 14) | The user found the first version too hard (Round 2) |
+| D4 | Stage order follows the story chain below | The user set it (Round 7: Highland Park right after Sharpsburg; Round 9: Carrie before the tunnel, the Cathedral of Learning after it) |
+| D5 | Stage 1 gentle, difficulty rises per stage (`difficulty` multipliers from dmg 0.65 / 1 attacker at a time in stage 1, 1.30 at Carrie (13), 1.32 in the tunnel (14), 1.34 at the Cathedral (15), 3-4 attackers) | The user found the first version too hard (Round 2) |
 | D6 | Sign text always goes through `Y.signText` with font variety and size caps | The user asked for varied fonts that fit their boxes and are not oversized (Round 5) |
 | D7 | Some stretches are angled streets (`slope`) with the camera following up and down | The user asked for levels that aren't only side-scrolling (Round 5) |
 | D8 | Long weapons swing two-handed with wind-up and follow-through | The user asked for more realistic swings (Round 5) |
@@ -40,13 +41,22 @@ approved it as the baseline (Round 8), along with decisions D14-D19.
 | D10 | Real businesses appear only where the user named them (Belvedere's, Construction Junction, Jerry's Records); neighbors are invented; no owner or staff likenesses | Avoid misrepresenting real people and businesses |
 | D11 | Jerry's Records matches the user's photos; there is no "vault" | The user asked to match the real store and remove the vault (Round 7) |
 | D12 | A warp menu (stage select, start point, god mode) and dev URL flags | Testing any stage quickly, for the user and for agents |
-| D13 | Old Man Jaggerbush escapes at Highland Park and is the final boss at Carrie Furnace | Keeps the story going after Highland Park stopped being the last stage |
+| D13 | Old Man Jaggerbush escapes at Highland Park, and again at Carrie Furnace (in the limo, which then gets stuck in the tunnel traffic). He is still at large after stage 15 | Nothing is final; more levels are coming (Round 9) |
 | D14 | No sports team names (Steelers, Penguins, Pirates...) anywhere in the game or README | The user's call (Round 8); same caution as real businesses |
 | D15 | The WARP menu stays visible on the title and pause menus; warping resets the score | The user's call (Round 8); useful for players and testers alike |
 | D16 | At Highland Park the Old Man's escape is a short scene: he gets up, limps to the limo, the door opens and shuts, and it drives off, then STAGE CLEAR | The user asked for the scene over text only (Round 8) |
 | D17 | At Carrie Furnace he calls himself THE IRON BARON, and the boss bar uses that name | The user's pick (Round 8); tells the two fights apart |
 | D18 | Phones play sideways only; held upright, a "turn yer phone" card covers the screen and the game pauses | The user's call (Round 8); the wide screen and touch layout don't fit upright |
 | D19 | `tools/speccheck.js` checks the testable criteria automatically; builders and the reviewer run it every round | The user approved it (Round 8) |
+| D20 | Carrie Furnace looks as it does with no event: overcast afternoon; furnaces 6 and 7 and the stoves cold, rust and grey; layered, sun-faded graffiti; the scrap deer; weeds, sumac and saplings; cinder, puddles, birds. No neon, flames, glowing openings or molten iron | The user didn't want it to look like a music festival (Round 9) |
+| D21 | Carrie's boss fight keeps its moves, re-skinned: the hot-metal wave becomes a slide of cinder and rusty water, molten slag balls become rusty ore balls, dropped pig iron becomes rusty scrap. Story: he hid the loot in the cold furnace | The user's call (Round 9): change the look, not the fight |
+| D22 | No stage is final. Every subtitle is "STAGE N". After the last stage a TO BE CONTINUED card plays (the Old Man is still out there), then the score, then the title. The ending text claims nothing is resolved | More levels are coming (Round 9) |
+| D23 | File numbers follow play order: Carrie moves to `stage13.js`/`background13.js`, the tunnel to `stage14.js`/`background14.js`; the Cathedral is `stage15.js`/`background15.js` | Keeps CLAUDE.md, the tools and the warp numbers in step |
+| D24 | The Cathedral of Learning is interior-only: the story card leads straight into the Commons Room, then a Nationality Rooms corridor, then stairwell and elevators up to a high floor. Areas join with the fade + caption transition | The user: "it starts inside so there is no outside portion" (Round 9) |
+| D25 | The Cathedral boss is an invented night-shift custodian, Night Shift Norm: floor-buffer charges, mop swings, wet-floor slides, thrown key rings; calls in backup | The user's pick (Round 9) |
+| D26 | The Cathedral shows no university name, seal, mascot or team names, and no real people's portraits; Nationality Room flags and crests are generic and invented. "Cathedral of Learning", "Commons Room" and "Nationality Rooms" as place names are fine | Content rules (D10, D14) |
+| D27 | Graphics refinement this round: stages 1-8, one builder per pair of stages in its own worktree, with before/after surveys. Sections and waves stay as they are | The user's pick (Round 9); parallel builders approved |
+| D28 | Parallel builds: shared files (`data.js`, `entities.js`, `figure.js`, `game.js`, `audio.js`, `index.html`, the `background.js` kit, `houses.js`, README, SPEC) have one owner, the lead session; builders send needed additions to the lead | Avoids agents overwriting each other (CLAUDE.md) |
 
 ## Story and stage order
 
@@ -67,8 +77,9 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 | 10 | Construction Junction (inside) | Saturday afternoon | Demo Dom |
 | 11 | Frick Park trails | Golden hour | The Hermit |
 | 12 | Jerry's Records (sidewalk, stairs, store) | Monday morning | Vinyl Vic |
-| 13 | Squirrel Hill Tunnel | Monday 5:15 p.m. | Road Rage Randy |
-| 14 | Carrie Blast Furnace (final) | Monday night | The Iron Baron (the Old Man) |
+| 13 | Carrie Blast Furnace | Monday afternoon, overcast | The Iron Baron (the Old Man; escapes in the limo) |
+| 14 | Squirrel Hill Tunnel | Monday 5:15 p.m. | Road Rage Randy (the limo is stuck in the jam; the Old Man flees on foot) |
+| 15 | Cathedral of Learning (inside) | Monday night | Night Shift Norm (the Old Man gets away again) |
 
 ## Acceptance criteria
 
@@ -79,8 +90,10 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 - A2. `tools/bot.js` in god mode, run for 150 s per stage, reaches that stage's boss section (or clears it) and prints `errors: 0` with no `PAGEERR`.
 - A3. In `tools/bossprobe.js`, every boss uses every move in its `moves` list (moves with a range gate, like Randy's horn at distance > 60, count if they fire at any point), and summons backup at 62% and 30% health
   (`tools/bossprobe.js`).
-- A4. Warp menu lists all 14 stages and can start any of them at the start, any area, or the boss.
-- A5. After stage 14 the ending plays and returns to the title.
+- A4. Warp menu lists all 15 stages and can start any of them at the start, any area, or the boss.
+- A5. After the last stage, TO BE CONTINUED plays, then the score, then the title. No stage file says
+  FINAL STAGE or "one last fight", and the ending text doesn't say the Old Man is caught.
+- A5b. Each stage's `clearLine` leads into the next stage's story card.
 - A6. Keyboard, gamepad and touch controls all work as listed in README.md.
 - A6b. On a touch device held upright, only the "TURN YER PHONE SIDEWAYS, N'AT" card shows and a
   fight in progress pauses; turned sideways, the game and touch buttons show.
@@ -104,22 +117,50 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 - J4. `grep -ri vault js/ README.md` finds nothing.
 - J5. Vinyl records are thrown weapons; Vinyl Vic is fought in the back corner.
 
-### Stage 13: Squirrel Hill Tunnel
+### Stage 13: Carrie Blast Furnace
 
-- T1. Starts outside the west portal at dusk, with TURN ON HEADLIGHTS and NO LANE CHANGE signs.
+- C1. Overcast afternoon daylight. Furnaces and stoves in rust and grey, all cold: no flames, plume,
+  glowing openings, molten runner or HOT METAL sign; no warm `glow` light sources in the background.
+- C2. Graffiti is layered, faded and weathered, lower in contrast than the fighters; no saturated
+  neon colors; the color grade is not orange.
+- C3. The scrap deer stands on the slag hill; weeds, sumac and saplings in the gravel and cinder;
+  puddles reflect the grey sky; birds move.
+- C4. The cast house has corrugated walls partly open to the sky and a cold trough full of debris.
+- C5. The boss's moves are the same as before but none are molten: the cinder/rusty-water slide can
+  be jumped, rusty ore balls roll, dropped scrap shows a shadow before it lands. `floodKind: 'lava'`
+  is not used anywhere.
+- C6. The boss bar says THE IRON BARON. After his defeat he escapes in the limo (as in H1), and the
+  story continues to the tunnel.
+
+### Stage 14: Squirrel Hill Tunnel
+
+- T1. Starts outside the portal at dusk, with TURN ON HEADLIGHTS and NO LANE CHANGE signs. The story
+  text names no direction (no "outbound").
 - T2. Inside: tiled walls, sodium lights, lane signals, emergency niches, catwalk.
-- T3. The back lane is full of cars, trucks, a bus and the limo. Cars are drawn into the static
-  layer, so none of them move; only brake lights, exhaust, hazards and HONK bubbles animate.
+- T3. The back lane is full of cars, trucks, a bus and the Old Man's empty limo. Cars are drawn into
+  the static layer, so none of them move; only brake lights, exhaust, hazards and HONK bubbles animate.
 - T4. Road Rage Randy's horn shockwave can be jumped; tires and hubcaps can be dodged.
 
-### Stage 14: Carrie Blast Furnace
+### Stage 15: Cathedral of Learning
 
-- C1. Night. Ore yard with graffiti walls and a scrap deer head; ore bridge; two furnaces with hot
-  stoves, one lit; brick engine house; cast house with molten iron running down the trough.
-- C2. Old Man Jaggerbush's molten-iron flood can be jumped; dropped iron and girders show a shadow
-  before they land.
-- C3. His boss bar and dialogue name him THE IRON BARON (he explains the name in his first lines).
-  Beating him plays the ending.
+- L1. No outside. The story card leads straight into the Commons Room: grey stone Gothic arches and
+  vaults rising out of the top of the screen, iron lanterns, dark wood study tables and chairs, tall
+  leaded windows (night outside), stone floor.
+- L2. Then a corridor of Nationality Room doorways (each different: carved wood, stone, painted;
+  generic invented flags and crests), then a stairwell and elevator lobby up to a high floor with
+  night city lights in the windows, where Norm is fought. Areas join with the fade + caption.
+- L3. Night: warm lantern light on stone, cool blue windows. Signs follow the text rules.
+- L4. No university name, seal, mascot, team names or real people's portraits (D26).
+- L5. Night Shift Norm has entries in BOSSES and ETYPES, backup at 62% and 30%, every move firing in
+  bossprobe, and a README entry. His wet-floor slide can be jumped; floor-buffer charges telegraph.
+- L6. After Norm, the clear text says the Old Man slipped away again, and TO BE CONTINUED plays.
+
+### Graphics refinement (stages 1-8)
+
+- R1. Each refined stage gets a before/after `survey.js` sheet at the same camera positions.
+- R2. Sections, waves, props and slopes are unchanged; `bot.js` still reaches the boss with no errors.
+- R3. More place-specific detail (CLAUDE.md visual rules), signs fit their boxes, fighters still read
+  clearly, and frame time stays within A7.
 
 ### Stage 9: Highland Park Reservoir
 
@@ -130,12 +171,11 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 
 ## Open questions
 
-- Q9. Stages 12-14 are next for refinement. What in particular is off? Photos or annotated
-  screenshots of the real places (or of the game) would help.
+- None open. Q9 (what to refine in Jerry's and the tunnel) waits for the user's marked screenshots.
 
-Resolved in Round 8: baseline approved (Q1); next stages 12-14 (Q2); sideways only (Q3, D18); warp
-stays (Q4, D15); limo scene (Q5, D16); THE IRON BARON (Q6, D17); no team names (Q7, D14);
-speccheck (Q8, D19).
+Resolved in Round 9: Carrie overcast, no festival (D20); re-skinned fight (D21); the Old Man keeps
+escaping (D13); TO BE CONTINUED (D22); Cathedral rooms (D24) and custodian boss (D25); refine stages
+1-8 with parallel builders (D27, D28).
 
 ## Change log
 

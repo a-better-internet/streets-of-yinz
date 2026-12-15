@@ -71,7 +71,7 @@
       ['drum', 3800, 188, ['weapon', 'wrench']],
       ['toolbox', 4200, 186, ['food', 'chipchop']],
       ['drum', 4700, 187, ['food', 'sammich']],
-      ['drum', 5500, 186, ['food', 'pierogi']],
+      ['drum', 5170, 186, ['food', 'pierogi']], // by the old taphole, clear of the limo's path
     ],
     items: [
       ['weapon', 'rebar', 400, 240],

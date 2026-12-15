@@ -509,6 +509,7 @@
       if (!c) return;
       c.t++;
       const b = this.boss;
+      if (!b) { this.cutscene = null; return; } // the boss is already gone (e.g. killed during the intro)
       if (c.step === 0) {
         if (b.state === 'introStand') { c.step = 1; c.t = 0; Y.Audio.sfx('roar'); this.shakeIt(6); }
         return;

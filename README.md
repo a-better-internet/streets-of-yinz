@@ -5,7 +5,7 @@ the classic arcade brawlers: you walk the street, the camera locks, waves of thu
 clear them to move on. Every character, background, sound and song is original. The art is drawn in
 code and the audio is synthesized, so there are no image or audio files.
 
-There are fourteen stages. Stage 1 is gentle, and each stage after it hits harder, throws more enemies at
+There are fifteen stages so far, with more on the way (after the last one: TO BE CONTINUED). Stage 1 is gentle, and each stage after it hits harder, throws more enemies at
 you at once, and gives you less time between attacks.
 
 **Stage 1: Dahntahn.** A December night in downtown Pittsburgh, from the storefront blocks through the
@@ -90,21 +90,29 @@ ladder, the 45s rack and a cardboard standee in the back corner, where Vinyl Vic
 Vinyl records are thrown weapons. Vic flings fans of records, drops crates and speakers, and hits you
 with a bass drop.
 
-**Stage 13: The Squirrel Hill Tunnel.** Outbound on the Parkway East at rush hour. Past the TURN ON
-HEADLIGHTS and NO LANE CHANGE signs at dusk, in through the west portal, then half a mile of tiled bore
-under sodium lights: lane-control signals, emergency phones, fire cabinets and cross-passage doors, the
-catwalk along the wall, and both lanes jammed solid. Nobody is moving: brake lights, exhaust, drivers
-leaning on the horn, a moving truck, a bus full of commuters and the Old Man's empty limo. Commuters,
-road crew and a lane-splitting motorcyclist climb out to fight. Road Rage Randy waits by the far
-portal: he lays on the horn (a shockwave you jump), rolls spare tires and flings hubcaps.
+**Stage 13: Carrie Blast Furnace.** A grey Monday afternoon in Rankin, at the old furnaces the way
+they look on an ordinary day: cold and rusting. Through the chain-link and the ore yard (layers of
+faded street art on the bin walls, the great ore bridge overhead, a deer's head built out of scrap on
+the slag hill, weeds and saplings pushing up through the cinder), past the brick engine house, under
+the hot-blast stoves and the two cold furnaces, and into the cast house of No. 7, where the Old Man has
+hidden the loot. Calling himself the Iron Baron, he drops pig iron and scrap from the ore bridge, rolls
+rusty balls of ore, sends a slide of cinder and rusty water across the floor (jump it), spins a tapping
+bar, throws cash and calls in his crew. Beat him and he limps to his limo and gets away again.
 
-**Stage 14: Carrie Blast Furnace (final stage).** Monday night in Rankin. Through the chain-link and
-the ore yard (murals on the bin walls, the great ore bridge overhead, a deer's head welded out of scrap
-on the slag hill, hopper cars on the siding), past the brick engine house, under the hot-blast stoves
-and the two furnaces (one of them lit again, flames at the top), and into the cast house, where iron
-runs glowing down the sand trough. At the taphole of No. 7 the Old Man is back for the final fight, calling himself the Iron Baron: he
-drops pig iron and girders from the ore bridge, rolls balls of molten slag, sends a wave of hot metal
-across the floor (jump it), spins a tapping bar, throws cash and calls in everyone he has left.
+**Stage 14: The Squirrel Hill Tunnel.** The Parkway at rush hour. Past the TURN ON HEADLIGHTS and NO
+LANE CHANGE signs at dusk, in through the portal, then half a mile of tiled bore under sodium lights:
+lane-control signals, emergency phones, fire cabinets and cross-passage doors, the catwalk along the
+wall, and both lanes jammed solid. Nobody is moving: brake lights, exhaust, drivers leaning on the
+horn, a moving truck, a bus full of commuters and the Old Man's limo, stuck and empty. Commuters, road
+crew and a lane-splitting motorcyclist climb out to fight. Road Rage Randy waits by the far portal:
+he lays on the horn (a shockwave you jump), rolls spare tires and flings hubcaps.
+
+**Stage 15: The Cathedral of Learning.** Monday night in Oakland, and it all happens inside. It opens
+in the Commons Room, the four-story Gothic hall of stone arches and vaults, iron lanterns and long oak
+study tables, then goes through a corridor of Nationality Room doorways, each one different, and up
+the stairs and elevators to a high floor with the city lights below. Night Shift Norm, the custodian
+the Old Man has been paying, charges with a floor buffer, swings a mop, leaves a slick of wet floor
+you have to jump, throws his ring of keys and calls in the night shift. The Old Man slips away again...
 
 ## Play it
 
@@ -142,7 +150,7 @@ WARP and QUIT TO TITLE.
 
 **Warp (stage select, for testing).** Up and down pick a row, and left and right change it:
 
-- **Stage:** 1 through 14.
+- **Stage:** 1 through 15.
 - **Start at:** the start, any area, or straight to the boss.
 - **God mode:** take no damage.
 
@@ -230,11 +238,15 @@ and gold jersey over a thermal, jeans and work boots, with a gold towel over his
 | Commuter Connie | Navy suit, glasses, ponytail | Keeps away and lobs travel mugs |
 | Road Crew Roy | Hi-vis vest, white hard hat, STOP/SLOW paddle | Paddle swings, and throws traffic cones |
 | Lane Splitter Lou | Leather jacket, red helmet, motorcycle | Rides you down between the lanes |
-| **Road Rage Randy** (stage 13) | Huge, red flannel, backwards cap, mullet, tire iron | Tire-iron combos, a horn blast shockwave, rolling spare tires, flung hubcaps, charges, slams, and calls everybody out of their cars |
+| **Road Rage Randy** (stage 14) | Huge, red flannel, backwards cap, mullet, tire iron | Tire-iron combos, a horn blast shockwave, rolling spare tires, flung hubcaps, charges, slams, and calls everybody out of their cars |
 | Spray Can Sasha | Green hoodie, pink beanie | Leaping kicks, keeps away and throws spray cans |
 | Scrapper Scott | Hoodie, beanie, rebar | Rebar combos |
 | Slag Heap Sid | Old furnace hand in a silver heat coat | Heavy: armor, slam, bear hug, charge, lobs chunks of slag |
-| **The Iron Baron** (final boss) | The Old Man again, now calling himself the Iron Baron: silver furnace coat, top hat, cigar, tapping bar | Bar combos, pig iron and girders dropped from above, rolling molten slag, a wave of hot metal across the floor, a spinning bar, tossed cash, and calls in everyone he has left |
+| **The Iron Baron** (stage 13) | The Old Man again, now calling himself the Iron Baron: silver furnace coat, top hat, cigar, tapping bar | Bar combos, pig iron and scrap dropped from above, rolling balls of rusty ore, a slide of cinder and rusty water across the floor, a spinning bar, tossed cash, and calls in his crew; then escapes in the limo |
+| Grad Student Greg | Maroon hoodie, glasses, long hair, stubble | Keeps away and lobs textbooks |
+| Night Guard Gary | Big, light-blue uniform shirt, navy cap, mustache, flashlight | Heavy: armor, flashlight swings, bear hug |
+| Mop Crew Mo | Navy work jacket, yellow rubber gloves, ponytail, mop | Mop swings |
+| **Night Shift Norm** (stage 15) | Huge custodian: navy work jacket and cap, grey mustache, glasses, yellow gloves, mop | Mop combos, floor-buffer charges, a wet-floor slide across the room, thrown key rings, a spinning mop, slams, and calls in the night shift |
 
 Every fighter now has an outline, shaded limbs and torso, expressions (gritted teeth when attacking,
 wincing when hit) and blinking. The walk cycle follows distance covered, so feet don't skate. Idle
@@ -247,7 +259,8 @@ on impact), a wrench, a growler, a sledgehammer, a fishing rod, a serving tray, 
 a golf club and fine china plates (thrown), plus a toilet seat, a plunger, a 2x4, a crowbar, a fallen
 branch, pinecones (thrown), vinyl records (thrown, they shatter), a mic stand, an accordion and a milk
 crate, plus a tire iron, a STOP/SLOW paddle, hubcaps and travel mugs (thrown), rebar, spray cans and
-chunks of slag (thrown), and the Old Man's tapping bar.
+chunks of slag (thrown), and the Old Man's tapping bar, plus a mop, a flashlight, textbooks and a ring of
+keys (thrown), and a CAUTION WET FLOOR sign.
 
 **Food and goodies:** pierogies, the cookie table, a chipped ham sammich, a sammich with fries on it
 (full heal), cannoli, bar wings, a fish sammich, a meatball hoagie, biscotti, haluski, city chicken, a soft
@@ -281,8 +294,9 @@ js/background9.js   Highland Park Reservoir (stage 9)
 js/background10.js  Construction Junction (stage 10)
 js/background11.js  Frick Park (stage 11)
 js/background12.js  Jerry's Records, out front and upstairs (stage 12)
-js/background13.js  the Squirrel Hill Tunnel (stage 13)
-js/background14.js  the Carrie Blast Furnaces (stage 14)
+js/background13.js  the Carrie Blast Furnaces (stage 13)
+js/background14.js  the Squirrel Hill Tunnel (stage 14)
+js/background15.js  the Cathedral of Learning, inside (stage 15)
 js/entities.js      player, enemy AI, bosses, items, breakables, projectiles, super move
 js/stage1.js        stage 1: difficulty, story, sections, waves, breakables, boss dialogue
 js/stage2.js        stage 2
@@ -297,7 +311,8 @@ js/stage10.js       stage 10
 js/stage11.js       stage 11
 js/stage12.js       stage 12 (two areas joined by a door)
 js/stage13.js       stage 13
-js/stage14.js       stage 14 (the final stage)
+js/stage14.js       stage 14
+js/stage15.js       stage 15 (three areas joined by doors)
 js/game.js          game flow, camera locks, waves, effects, HUD, menus
 js/main.js          boot and fixed-timestep loop
 ```

@@ -489,9 +489,10 @@
       // ---- Cathedral of Learning (night custodians and the study crowd)
       case 'mop': // wooden-handled string mop, still wet
         g.fillStyle = C('#b08a58'); g.fillRect(-1, -6, 2, 34);
-        g.fillStyle = C('#9aa0a8'); g.fillRect(-3, 27, 6, 3);
-        g.fillStyle = C('#e8e4d0'); for (let k = -4; k <= 4; k += 2) g.fillRect(k - 0.5, 30, 1.4, 8 + (k & 2));
-        g.fillStyle = C('#c8c2a8'); g.fillRect(-4, 30, 9, 2);
+        g.fillStyle = C('#9aa0a8'); g.fillRect(-3, 26, 6, 3);
+        g.fillStyle = C('#a8a28a'); g.beginPath(); g.moveTo(-4, 29); g.lineTo(4, 29); g.lineTo(7, 39); g.lineTo(-7, 39); g.closePath(); g.fill();
+        g.fillStyle = C('#e0dcc4'); for (let k = -6; k <= 5; k += 2) g.fillRect(k, 30 + Math.abs(k) * 0.3, 1, 9 - Math.abs(k) * 0.3);
+        g.fillStyle = C('#c8c2a8'); g.fillRect(-4, 29, 8, 2);
         break;
       case 'flashlight': // a long, heavy guard's flashlight
         g.fillStyle = C('#1a1a1e'); g.fillRect(-1.6, -2, 3.2, 20);

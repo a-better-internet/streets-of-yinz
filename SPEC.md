@@ -56,7 +56,7 @@ the user's approval.
 | D25 | The Cathedral boss is an invented night-shift custodian, Night Shift Norm: floor-buffer charges, mop swings, wet-floor slides, thrown key rings; calls in backup | The user's pick (Round 9) |
 | D26 | The Cathedral shows no university name, seal, mascot or team names, and no real people's portraits; Nationality Room flags and crests are generic and invented. "Cathedral of Learning", "Commons Room" and "Nationality Rooms" as place names are fine | Content rules (D10, D14) |
 | D27 | Graphics refinement this round: stages 1-8, one builder per pair of stages in its own worktree, with before/after surveys. Sections and waves stay as they are | The user's pick (Round 9); parallel builders approved |
-| D28 | Parallel builds: shared files (`data.js`, `entities.js`, `figure.js`, `game.js`, `audio.js`, `index.html`, the `background.js` kit, `houses.js`, README, SPEC) have one owner, the lead session; builders send needed additions to the lead | Avoids agents overwriting each other (CLAUDE.md) |
+| D28 | Parallel builds: shared files (`data.js`, `entities.js`, `figure.js`, `game.js`, `audio.js`, `index.html`, the `background.js` kit, `houses.js`, README, SPEC) have one owner, the lead session; builders send needed additions to the lead. Exception this round: `houses.js` goes to the stage 3-4 builder (Bloomfield), who must keep Millvale's houses working | Avoids agents overwriting each other (CLAUDE.md) |
 
 ## Story and stage order
 

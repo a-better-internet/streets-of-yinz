@@ -603,7 +603,7 @@
         ctx.fillStyle = '#e02020'; ctx.fillRect(ex - 2, ey - 2, 4, 3); ctx.fillStyle = '#f4f4f4'; ctx.fillRect(ex - 2, ey + 1, 4, 2);
       }
       if (this.isBoss && (this.state === 'chargeWind' || this.state === 'charge') && (Y.BOSSES[this.type] || {}).chargeRide === 'buffer')
-        drawBuffer(ctx, Math.round(this.x - cam + this.facing * 22 * this.scale), Math.round(this.y), this.facing, this.t, this.state === 'charge');
+        drawBuffer(ctx, Math.round(this.x - cam + this.facing * 30 * this.scale), Math.round(this.y), this.facing, this.t, this.state === 'charge');
       if (this.state === 'cartWind' || this.state === 'cart') {
         const V = this.T.vehicle;
         if (V) drawRide(ctx, V, Math.round(this.x - cam), Math.round(this.y), this.facing, this.t, this.state === 'cart');
@@ -1048,8 +1048,9 @@
             if (this.t >= 24) { this.set('charge'); this.atk = Y.EATK.charge; Y.Audio.sfx('whoosh'); }
             break;
           }
+          super.ctlSpecial(G);
           if (this.t === 1 && C.chargeLines) G.bubble(this, choice(C.chargeLines), 50);
-          super.ctlSpecial(G); break;
+          break;
         case 'charge': {
           this.vx = f * (C.chargeSpeed || 5.2); this.vy = 0; this.move();
           G.hits(this, this.atk);
@@ -1336,13 +1337,14 @@
   // a floor buffer pushed out in front (Night Shift Norm's charge): round pad, motor housing, handle back to his hands
   function drawBuffer(ctx, x, y, f, t, on) {
     ctx.save(); ctx.translate(x, y); ctx.scale(f, 1);
-    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 13, 3, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#2a2a2e'; ctx.fillRect(-12, -4, 24, 4);
-    ctx.fillStyle = on && t % 4 < 2 ? '#d84040' : '#c83030'; ctx.fillRect(-10, -12, 20, 8);
-    ctx.fillStyle = '#e86060'; ctx.fillRect(-9, -12, 18, 2);
-    ctx.fillStyle = '#6a6e76'; ctx.fillRect(-14, -30, 2, 20); ctx.fillRect(-18, -32, 8, 2);
-    ctx.strokeStyle = '#141414'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-13, -12); ctx.lineTo(-24, -24); ctx.stroke();
-    if (on) { ctx.fillStyle = 'rgba(230,240,250,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-14 - ((t * 3 + k * 7) % 18), -2 - k, 3, 1); }
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 4, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#141416'; ctx.fillRect(-17, -6, 34, 6); ctx.fillStyle = '#3a3a40'; ctx.fillRect(-16, -5, 32, 2);
+    ctx.fillStyle = '#101010'; ctx.fillRect(-14, -19, 28, 14);
+    ctx.fillStyle = on && t % 4 < 2 ? '#d84040' : '#c02a2a'; ctx.fillRect(-13, -18, 26, 12);
+    ctx.fillStyle = '#e86060'; ctx.fillRect(-12, -18, 24, 2); ctx.fillStyle = '#8a1a1a'; for (let k = -9; k < 12; k += 4) ctx.fillRect(k, -14, 2, 6);
+    ctx.fillStyle = '#6a6e76'; ctx.fillRect(-15, -36, 3, 20); ctx.fillStyle = '#2a2a2e'; ctx.fillRect(-24, -40, 14, 4);
+    ctx.strokeStyle = '#141414'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-14, -16); ctx.quadraticCurveTo(-30, -14, -32, -26); ctx.stroke();
+    if (on) { ctx.fillStyle = 'rgba(230,240,250,0.7)'; for (let k = 0; k < 4; k++) ctx.fillRect(-18 - ((t * 3 + k * 7) % 22), -3 - k, 4, 1); }
     ctx.restore();
   }
   function drawCart(ctx, x, y, f, t) {

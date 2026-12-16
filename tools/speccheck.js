@@ -46,10 +46,13 @@ check('A1', !missingTags.length, 'every js/ file has a script tag' + (missingTag
       bosses: Object.fromEntries(Object.entries(Y.BOSSES).map(([k, v]) => [k, { moves: Object.keys(v.moves || {}).length, summons: !!(v.summons && v.summons.length) }])),
       etypes: Object.fromEntries(Object.entries(Y.ETYPES).map(([k, v]) => [k, v.name])),
       weapons: Object.keys(Y.WEAPONS), wlen: Object.keys(Y.WEAPON_LEN || {}),
+      badAtk: [].concat(...Object.entries(Y.ETYPES).map(([k, T]) => (T.attacks || []).filter((a) => !Y.EATK[a] && a !== 'bossCombo' && a !== 'hug').map((a) => k + ':' + a)),
+        ...Object.entries(Y.BOSSES).map(([k, C]) => (C.combo || []).concat(C.spinAtk ? [C.spinAtk] : []).filter((a) => !Y.EATK[a]).map((a) => k + ':' + a))),
       warp: Y.game.warpPoints ? S.map((_, i) => Y.game.warpPoints(i).length) : null,
     };
   });
   check('A1', !errs.length, 'page loads with no errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  check('A2', !d.badAtk.length, 'every enemy and boss attack exists in EATK' + (d.badAtk.length ? ': ' + d.badAtk.join(', ') : ''));
   check('A4', d.stages.length === 15, `15 stages in the stage list (found ${d.stages.length})`);
   check('D4', /CARRIE/.test((d.stages[12] || {}).name) && /TUNNEL/.test((d.stages[13] || {}).name) && /CATHEDRAL/.test((d.stages[14] || {}).name), 'stage order: 13 Carrie, 14 the tunnel, 15 the Cathedral of Learning');
   check('C6', d.stages[12] && d.stages[12].escape, 'Carrie boss escapes (bossEscape)');

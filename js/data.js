@@ -578,7 +578,7 @@
                 attacks: ['axe', 'hug'], armor: true, heavy: true, charge: true, ranged: 'slag', quips: ['I POURED IRON THIRTY YEARS!', 'COLD STEEL COMIN\' THRU!', 'HNNNGH!'] },
     // ---- Cathedral of Learning
     greg:     { name: 'GRAD STUDENT GREG', style: 'greg', hp: 40, speed: 1.1, range: 24, aggr: 0.35, cool: [45, 90], score: 850,
-                attacks: ['jab', 'jab', 'kick'], ranged: 'textbook', keepAway: true, quips: ['I HAVE A THESIS DUE!', 'SEVEN YEARS, JAGOFF!', 'SHHH! QUIET FLOOR!'] },
+                attacks: ['punch', 'punch', 'kick'], ranged: 'textbook', keepAway: true, quips: ['I HAVE A THESIS DUE!', 'SEVEN YEARS, JAGOFF!', 'SHHH! QUIET FLOOR!'] },
     gary:     { name: 'NIGHT GUARD GARY', style: 'gary', hp: 110, speed: 0.85, range: 34, aggr: 0.5, cool: [60, 110], score: 1800,
                 attacks: ['lightSwing', 'hug'], weapon: 'flashlight', armor: true, heavy: true, quips: ['BUILDING\'S CLOSED, BUD!', 'LIGHTS OUT!', 'SHOW ME SOME ID!'] },
     mo:       { name: 'MOP CREW MO', style: 'mo', hp: 52, speed: 1.0, range: 40, aggr: 0.5, cool: [50, 100], score: 900,

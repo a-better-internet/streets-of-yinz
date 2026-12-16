@@ -322,7 +322,7 @@
       head: { hair: 'bald', hairColor: '#3a2a1a', hat: 'hardhat', hatColor: '#c8ccd2', beard: true, beardColor: '#5a4a3a', glasses: true },
     },
     // ---- Cathedral of Learning
-    greg: {
+    gradgreg: {
       scale: 0.98, bulk: 0.92, skin: '#e0b090', shirt: '#6a2a3a', sleeves: 'long', torso: 'hoodie', pants: '#4a5a6a', shoes: '#c8c0b0',
       head: { hair: 'long', hairColor: '#3a2a1a', glasses: true, stubble: true },
     },
@@ -577,7 +577,7 @@
     sid:      { name: 'SLAG HEAP SID', style: 'sid', hp: 130, speed: 0.8, range: 32, aggr: 0.5, cool: [65, 115], score: 2000,
                 attacks: ['axe', 'hug'], armor: true, heavy: true, charge: true, ranged: 'slag', quips: ['I POURED IRON THIRTY YEARS!', 'COLD STEEL COMIN\' THRU!', 'HNNNGH!'] },
     // ---- Cathedral of Learning
-    greg:     { name: 'GRAD STUDENT GREG', style: 'greg', hp: 40, speed: 1.1, range: 24, aggr: 0.35, cool: [45, 90], score: 850,
+    gradgreg: { name: 'GRAD STUDENT GREG', style: 'gradgreg', hp: 40, speed: 1.1, range: 24, aggr: 0.35, cool: [45, 90], score: 850,
                 attacks: ['punch', 'punch', 'kick'], ranged: 'textbook', keepAway: true, quips: ['I HAVE A THESIS DUE!', 'SEVEN YEARS, JAGOFF!', 'SHHH! QUIET FLOOR!'] },
     gary:     { name: 'NIGHT GUARD GARY', style: 'gary', hp: 110, speed: 0.85, range: 34, aggr: 0.5, cool: [60, 110], score: 1800,
                 attacks: ['lightSwing', 'hug'], weapon: 'flashlight', armor: true, heavy: true, quips: ['BUILDING\'S CLOSED, BUD!', 'LIGHTS OUT!', 'SHOW ME SOME ID!'] },
@@ -633,7 +633,7 @@
       chargeRide: 'buffer', chargeLines: ['BUFFER COMIN\' THROUGH!', 'FRESHLY WAXED!'],
       tossType: 'keyring', tossLines: ['CATCH, BUD!', 'WHICH KEY IS IT?'],
       spinAtk: 'mopSpin', spinLines: ['MOP AND GLOW!', 'SWIRLY!'], floodKind: 'soap', floodLines: ['WET FLOOR!', 'CAUTION: SLIPPERY!'],
-      summons: [['greg', 'gary', 'mo'], ['mo', 'greg', 'gary', 'greg']], summonLine: 'NIGHT SHIFT! ON ME!', dizzy: 40, portrait: 'norm', color: '#6a8ac8' },
+      summons: [['gradgreg', 'gary', 'mo'], ['mo', 'gradgreg', 'gary', 'gradgreg']], summonLine: 'NIGHT SHIFT! ON ME!', dizzy: 40, portrait: 'norm', color: '#6a8ac8' },
     elderF: { weapon: 'tapbar', combo: ['bossJab', 'barSwing', 'barSwing', 'bossUpper'], moves: { drop: 0.45, roll: 0.4, cash: 0.35, spin: 0.35, flood: 0.25, charge: 0.3, slam: 0.3 }, chargeSpeed: 6.0,
       dropTypes: ['scrap', 'girder', 'ingot', 'scrap'], dropLines: ['DROP THE ORE BRIDGE!', 'PIG IRON, PAL!', 'HEAVY METAL!'],
       rollType: 'oreball', rollLines: ['ROLL OUT THE ORE!', 'TACONITE, PAL!'], tossType: 'cashbag', tossLines: ['KEEP THE CHANGE!', 'I CAN BUY A NEW CITY!'],

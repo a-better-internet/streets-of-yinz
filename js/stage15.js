@@ -33,28 +33,28 @@
     ],
     sections: [
       { at: 160, waves: [ // the Commons Room
-        [['greg', 'R'], ['mo', 'L'], ['greg', 'R']],
-        [['gary', 'R'], ['greg', 'L']],
+        [['gradgreg', 'R'], ['mo', 'L'], ['gradgreg', 'R']],
+        [['gary', 'R'], ['gradgreg', 'L']],
       ] },
       { at: 760, waves: [ // between the study tables
-        [['mo', 'R'], ['greg', 'L'], ['jagoff', 'R']],
-        [['gary', 'L'], ['mo', 'R'], ['greg', 'R']],
+        [['mo', 'R'], ['gradgreg', 'L'], ['jagoff', 'R']],
+        [['gary', 'L'], ['mo', 'R'], ['gradgreg', 'R']],
       ] },
       { at: 1400, waves: [ // under the great arches
-        [['greg', 'R'], ['greg', 'L'], ['mo', 'R']],
-        [['gary', 'R'], ['mo', 'L'], ['bertram', 'R'], ['greg', 'L']],
+        [['gradgreg', 'R'], ['gradgreg', 'L'], ['mo', 'R']],
+        [['gary', 'R'], ['mo', 'L'], ['bertram', 'R'], ['gradgreg', 'L']],
       ] },
       { at: G.HALL_X + 80, waves: [ // the Nationality Rooms corridor
-        [['mo', 'R'], ['greg', 'R'], ['greg', 'R']],
-        [['gary', 'R'], ['mo', 'R'], ['greg', 'R']],
+        [['mo', 'R'], ['gradgreg', 'R'], ['gradgreg', 'R']],
+        [['gary', 'R'], ['mo', 'R'], ['gradgreg', 'R']],
       ] },
       { at: G.HALL_X + 760, waves: [
-        [['greg', 'R'], ['mo', 'L'], ['gary', 'R']],
-        [['stelko', 'L'], ['greg', 'R'], ['mo', 'R'], ['greg', 'L']],
+        [['gradgreg', 'R'], ['mo', 'L'], ['gary', 'R']],
+        [['stelko', 'L'], ['gradgreg', 'R'], ['mo', 'R'], ['gradgreg', 'L']],
       ] },
       { at: G.TOP_X + 80, waves: [ // off the elevator, the high floor
-        [['mo', 'R'], ['greg', 'R'], ['gary', 'R']],
-        [['gary', 'R'], ['mo', 'L'], ['greg', 'R'], ['mo', 'R']],
+        [['mo', 'R'], ['gradgreg', 'R'], ['gary', 'R']],
+        [['gary', 'R'], ['mo', 'L'], ['gradgreg', 'R'], ['mo', 'R']],
       ] },
       { at: G.LEN - 480 - 20, boss: true }, // the window over the city
     ],
@@ -82,7 +82,7 @@
       lines: [
         ['NIGHT SHIFT NORM', "BUILDING'S CLOSED, BUD. I JUST WAXED THIS WHOLE FLOOR."],
         ['STOSH', "WHERE'S THE OLD MAN, NORM?"],
-        ['NIGHT SHIFT NORM', "THIRTY YEARS I'VE MOPPED THESE FLOORS. HE PAYS BETTER THAN THE UNIVERSITY."],
+        ['NIGHT SHIFT NORM', "THIRTY YEARS I'VE MOPPED THESE FLOORS. HE PAYS BETTER THAN THE BUILDING DOES."],
         ['NIGHT SHIFT NORM', 'WATCH YER STEP, YINZER. IT\'S SLIPPERY!'],
       ],
     },

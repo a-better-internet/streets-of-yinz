@@ -3,9 +3,8 @@
 The living spec. Read it before work; update it after. Each decision records its reason. Each
 feature has acceptance criteria that the `reviewer` agent checks against.
 
-Status: rounds 1-8 are built. The spec was written after the fact from rounds 1-7; the user
-approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) is specified and awaiting
-the user's approval.
+Status: rounds 1-9 are built. The spec was written after the fact from rounds 1-7; the user
+approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was approved and built.
 
 ## Goals
 
@@ -114,7 +113,7 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
   shelves and boxes stacked on top; shirts and jerseys hung up; rows of browser bins with
   hand-lettered genre cards (including black HEAVY METAL and teal "vinyl GOOD NEW ARRIVALS" cards);
   concrete floor with a grey carpet runner; a ladder, a 45s rack and a cardboard standee.
-- J4. `grep -ri vault js/ README.md` finds nothing.
+- J4. Jerry's Records has no vault: `grep -i vault js/stage12.js js/background12.js` finds nothing. (Other stages may use the word, e.g. the Cathedral's stone vaults.)
 - J5. Vinyl records are thrown weapons; Vinyl Vic is fought in the back corner.
 
 ### Stage 13: Carrie Blast Furnace
@@ -191,3 +190,10 @@ escaping (D13); TO BE CONTINUED (D22); Cathedral rooms (D24) and custodian boss 
 - Workflow: CLAUDE.md, SPEC.md, reviewer agent and `tools/` test scripts added.
 - Round 8: spec approved; limo escape scene, THE IRON BARON, no team names, turn-your-phone card,
   `tools/speccheck.js`.
+- Round 9: Carrie Furnace redrawn as a cold, overcast industrial site and moved to stage 13 (the
+  Iron Baron escapes in the limo); the tunnel is stage 14; new stage 15, the Cathedral of Learning
+  interior, with Night Shift Norm and his crew; the ending says TO BE CONTINUED; stages 1-8 refined.
+  Built by five parallel builders. Review fixes: the Cathedral's Grad Student Greg had reused the
+  key `greg` and replaced Growler Greg in stages 7-9 (renamed `gradgreg`; speccheck now rejects
+  duplicate keys); the ending can't be skipped before TO BE CONTINUED shows; the stage 13 escape is
+  tested too; J4 scoped to Jerry's Records.

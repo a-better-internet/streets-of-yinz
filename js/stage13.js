@@ -9,7 +9,7 @@
     name: 'CARRIE BLAST FURNACE',
     short: 'CARRIE FURNACE',
     subtitle: 'STAGE 13',
-    theme: 'furnace', length: G.LEN, music: 'furnace', snow: false, swatch: '#a8683a',
+    theme: 'furnace', length: G.LEN, music: 'furnace', snow: false, swatch: '#7a7c80',
     difficulty: { dmg: 1.3, hp: 1.3, speed: 1.15, aggr: 1.3, cool: 0.78, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.77, special: 0.77 },
     story: [
       'MONDAY AFTERNOON. RANKIN.',

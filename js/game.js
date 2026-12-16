@@ -401,7 +401,7 @@
     }
     updateEnding(I) {
       this.endT++;
-      if (this.endT > 240 && I.pressed.start) this.toTitle();
+      if (this.endT > 320 && I.pressed.start) this.toTitle();
     }
     updateContinue(I) {
       this.contT--;
@@ -769,7 +769,7 @@
       Y.textOutline(ctx, 'TO BE CONTINUED...', W / 2, 130, '#ffb612', 2, 'center');
       Y.text(ctx, 'SCORE ' + this.player.score, W / 2, 248, '#ffffff', 1, 'center');
       ctx.globalAlpha = 1;
-      if (t > 240 && (this.frame >> 4) % 2) Y.text(ctx, 'PRESS ENTER', W - 8, H - 12, '#6a6a7a', 1, 'right');
+      if (t > 320 && (this.frame >> 4) % 2) Y.text(ctx, 'PRESS ENTER', W - 8, H - 12, '#6a6a7a', 1, 'right');
     }
     drawContinue(ctx) {
       ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, 0, W, H);

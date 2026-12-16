@@ -27,6 +27,17 @@ const neon = (carrie.match(/#(?:ff40a0|40e0ff|60ff80|ff60c0|a040ff)/gi) || []);
 check('C2', !neon.length, 'Carrie graffiti has no neon colors' + (neon.length ? ': ' + [...new Set(neon)].join(' ') : ''));
 check('C2', !/rgba\(255, ?90, ?20/.test(carrie), 'Carrie color grade is not orange');
 check('C5', !/floodKind: 'lava'/.test(read('js/data.js')), "no boss uses floodKind 'lava'");
+// A2b: no duplicate keys in the data.js tables (a repeated key silently replaces the earlier entry)
+{
+  const dupes = []; let block = null, seen = null;
+  read('js/data.js').split('\n').forEach((l, i) => {
+    const m = l.match(/^  Y\.([A-Z_]+) = \{/); if (m) { block = m[1]; seen = {}; return; }
+    if (/^  \};/.test(l)) { block = null; return; }
+    const k = block && l.match(/^    ([A-Za-z_$][\w$]*)\s*:/);
+    if (k) { if (seen[k[1]]) dupes.push(`${block}.${k[1]} (lines ${seen[k[1]]} and ${i + 1})`); else seen[k[1]] = i + 1; }
+  });
+  check('A2', !dupes.length, 'no duplicate keys in data.js tables' + (dupes.length ? ': ' + dupes.join(', ') : ''));
+}
 const finals = grepAll(/FINAL STAGE|FINAL SHOWDOWN|ONE LAST FIGHT/i, jsFiles.filter((f) => /stage\d+\.js$/.test(f)));
 check('A5', !finals.length, 'no stage calls itself final' + (finals.length ? ': ' + finals.join(', ') : ''));
 check('A5', /TO BE CONTINUED/.test(read('js/game.js')) && !/CELL BLOCK|THE END\.\.\./.test(read('js/game.js')), 'the ending is TO BE CONTINUED and claims nothing is resolved');
@@ -72,9 +83,11 @@ check('A1', !missingTags.length, 'every js/ file has a script tag' + (missingTag
   check('A11', !notInReadme.length, 'every enemy and boss name is in the README' + (notInReadme.length ? ' (missing: ' + notInReadme.join(', ') + ')' : ''));
   if (d.warp) check('A4', d.warp.every((n) => n >= 2), 'warp offers at least START and BOSS for every stage');
   // H1/H2: kill the stage 9 boss and run the game until STAGE CLEAR, watching the escape scene
-  const esc = await p.evaluate(() => {
-    const g = Y.game, I = Y.Input, S = Y.STAGE_LIST()[8];
-    g.warpTo(8, S.sections.length - 1, true);
+  for (const [si, cid] of [[8, 'C6'], [12, 'C6']]) {
+  const esc = await p.evaluate((si) => {
+    const g = Y.game, I = Y.Input, S = Y.STAGE_LIST()[si];
+    const line = S.escapeLine || 'BERTRAM! THE CAR!';
+    g.warpTo(si, S.sections.length - 1, true);
     const r = { bubble: false, door: false, drove: false, hitDuringLimp: false, clearAt: -1 };
     let killed = false;
     for (let f = 0; f < 4000 && r.clearAt < 0; f++) {
@@ -84,16 +97,17 @@ check('A1', !missingTags.length, 'every js/ file has a script tag' + (missingTag
       I.update(); g.update();
       const E = g.escape;
       if (E) {
-        if (g.bubbles.some((x) => x.text === 'BERTRAM! THE CAR!')) r.bubble = true;
+        if (g.bubbles.some((x) => x.text === line)) r.bubble = true;
         if (E.door) r.door = true; if (E.ph === 'drive' && E.dx > 200) r.drove = true;
         if (E.ph === 'limp' && E.e.hittable()) r.hitDuringLimp = true;
       }
       if (g.state === 'clear') r.clearAt = f;
     }
     r.killed = killed; return r;
-  });
-  check('H1', esc.killed && esc.bubble && esc.door && esc.drove, `stage 9 escape: bubble ${esc.bubble}, door ${esc.door}, limo drove off ${esc.drove}`);
-  check('H2', !esc.hitDuringLimp && esc.clearAt > 0, `escaping boss can't be hit, and STAGE CLEAR follows (frame ${esc.clearAt})`);
+  }, si);
+  check(si === 8 ? 'H1' : cid, esc.killed && esc.bubble && esc.door && esc.drove, `stage ${si + 1} escape: bubble ${esc.bubble}, door ${esc.door}, limo drove off ${esc.drove}`);
+  check('H2', !esc.hitDuringLimp && esc.clearAt > 0, `stage ${si + 1}: escaping boss can't be hit, and STAGE CLEAR follows (frame ${esc.clearAt})`);
+  }
   check('A1', !errs.length, 'no errors during the escape scene' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();
 

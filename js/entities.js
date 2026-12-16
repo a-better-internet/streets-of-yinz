@@ -1799,7 +1799,7 @@
       else if (this.wtype === 'rivet') { Y.Audio.sfx('clang'); G.debris(this.x, this.y, this.z, ['#ffb040', '#ff6020', '#fff0a0'], 6); }
       else if (this.wtype === 'mug') { Y.Audio.sfx('thwack'); G.debris(this.x, this.y, this.z, ['#c8ccd4', '#2a2a2a', '#6a3a1a'], 7); }
       else if (this.wtype === 'spraycan') { Y.Audio.sfx('clang'); G.debris(this.x, this.y, this.z, ['#ff40a0', '#40e0ff', '#ffe040'], 10); }
-      else if (this.wtype === 'slag') { Y.Audio.sfx('thud'); G.debris(this.x, this.y, this.z, ['#3a3a3a', '#ff7a20', '#5a4a3a'], 9); }
+      else if (this.wtype === 'slag') { Y.Audio.sfx('thud'); G.debris(this.x, this.y, this.z, ['#3a3a3a', '#6a6a6a', '#5a4a3a'], 9); }
       else if (this.wtype === 'lantern') { Y.Audio.sfx('glass'); G.debris(this.x, this.y, this.z, ['#ffd060', '#ff8020', '#c8ccd2'], 10); }
       else if (this.wtype) G.debris(this.x, this.y, this.z, ['#9aa0a8', '#555555', '#c99255'], 6);
     }

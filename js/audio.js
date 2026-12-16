@@ -212,7 +212,7 @@
       chords: [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]],
       drums: 'k.......s.......k..k....s.....h.',
     },
-    // Final stage: driving rock in E minor
+    // Driving rock in E minor
     bridge: {
       bpm: 144,
       bass: [

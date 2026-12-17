@@ -4,7 +4,8 @@ The living spec. Read it before work; update it after. Each decision records its
 feature has acceptance criteria that the `reviewer` agent checks against.
 
 Status: rounds 1-9 are built. The spec was written after the fact from rounds 1-7; the user
-approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was approved and built.
+approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was approved and built. Round 10 (D29-D36) is specified and awaiting the user's
+approval.
 
 ## Goals
 
@@ -32,7 +33,7 @@ approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was appr
 | D2 | All art drawn in code, all audio synthesized | No asset licensing, tiny download, art can be tuned in code |
 | D3 | Stages are data objects; backgrounds are themes built on a shared parallax kit | Adding a stage is mostly data plus one background file |
 | D4 | Stage order follows the story chain below | The user set it (Round 7: Highland Park right after Sharpsburg; Round 9: Carrie before the tunnel, the Cathedral of Learning after it) |
-| D5 | Stage 1 gentle, difficulty rises per stage (`difficulty` multipliers from dmg 0.65 / 1 attacker at a time in stage 1, 1.30 at Carrie (13), 1.32 in the tunnel (14), 1.34 at the Cathedral (15), 3-4 attackers) | The user found the first version too hard (Round 2) |
+| D5 | Stage 1 gentle, difficulty rises per stage (`difficulty` multipliers from dmg 0.65 / 1 attacker at a time in stage 1, 1.22 / 1.24 / 1.26 at stages 8-10 (D33), 1.30 at Carrie (13), 1.32 in the tunnel (14), 1.34 at the Cathedral (15), 3-4 attackers) | The user found the first version too hard (Round 2) |
 | D6 | Sign text always goes through `Y.signText` with font variety and size caps | The user asked for varied fonts that fit their boxes and are not oversized (Round 5) |
 | D7 | Some stretches are angled streets (`slope`) with the camera following up and down | The user asked for levels that aren't only side-scrolling (Round 5) |
 | D8 | Long weapons swing two-handed with wind-up and follow-through | The user asked for more realistic swings (Round 5) |
@@ -56,6 +57,14 @@ approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was appr
 | D26 | The Cathedral shows no university name, seal, mascot or team names, and no real people's portraits; Nationality Room flags and crests are generic and invented. "Cathedral of Learning", "Commons Room" and "Nationality Rooms" as place names are fine | Content rules (D10, D14) |
 | D27 | Graphics refinement this round: stages 1-8, one builder per pair of stages in its own worktree, with before/after surveys. Sections and waves stay as they are | The user's pick (Round 9); parallel builders approved |
 | D28 | Parallel builds: shared files (`data.js`, `entities.js`, `figure.js`, `game.js`, `audio.js`, `index.html`, the `background.js` kit, `houses.js`, README, SPEC) have one owner, the lead session; builders send needed additions to the lead. Exception this round: `houses.js` goes to the stage 3-4 builder (Bloomfield), who must keep Millvale's houses working | Avoids agents overwriting each other (CLAUDE.md) |
+| D29 | Round 10 art: stage 9 (Highland Park) and stage 10 (Construction Junction) get a refinement pass, with before/after surveys; sections, waves, props, slopes and the limo position stay as they are. Frick Park waits | The user's pick (Round 10) |
+| D30 | Slope segments are clipped to exact integer columns, so neighbours never overlap; the lead fixes the kit before any builder takes a "before" survey | Overlap drew translucent art twice and showed seams (Frick, Carrie...); fixing it first keeps before/after sheets honest |
+| D31 | On touch screens the four arrow buttons become one 8-way thumb pad that follows a sliding thumb; each touch is tracked by its id; a BACK button sends jump+hit together, and a SOUND button mutes | Diagonals and sliding are constant in a beat-'em-up; the back attack needed two buttons in 5 frames. The user's pick (Round 10) |
+| D32 | The game pauses itself when the window loses focus or the tab is hidden during play. The pause menu has SOUND ON/OFF; gamepad Select toggles it; the choice is remembered in localStorage (read inside try/catch, like every localStorage use) | Losing focus clears keys, so Stosh stood still while enemies hit him; touch and gamepad players had no mute. The user's pick (Round 10) |
+| D33 | Difficulty never stalls: from stage 2 on, each stage's `dmg` and `hp` are at least the previous stage's and one is higher. Stages 8-10 are spread out (8: 1.22, 9: 1.24, 10: 1.26) instead of all 1.25 | Stages 8-10 were identical, against D5. The user's pick (Round 10) |
+| D34 | Loose weapons on the floor that nobody placed there (dropped or thrown) blink after 12 s and vanish at 15 s; at most 6 loose weapons, the oldest goes first. Weapons a stage places stay until picked up | Inside a locked section dropped weapons piled up (9 on the floor at 50 s in stage 10) and cluttered the fight. The user's pick (Round 10) |
+| D35 | Continuing after GAME OVER keeps the score; the HUD shows the number of continues used | The user's pick (Round 10); wiping the score punished the player for wanting to keep playing |
+| D36 | Parallel builds this round: the lead owns the shared files (D28) and also does the kit fix, D33 and D34 itself; one builder per art stage (9, 10) in its own worktree; one gameplay builder owns `input.js`, `main.js`, `index.html` and `css/style.css` for D31 and D32, and sends the lead the few `game.js` lines it needs (pause-menu SOUND item, continue count) | The user approved parallel builders (Round 10); keeps each file with one owner |
 
 ## Story and stage order
 
@@ -161,6 +170,38 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 - R3. More place-specific detail (CLAUDE.md visual rules), signs fit their boxes, fighters still read
   clearly, and frame time stays within A7.
 
+### Round 10
+
+- K1. On every slope stage, at a camera position that spans a slope join, a half-transparent test
+  fill gives identical pixels on both sides of every join (Playwright check in `tools/`). Slope art
+  that shears (D7) is unchanged otherwise; A7 still holds.
+- HP1. Highland Park: the reservoir water is open and visible across at least half the survey shots,
+  at least 30 px tall, with a sunrise reflection and gentle movement (ripples or birds).
+- HP2. Highland Park: at least four distinct landmarks along the loop (the gate statues, the
+  gatehouse, plus two new ones named in the builder's report); no two survey shots 900 px apart show
+  the same fence-and-lamp run. The walking surface has detail and stays lower in contrast than the
+  fighters. H1 and H2 still pass.
+- CJ1. Construction Junction: no sign or card covers another sign's text, and every card is fully
+  visible at some camera position (reviewer checks the survey sheet at 240 px steps).
+- CJ2. Construction Junction: the floor has salvage, carts or markings at least every 240 px,
+  none bright enough to be mistaken for an item (A9).
+- TC1. Touch: holding the pad toward up-right moves diagonally, and sliding the thumb across the pad
+  changes direction without lifting (Playwright with `hasTouch`, dispatching touch events).
+- TC2. Touch: the pad and any button work at the same time; BACK does the back attack with one tap.
+  The user tries it on a real phone, since Playwright can't stand in for a thumb.
+- PS1. Losing focus or hiding the tab during play opens the pause menu; nothing pauses on the title,
+  story or menus.
+- PS2. The pause menu's SOUND item works with keyboard, gamepad and touch; gamepad Select toggles
+  sound; the setting survives a reload.
+- DF1. (speccheck) From stage 2 on, `difficulty.dmg` and `difficulty.hp` are at least the previous
+  stage's, and one of them is higher.
+- LW1. In a stage 10 bot run, never more than 6 dropped weapons are on the floor at once, and stage-
+  placed weapons are still there until picked up.
+- CN1. After GAME OVER and CONTINUE, the score is the same as before, and the HUD shows the
+  continues used.
+- M1. (speccheck) `index.html`'s meta description gives the right number of stages and doesn't call
+  any stage final.
+
 ### Stage 9: Highland Park Reservoir
 
 - H1. Comes right after Sharpsburg. After his defeat the Old Man gets up, says "BERTRAM! THE CAR!",
@@ -171,6 +212,8 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 ## Open questions
 
 - None open. Q9 (what to refine in Jerry's and the tunnel) waits for the user's marked screenshots.
+- Later: Frick Park landmarks, hit-feel changes (combo counter, enemy spacing), title-screen
+  difficulty choice. Offered in Round 10 and not picked.
 
 Resolved in Round 9: Carrie overcast, no festival (D20); re-skinned fight (D21); the Old Man keeps
 escaping (D13); TO BE CONTINUED (D22); Cathedral rooms (D24) and custodian boss (D25); refine stages

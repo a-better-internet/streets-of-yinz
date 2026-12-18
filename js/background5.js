@@ -188,7 +188,7 @@
   // family mausoleums in four styles, so no two neighbours match
   function mausoleum(g, rnd, x, w, name, style) {
     const col = STONE[Math.floor(rnd() * STONE.length)], top = 80 + rnd() * 16, hi = Y.shade(col, 1.18), lo = Y.shade(col, 0.72);
-    const sign = (sx, sy, sw) => { R(g, Y.shade(col, 1.25), sx, sy, sw, 9); R(g, Y.shade(col, 0.8), sx, sy + 8, sw, 1); Y.signText(g, name, sx, sy, sw, 9, { face: style === 'egypt' ? 'tall' : style === 'gothic' ? 'serif' : 'pixel', col: '#24242a', max: 8 }); };
+    const sign = (sx, sy, sw) => { R(g, Y.shade(col, 1.25), sx, sy, sw, 9); R(g, Y.shade(col, 0.8), sx, sy + 8, sw, 1); Y.signText(g, name, sx, sy, sw, 9, { face: style === 'egypt' ? 'tall' : style === 'gothic' ? 'serif' : style === 'dome' ? 'sans' : 'pixel', col: '#24242a', max: 8 }); };
     const door = (dw, dtop, pointed) => {
       const dx = x + w / 2 - dw / 2;
       R(g, '#10141c', dx, dtop, dw, BASE_Y - 8 - dtop);
@@ -229,7 +229,7 @@
       R(g, Y.shade(col, 0.7), x - 6, top - 2, w + 12, 4);
       for (let k = 0; k < 4; k++) { const cx = x + 6 + k * (w - 16) / 3; R(g, Y.shade(col, 1.15), cx, top + 6, 6, BASE_Y - top - 14); R(g, lo, cx + 4, top + 6, 2, BASE_Y - top - 14); R(g, hi, cx - 1, top + 5, 8, 2); }
       door(20, top + 24, false);
-      sign(x + w / 2 - Math.min(48, w - 30) / 2, top + 10, Math.min(48, w - 30));
+      { const sw = Math.min(w - 30, Math.max(48, Y.signMeasure(name, 'pixel').w + 8)); sign(Math.round(x + w / 2 - sw / 2), top + 10, sw); }
     }
     for (let k = 0; k < 3; k++) R(g, Y.shade(col, 0.9 - k * 0.06), x - 4 - k * 3, BASE_Y - 8 + k * 3, w + 8 + k * 6, 3);
     R(g, hi, x - 4, BASE_Y - 8, w + 8, 1);
@@ -333,7 +333,7 @@
       }
     }
     // a street lamp and a bare tree in a sidewalk pit on Butler
-    { const x = 152; R(g, '#1a1a1e', x, 90, 2, BASE_Y + 14 - 90); R(g, '#1a1a1e', x - 2, 86, 10, 3); R(g, '#ffe6b0', x + 4, 89, 5, 2); glow(g, x + 6, 92, 40, 'rgba(255,210,150,0.35)'); }
+    { const x = 160; R(g, '#1a1a1e', x, 90, 2, BASE_Y + 14 - 90); R(g, '#1a1a1e', x - 2, 86, 10, 3); R(g, '#ffe6b0', x + 4, 89, 5, 2); glow(g, x + 6, 92, 40, 'rgba(255,210,150,0.35)'); }
     stoneWall(g, rnd, GATE_X - 240, GATE_X - 150);
     gatehouse(g, rnd, GATE_X);
     // ---- inside: the lanes
@@ -454,13 +454,13 @@
     // granite curbing both sides of the lane, leaves drifted against it
     for (const cy of [194, 256]) { R(g, '#5e5e66', INSIDE, cy, w - INSIDE, 3); R(g, '#7e7e86', INSIDE, cy, w - INSIDE, 1); for (let x = INSIDE; x < w; x += 22 + Math.floor(rnd() * 10)) R(g, '#44444a', x, cy, 1, 3); }
     for (let i = 0; i < (w - INSIDE) / 2; i++) { const top = rnd() < 0.5; R(g, LEAF[Math.floor(rnd() * 4)], INSIDE + rnd() * (w - INSIDE), top ? 197 + rnd() * 4 : 251 + rnd() * 4, 2, 1); }
-    // lane name posts at the junctions
-    for (const [px, nm] of [[INSIDE + 180, 'LAKE AVE'], [1680, 'SECTION 9'], [2560, 'SPRING PATH'], [3560, 'SECTION 14'], [4420, 'HILL RD']]) { R(g, '#3a3a40', px, 176, 26, 18); R(g, '#8a8a90', px, 176, 26, 2); R(g, '#8a8a90', px + 1, 178, 24, 14); Y.signText(g, nm, px + 1, 179, 24, 12, { face: 'small', col: '#22222a' }); R(g, '#2a2a30', px + 12, 194, 2, 2); }
     g.fillStyle = '#22382a'; g.fillRect(INSIDE - 60, 258, w - INSIDE, H - 258);
     for (let i = 0; i < 900; i++) R(g, rnd() < 0.5 ? '#1a2c20' : '#3a583e', INSIDE + rnd() * (w - INSIDE), 258 + rnd() * 12, 1, 2);
     for (let x = INSIDE + 40; x < w; x += 70 + rnd() * 90) { R(g, '#3a3a40', x, 262, 14, 5); R(g, '#6e6e76', x, 261, 14, 4); R(g, '#52525a', x + 3, 262, 8, 1); } // flush markers in the front grass
     // fallen leaves
     for (let i = 0; i < 700; i++) R(g, LEAF[Math.floor(rnd() * 4)], INSIDE + rnd() * (w - INSIDE), BASE_Y + rnd() * (H - BASE_Y), 2, 1);
+    // lane name posts at the junctions
+    for (const [px, nm] of [[INSIDE + 180, 'LAKE AVE'], [1680, 'SECTION 9'], [2560, 'SPRING PATH'], [3560, 'SECTION 14'], [4420, 'HILL RD']]) { const pw = nm.startsWith('SECTION') ? 34 : 26, qx = px + 13 - pw / 2; R(g, '#3a3a40', qx, 176, pw, 18); R(g, '#8a8a90', qx, 176, pw, 2); R(g, '#8a8a90', qx + 1, 178, pw - 2, 14); Y.signText(g, nm, qx + 1, 179, pw - 2, 12, { face: 'small', col: '#22222a' }); R(g, '#2a2a30', px + 12, 194, 2, 2); }
     // Butler St sidewalk + street outside, feathered into the cemetery lane past the gate
     { const oc = Y.mkCanvas(INSIDE + 60, H), o = oc.getContext('2d');
       R(o, '#56565e', 0, BASE_Y, (INSIDE + 60), CURB_Y - BASE_Y);

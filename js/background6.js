@@ -221,9 +221,10 @@
     for (let k = 0; k < 4; k++) R(g, Y.shade(col, 0.88), x - 28 + k * 16, 50, 4, 70);
     R(g, Y.shade(col, 1.1), x - 26, 24, 52, 10); R(g, Y.shade(col, 0.9), x - 20, 16, 40, 8);
     // bronze plaque
-    R(g, '#4a3a20', x - 26, 104, 52, 34); R(g, '#8a6a30', x - 25, 105, 50, 32);
-    Y.signText(g, '40TH ST.', x - 25, 106, 50, 10, { face: 'serif', col: '#2a1a08' }); Y.signText(g, 'BRIDGE', x - 25, 115, 50, 10, { face: 'serif', col: '#2a1a08' }); Y.signText(g, '1924', x - 25, 125, 50, 10, { face: 'serif', col: '#2a1a08' });
     grime(g, x - 32, 40, 64, BASE_Y - 40, 0.3);
+    // bronze plaque with raised, polished letters (drawn after the grime so the lettering stays crisp)
+    R(g, '#3a2a14', x - 26, 104, 52, 34); R(g, '#6a4c22', x - 25, 105, 50, 32); R(g, '#8a6a34', x - 25, 105, 50, 1);
+    for (const [t, ty] of [['40TH ST.', 109], ['BRIDGE', 118], ['1924', 127]]) Y.signText(g, t, x - 25, ty, 50, 7, { face: 'serif', col: '#e8c878', padY: 0 });
     R(g, '#2a3a30', x - 2, -2, 4, 18); R(g, '#e8d080', x - 5, -6, 10, 8); glow(g, x, -2, 34, 'rgba(255,220,140,0.5)');
     if (label) { R(g, '#1e4a2e', x - 46, 146, 92, 14); R(g, '#e8f0e8', x - 45, 147, 90, 1); Y.signText(g, label, x - 46, 148, 92, 12, { face: 'sans', col: '#e8f0e8', max: 9 }); }
   }
@@ -250,7 +251,7 @@
   function barricade(g, x, y, txt) {
     for (const dx of [2, 50]) { R(g, '#5a5a5a', x + dx, y - 22, 2, 22); R(g, '#5a5a5a', x + dx - 3, y - 1, 8, 2); }
     for (let k = 0; k < 2; k++) { const by = y - 22 + k * 9; R(g, '#f0f0f0', x, by, 54, 6); for (let s = 0; s < 54; s += 8) poly(g, '#ff7a20', [x + s, by + 6, x + s + 4, by + 6, x + s + 8, by, x + s + 4, by]); }
-    if (txt) { R(g, '#ff9a20', x + 2, y - 44, 50, 20); R(g, '#1a1a1a', x + 3, y - 43, 48, 1); R(g, '#1a1a1a', x + 3, y - 26, 48, 1); Y.signText(g, txt[0], x + 2, y - 42, 50, 9, { face: 'pixel', col: '#1a1a1a' }); Y.signText(g, txt[1], x + 2, y - 34, 50, 8, { face: 'pixel', col: '#1a1a1a' }); }
+    if (txt) { R(g, '#ff9a20', x + 2, y - 46, 50, 22); R(g, '#1a1a1a', x + 3, y - 45, 48, 1); R(g, '#1a1a1a', x + 3, y - 26, 48, 1); Y.signText(g, txt[0], x + 2, y - 43, 50, 7, { face: 'pixel', col: '#1a1a1a', padY: 0 }); Y.signText(g, txt[1], x + 2, y - 34, 50, 7, { face: 'pixel', col: '#1a1a1a', padY: 0 }); }
     R(g, '#ffb030', x + 3, y - 26, 3, 3); R(g, '#ffb030', x + 49, y - 26, 3, 3);
   }
   function cone(g, x, y) { poly(g, '#ff6a10', [x - 3, y, x + 3, y, x + 1, y - 10, x - 1, y - 10]); R(g, '#f0f0f0', x - 2, y - 6, 4, 2); R(g, '#2a2a2a', x - 4, y - 1, 8, 2); }
@@ -263,7 +264,7 @@
     for (let k = 0; k < 120; k += 4) R(g, '#d8d4c8', x + k, BASE_Y - 43, 1, 37);
     R(g, '#ffd890', x + 10, BASE_Y - 38, 22, 12); R(g, '#3a3a3a', x + 20, BASE_Y - 38, 1, 12); winDetail(g, rnd, x + 10, BASE_Y - 38, 22, 12, '#ffd890');
     R(g, '#6a6a70', x + 46, BASE_Y - 40, 14, 30); R(g, '#c8c8cc', x + 57, BASE_Y - 26, 2, 2);
-    R(g, '#1e4a8a', x + 64, BASE_Y - 40, 54, 20); Y.signText(g, 'TRI-RIVER', x + 64, BASE_Y - 39, 54, 9, { face: 'bold', col: '#ffffff' }); Y.signText(g, 'STEEL', x + 64, BASE_Y - 31, 54, 9, { face: 'black', col: '#ffd040', max: 8 });
+    R(g, '#1e4a8a', x + 64, BASE_Y - 40, 54, 20); Y.signText(g, 'TRI-RIVER', x + 64, BASE_Y - 38, 54, 7, { face: 'bold', col: '#ffffff', padY: 0 }); Y.signText(g, 'STEEL', x + 64, BASE_Y - 29, 54, 7, { face: 'black', col: '#ffd040', padY: 0 });
     R(g, '#3a3a3a', x + 10, BASE_Y - 6, 100, 6); R(g, '#1a1a1a', x + 16, BASE_Y - 8, 10, 10); R(g, '#1a1a1a', x + 94, BASE_Y - 8, 10, 10);
     for (let k = 0; k < 3; k++) R(g, '#6a6a6a', x + 36 + k * 3, BASE_Y - 10 + k * 3, 10, 2);
   }
@@ -325,8 +326,8 @@
     barricade(g, PYL_S + 90, BASE_Y + 6, ['BRIDGE', 'CLOSED']);
     barricade(g, PYL_S + 150, BASE_Y + 6, null);
     for (const x of [PYL_S + 220, 1500, 1560, 2600, 3410, 3460]) cone(g, x, BASE_Y + 8);
-    { const x = 1840; R(g, '#5a5a5a', x, 120, 2, BASE_Y - 120); R(g, '#f0f0f0', x - 26, 100, 54, 22); R(g, '#1a1a1a', x - 25, 101, 52, 20); R(g, '#f0f0f0', x - 24, 102, 50, 18); Y.signText(g, 'WEIGHT', x - 24, 102, 50, 9, { face: 'bold', col: '#1a1a1a' }); Y.signText(g, 'LIMIT 26T', x - 24, 110, 50, 9, { face: 'pixel', col: '#1a1a1a' }); }
-    { const x = 2900; R(g, '#5a5a5a', x, 118, 2, BASE_Y - 118); poly(g, '#ff9a20', [x + 1, 82, x + 33, 106, x + 1, 130, x - 31, 106]); Y.signText(g, 'STEEL', x - 15, 96, 32, 9, { face: 'pixel', col: '#1a1a1a' }); Y.signText(g, 'WORK', x - 15, 104, 32, 9, { face: 'pixel', col: '#1a1a1a' }); }
+    { const x = 1840; R(g, '#5a5a5a', x, 120, 2, BASE_Y - 120); R(g, '#f0f0f0', x - 26, 100, 54, 22); R(g, '#1a1a1a', x - 25, 101, 52, 20); R(g, '#f0f0f0', x - 24, 102, 50, 18); Y.signText(g, 'WEIGHT', x - 24, 103, 50, 7, { face: 'bold', col: '#1a1a1a', padY: 0 }); Y.signText(g, 'LIMIT 26T', x - 24, 112, 50, 7, { face: 'condensed', col: '#1a1a1a', padY: 0 }); }
+    { const x = 2900; R(g, '#5a5a5a', x, 118, 2, BASE_Y - 118); poly(g, '#ff9a20', [x + 1, 82, x + 33, 106, x + 1, 130, x - 31, 106]); Y.signText(g, 'STEEL', x - 15, 97, 32, 7, { face: 'pixel', col: '#1a1a1a', padY: 0 }); Y.signText(g, 'WORK', x - 15, 106, 32, 7, { face: 'pixel', col: '#1a1a1a', padY: 0 }); }
     // the works near the north end — Big Rusty's job site
     // where the old railing is cut out: orange safety netting on temporary posts, a tarp hung over scaffold
     { const a = WORKS0 + 150, b = WORKS0 + 300;

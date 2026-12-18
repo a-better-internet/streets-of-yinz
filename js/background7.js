@@ -65,8 +65,8 @@
     R(g, '#ffd890', cx + 16, cy - 24, 8, 14); g.fillStyle = '#ffd890'; g.beginPath(); g.arc(cx + 20, cy - 24, 4, Math.PI, 0); g.fill();
     g.fillStyle = '#ffd890'; g.beginPath(); g.arc(cx + 20, cy - 38, 3, 0, 7); g.fill(); // rose window
     // water tower on the hilltop
-    R(g, '#2a2a30', 760, 52, 2, 40); R(g, '#2a2a30', 778, 52, 2, 40); R(g, '#2a2a30', 769, 52, 2, 40); R(g, '#4a4a54', 754, 38, 32, 16); poly(g, '#4a4a54', [754, 38, 786, 38, 770, 28]);
-    Y.signText(g, 'MILLVALE', 755, 41, 30, 9, { face: 'small', col: '#b8b8c0', pad: 1 });
+    R(g, '#2a2a30', 760, 52, 2, 40); R(g, '#2a2a30', 778, 52, 2, 40); R(g, '#2a2a30', 769, 52, 2, 40); R(g, '#4a4a54', 752, 38, 36, 16); poly(g, '#4a4a54', [752, 38, 788, 38, 770, 28]);
+    Y.signText(g, 'MILLVALE', 752, 41, 36, 9, { face: 'small', col: '#b8b8c0', pad: 2 });
     R(g, '#ff3030', 769, 26, 2, 2);
     mist(g, w, 90, 170, 0.5);
     return c;
@@ -196,6 +196,23 @@
   };
 
   // ---------------------------------------------------------------- near: landmarks
+  // public city steps up the hill (the kit's, with the street sign hung right of its post, clear
+  // of the house next door, and wide enough for the condensed face)
+  function cityStep(g, rnd, x, w, name, poles) {
+    R(g, '#2a3a2a', x, 40, w, BASE_Y - 40); // the hill behind: brush
+    for (let k = 0; k < 30; k++) { g.fillStyle = ['#2e4a2e', '#3a5a34', '#24402a'][k % 3]; g.beginPath(); g.arc(x + rnd() * w, 40 + rnd() * (BASE_Y - 60), 5 + rnd() * 8, 0, 7); g.fill(); }
+    const n = 22;
+    for (let k = 0; k < n; k++) {
+      const yy = BASE_Y - 4 - k * 5.4, xx = x + 8 + k * ((w - 34) / n);
+      R(g, '#a8a8a2', xx, yy, 18, 4); R(g, '#c8c8c2', xx, yy, 18, 1); R(g, '#6a6a64', xx, yy + 4, 18, 2);
+    }
+    g.strokeStyle = '#b8bcc0'; g.lineWidth = 1;
+    for (const off of [-1, 19]) { g.beginPath(); g.moveTo(x + 8 + off, BASE_Y - 12); g.lineTo(x + 8 + off + (w - 34), BASE_Y - 12 - n * 5.4); g.stroke(); }
+    let sx = x + 1; // the sign and its post step aside from any utility pole
+    for (const p of poles || []) if (p + 3 > sx && p < sx + 52) sx = p + 56 <= x + w ? p + 4 : p - 53;
+    R(g, '#5a5a5a', sx + 3, BASE_Y - 40, 2, 40); R(g, '#1e5a30', sx, BASE_Y - 47, 52, 11); R(g, '#e8f0e8', sx + 1, BASE_Y - 46, 50, 1);
+    Y.signText(g, name, sx, BASE_Y - 45, 52, 9, { face: 'condensed', col: '#ffffff', padY: 1 });
+  }
   function floodMark(g, rnd, x0, x1, gx) { // the town remembers the high water
     R(g, 'rgba(60,90,120,0.22)', x0, 147, x1 - x0, BASE_Y - 151);
     for (let x = x0; x < x1; x += 3) R(g, rnd() < 0.8 ? '#dde4ee' : '#8a9ab0', x, 146, 3, 1);
@@ -203,9 +220,9 @@
     R(g, '#3a3e44', gx, 96, 3, BASE_Y + 8 - 96); R(g, '#f0f0f0', gx - 6, 100, 6, 70);
     for (let y = 102; y < 170; y += 4) R(g, '#1a1a1a', gx - 6, y, y % 16 === 6 ? 5 : 3, 1);
     R(g, '#c02020', gx - 8, 145, 12, 2);
-    R(g, '#1a2a3a', gx + 4, 126, 46, 20); R(g, '#6a7a8a', gx + 4, 126, 46, 1);
-    Y.signText(g, 'HIGH WATER', gx + 4, 127, 46, 9, { face: 'small', col: '#e8f0f8', pad: 1 });
-    Y.signText(g, 'SEPT 17 2004', gx + 4, 136, 46, 9, { face: 'small', col: '#f0d070', pad: 1 });
+    R(g, '#1a2a3a', gx + 4, 126, 52, 20); R(g, '#6a7a8a', gx + 4, 126, 52, 1);
+    Y.signText(g, 'HIGH WATER', gx + 4, 127, 52, 9, { face: 'small', col: '#e8f0f8', pad: 1 });
+    Y.signText(g, 'SEPT 17 2004', gx + 4, 136, 52, 9, { face: 'small', col: '#f0d070', pad: 1 });
   }
   function borough(g, rnd, x, L) { // the borough building, with the library wing
     const w = 220, top = 46;
@@ -234,7 +251,8 @@
       R(g, '#3a2418', wx + 10, 92, 2, 52); R(g, '#8a8478', wx - 3, 146, 28, 2);
       L.push({ x: wx + 11, w: 18, col: '#ffe2a8' });
     }
-    R(g, '#1e3a6a', lx + 4, 150, 84, 12); Y.signText(g, 'COMMUNITY LIBRARY', lx + 4, 150, 84, 12, { face: 'sans', col: '#f0f0f0', max: 9 });
+    R(g, '#1e3a6a', lx + 14, 150, 64, 20); R(g, '#3a5a8a', lx + 14, 150, 64, 1);
+    Y.signText(g, 'COMMUNITY', lx + 14, 152, 64, 7, { face: 'serif', col: '#f0f0f0', padY: 0 }); Y.signText(g, 'LIBRARY', lx + 14, 161, 64, 7, { face: 'serif', col: '#f0f0f0', padY: 0 });
     R(g, '#2a4a8a', lx + 92, BASE_Y - 20, 14, 18); R(g, '#1a2a5a', lx + 92, BASE_Y - 20, 14, 3); R(g, '#c8c8d0', lx + 95, BASE_Y - 14, 8, 1); // book return
     // flag on a bracket over the door
     g.strokeStyle = '#c8c8c8'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 40, 64); g.lineTo(x + 22, 52); g.stroke();
@@ -278,8 +296,10 @@
     // relay hut, a signal mast down the line, the warning sign, a chain-link fence
     const hx = x0 + 18; R(g, '#7a7e84', hx, 128, 34, 42); R(g, '#5a5e64', hx - 2, 124, 38, 5); R(g, '#5a5e64', hx + 4, 136, 10, 26); for (let k = 0; k < 4; k++) R(g, '#4a4e54', hx + 20, 134 + k * 4, 10, 2); R(g, WET, hx - 2, 124, 38, 1);
     R(g, '#2a2a2e', c + 30, 100, 2, 30); R(g, '#1a1a1e', c + 27, 96, 8, 12); R(g, '#40ff80', c + 29, 98, 3, 3); glow(g, c + 30, 99, 8, 'rgba(60,255,120,0.5)'); R(g, '#3a3a20', c + 29, 103, 3, 3);
-    R(g, '#e8e8e8', x1 - 46, 132, 30, 16); Y.signText(g, 'DO NOT STOP', x1 - 46, 132, 30, 8, { face: 'small', col: '#1a1a1a', pad: 1 }); Y.signText(g, 'ON TRACKS', x1 - 46, 140, 30, 8, { face: 'small', col: '#1a1a1a', pad: 1 }); R(g, '#3a3a40', x1 - 32, 148, 2, 22);
     for (const [a, b] of [[x0, RR_X - 70], [RR_X + 76, x1]]) { for (let x = a; x < b; x += 3) R(g, 'rgba(150,150,160,0.35)', x, 146, 1, 24); R(g, '#7a7a82', a, 145, b - a, 1); for (let x = a; x < b; x += 30) R(g, '#5a5a62', x, 143, 2, 27); }
+    // the warning sign, clear of the crossing gear and in front of the fence: three short lines
+    R(g, '#3a3a40', x1 - 18, 150, 2, 20); R(g, '#e8e8e8', x1 - 31, 128, 29, 22); R(g, '#9a9aa0', x1 - 31, 149, 29, 1);
+    for (const [t, ty] of [['DO NOT', 130], ['STOP ON', 137], ['TRACKS', 144]]) Y.signText(g, t, x1 - 31, ty, 29, 5, { face: 'small', col: '#1a1a1a', pad: 1, padY: 0 });
   }
   function creekBridge(g, rnd, x0, x1) { // the bridge over the creek: open balustrade, the run below
     const gz = g.createLinearGradient(0, 120, 0, BASE_Y); gz.addColorStop(0, '#141c1c'); gz.addColorStop(1, '#0a0e12');
@@ -346,7 +366,7 @@
     R(g, '#ffd890', tx + 2, 130, 18, 24); R(g, '#ffd890', tx + 36, 130, 18, 24); R(g, '#4a2a14', tx + 22, 130, 12, BASE_Y - 130);
     for (let k = 0; k < 5; k++) R(g, ['#c84030', '#e0c040', '#3a8a5a', '#e8e8e8', '#6a3aa0'][k], tx + 4 + k * 3, 134, 2, 6); // tap handles
     R(g, '#3a2a1a', tx + 2, 141, 18, 2); R(g, '#2a1e1a', tx + 40, 140, 5, 10); g.fillStyle = '#2a1e1a'; g.beginPath(); g.arc(tx + 42.5, 138, 3, 0, 7); g.fill();
-    R(g, '#ff3040', tx + 40, 131, 12, 5); Y.signText(g, 'OPEN', tx + 40, 131, 12, 5, { face: 'small', col: '#ffe0e0', pad: 0, padY: 0 }); glow(g, tx + 46, 133, 10, 'rgba(255,60,60,0.5)');
+    R(g, '#ff3040', tx + 37, 131, 17, 7); Y.signText(g, 'OPEN', tx + 37, 131, 17, 7, { face: 'small', col: '#ffe0e0', pad: 1, padY: 1 }); glow(g, tx + 46, 133, 10, 'rgba(255,60,60,0.5)');
     L.push({ x: tx + 11, w: 16, col: '#ffd890' }); L.push({ x: tx + 45, w: 16, col: '#ffd890' });
     // stock house: high strip windows, a second ghost sign, loading docks and kegs
     for (let x = A1 + 14; x < B1 - 20; x += 34) { const lit = rnd() < 0.35; R(g, '#3a1e14', x - 1, 69, 22, 12); R(g, lit ? '#ffd890' : '#1e1a24', x, 70, 20, 10); R(g, '#3a1e14', x + 9, 70, 1, 10); R(g, WET, x - 1, 81, 22, 1); }
@@ -378,7 +398,8 @@
       poly(g, '#5a6068', [tx, top + 114, tx + 44, top + 114, tx + 30, top + 122, tx + 14, top + 122]); // cone bottom
       R(g, '#3a3e44', tx + 4, top + 114, 3, BASE_Y - top - 114); R(g, '#3a3e44', tx + 37, top + 114, 3, BASE_Y - top - 114);
       R(g, '#8a9098', tx + 20, top + 122, 4, 8); R(g, '#c02020', tx + 18, top + 128, 8, 2); // valve
-      R(g, '#1a1a1a', tx + 13, top + 56, 18, 9); Y.signText(g, 'FV' + (k + 1), tx + 13, top + 56, 18, 9, { face: 'small', col: '#e0e0e0', pad: 1 });
+      let lx = tx + 14; for (const l of LAMPS) if (l + 2 > lx && l - 1 < lx + 16) lx = l - 18 >= tx ? l - 18 : l + 4; // keep the label clear of the street lights
+      R(g, '#1a1a1a', lx, top + 56, 16, 9); Y.signText(g, 'FV' + (k + 1), lx, top + 56, 16, 9, { face: 'small', col: '#e0e0e0', pad: 1 });
     }
     const cw = 30; R(g, '#2a2e34', x - 4, cw, n * 66 - 18, 2); R(g, WET, x - 4, cw, n * 66 - 18, 1);
     for (let k = x - 4; k < x + n * 66 - 22; k += 12) R(g, '#2a2e34', k, cw - 8, 1, 8);
@@ -465,14 +486,14 @@
     hillBack(g, rnd, x + 230, RR_X - 140);
     x += borough(g, rnd, x + 4, L) + 12;
     // ---- up the hill: frame houses perched on retaining walls, and the city steps
-    const hill0 = x;
+    const hill0 = x, poles = [hill0 + 40, hill0 + 230, hill0 + 430, hill0 + 640, RR_X - 160];
     for (let k = 0; x < RR_X - 150; k++) {
-      if (k === 3) { Y.HOUSES.cityStep(g, rnd, x, 92, 'CITY STEPS'); x += 96; continue; }
+      if (k === 3) { cityStep(g, rnd, x, 92, 'CITY STEPS', poles.concat(LAMPS)); x += 96; continue; }
       const hw = [84, 76, 90, 80, 74][k % 5];
       Y.HOUSES.mill(g, rnd, x, hw, { wallTop: 126 + ((k * 7) % 16), insul: k === 5 });
       x += hw + 4 + (k % 2) * 4;
     }
-    utilityPoles(g, [hill0 + 40, hill0 + 230, hill0 + 430, hill0 + 640, RR_X - 160], 36);
+    utilityPoles(g, poles, 36);
     // ---- the railroad crossing
     railCorridor(g, rnd, RR_X - 146, RR_X + 104);
     crossing(g, RR_X - 50); crossing(g, RR_X + 60);

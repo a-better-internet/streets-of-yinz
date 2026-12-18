@@ -50,16 +50,20 @@
     g.fillStyle = dg; g.fillRect(0, 14, w, 12); for (let x = 0; x < w; x += 10) R(g, 'rgba(40,44,50,0.35)', x, 14, 1, 12); for (let x = 0; x < w; x += 120) { R(g, '#3a3e44', x, 0, 1, 14); R(g, '#3a3e44', x - 2, 12, 5, 2); }
     // painted wall graphics and the usual warehouse fittings, spread down the wall
     const SLOGANS = [['REUSE', '#2a5aa8'], ['SAVE IT FROM THE LANDFILL', '#3a6a4a'], ['NO RETURNS NO REFUNDS NO KIDDING', '#8a2a2a'], ['BUILDING MATERIALS FOR REUSE', '#2a5aa8'], ['DIG THROUGH IT', '#a85008']];
-    for (let x = 180, i = 0; x < w; x += 410 + rnd() * 120, i++) { // stencilled straight onto the block, high up
+    // keep lettering clear of the high windows (drawn last) and of the checkout banner at the start
+    const WIN = (a, b) => { for (let x = 260; x < w; x += 520) if (a < x + 84 && b > x - 4) return x + 86; return 0; };
+    for (let x = 440, i = 0; x < w; x += 410 + rnd() * 120, i++) { // stencilled straight onto the block, high up
       const [txt, col] = SLOGANS[i % SLOGANS.length], sw = 70 + txt.length * 3.2;
+      const nx = WIN(x, x + sw); if (nx) x = nx;
+      if (x + sw > w - 4) break;
       g.globalAlpha = 0.55; Y.signText(g, txt, x, 64, sw, 16, { face: i % 2 ? 'black' : 'tall', col, max: 12 }); g.globalAlpha = 1;
     }
-    for (let x = 90; x < w; x += 300 + rnd() * 140) {
+    for (let x = 440; x < w - 60; x += 300 + rnd() * 140) {
       const k = Math.floor(rnd() * 4);
-      if (k === 0) { R(g, '#8a8e94', x, 126, 22, 30); R(g, '#6a6e74', x + 2, 128, 18, 26); R(g, '#e0c020', x + 7, 132, 8, 6); R(g, '#5a5e64', x + 10, 60, 2, 66); } // electrical panel, conduit up
-      else if (k === 1) { R(g, '#c02020', x, 140, 6, 16); R(g, '#1a1a1a', x + 1, 137, 4, 3); R(g, '#c02020', x - 4, 120, 14, 14); Y.signText(g, 'FIRE', x - 4, 120, 14, 14, { face: 'small', col: '#ffffff' }); }
-      else if (k === 2) { R(g, '#1a3a1a', x, 74, 26, 10); Y.signText(g, 'EXIT', x, 74, 26, 10, { face: 'mono', col: '#60ff80' }); glow(g, x + 13, 79, 20, 'rgba(80,255,120,0.25)'); }
-      else { R(g, '#f4f0e0', x, 124, 40, 26); R(g, '#c02020', x, 124, 40, 7); Y.signText(g, 'SAFETY FIRST', x, 124, 40, 7, { face: 'small', col: '#ffffff' }); Y.signText(g, 'DAYS SINCE LAST DROP: 0', x, 132, 40, 16, { face: 'small', col: '#1a1a1a' }); }
+      if (k === 0) { R(g, '#8a8e94', x, 126, 22, 30); R(g, '#6a6e74', x + 2, 128, 18, 26); R(g, '#e0c020', x + 7, 132, 8, 6); R(g, '#5a5e64', x + 10, 90, 2, 36); R(g, '#6a6e74', x + 7, 86, 8, 5); } // electrical panel, conduit to a junction box (under the stencils)
+      else if (k === 1) { R(g, '#c02020', x, 140, 6, 16); R(g, '#1a1a1a', x + 1, 137, 4, 3); R(g, '#c02020', x - 7, 124, 20, 10); Y.signText(g, 'FIRE', x - 7, 124, 20, 10, { face: 'small', col: '#ffffff' }); }
+      else if (k === 2) { R(g, '#1a3a1a', x, 90, 26, 10); Y.signText(g, 'EXIT', x, 90, 26, 10, { face: 'mono', col: '#60ff80' }); glow(g, x + 13, 95, 20, 'rgba(80,255,120,0.25)'); } // below the stencils and the high windows
+      else { R(g, '#5a5e64', x - 1, 121, 54, 31); R(g, '#f4f0e0', x, 122, 52, 29); R(g, '#c02020', x, 122, 52, 9); Y.signText(g, 'SAFETY FIRST', x, 122, 52, 9, { face: 'small', col: '#ffffff' }); Y.signText(g, 'DAYS SINCE', x, 133, 52, 8, { face: 'small', col: '#1a1a1a' }); Y.signText(g, 'LAST DROP: 0', x, 141, 52, 8, { face: 'small', col: '#1a1a1a' }); }
     }
     // high windows in the back wall, light leaking in
     for (let x = 260; x < w; x += 520) { R(g, '#6a6e74', x - 2, 64, 84, 22); R(g, '#e8f0f8', x, 66, 80, 18); for (let k = 0; k < 80; k += 10) R(g, '#8a8e96', x + k, 66, 1, 18); R(g, '#8a8e96', x, 75, 80, 1); }
@@ -82,7 +86,7 @@
     for (const y of beams) { R(g, ORANGE_D, x, y, w, 4); R(g, ORANGE, x, y, w, 3); R(g, '#ffb050', x, y, w, 1); }
     R(g, '#e0c020', x - 1, BASE_Y - 14, 6, 12); R(g, '#e0c020', x + w - 5, BASE_Y - 14, 6, 12); // post protectors
   }
-  function tag(g, x, y, txt, col) { R(g, '#1a1a1a', x - 1, y - 1, 16, 8); R(g, col || '#f4f0e0', x, y, 14, 6); Y.signText(g, txt, x, y, 14, 6, { face: 'small', col: '#c01818', pad: 0, padY: 0 }); }
+  function tag(g, x, y, txt, col) { const w = Math.max(15, Y.signMeasure(txt, 'small').w + 4); R(g, '#1a1a1a', x - 1, y - 1, w + 2, 9); R(g, col || '#f4f0e0', x, y, w, 7); Y.signText(g, txt, x, y, w, 7, { face: 'small', col: '#c01818', pad: 2, padY: 1 }); }
   function doorFace(g, rnd, x, y, w, h, kind) {
     const col = kind === 'wood' ? WOODS[Math.floor(rnd() * WOODS.length)] : PAINTS[Math.floor(rnd() * PAINTS.length)];
     R(g, '#1a1410', x - 1, y - 1, w + 2, h + 1); R(g, col, x, y, w, h);
@@ -234,8 +238,9 @@
     // checkout counter + register
     R(g, '#3a2a1a', x0 + 40, 134, 170, 36); R(g, '#8a6a4a', x0 + 40, 132, 170, 4); for (let k = 0; k < 170; k += 34) R(g, '#2a1a10', x0 + 40 + k, 136, 1, 34);
     R(g, '#2a2a30', x0 + 70, 118, 26, 14); R(g, '#40e060', x0 + 73, 120, 12, 4); R(g, '#c8ccd2', x0 + 96, 124, 12, 8);
-    R(g, '#f4f0e0', x0 + 140, 104, 60, 14); Y.signText(g, 'ALL SALES FINAL', x0 + 140, 104, 60, 14, { face: 'small', col: '#c01818' });
-    R(g, '#c02020', x0 + 214, 96, 44, 18); Y.signText(g, 'CHECK OUT', x0 + 214, 96, 44, 18, { face: 'bold', col: '#ffffff', pad: 3 });
+    // CHECK OUT hangs from the trusses over the register, clear of the banner; the house rule is a card on the counter
+    hangSign(g, x0 + 52, 42, 72, 16, 'CHECK OUT', { face: 'bold', col: '#ffffff', bg: '#c02020', max: 7 });
+    R(g, '#1a1a1a', x0 + 129, 141, 66, 11); R(g, '#f4f0e0', x0 + 130, 142, 64, 9); Y.signText(g, 'ALL SALES FINAL', x0 + 130, 142, 64, 9, { face: 'small', col: '#c01818' });
     // flatbed carts
     for (const cx of [x0 + 250, x0 + 290]) { R(g, '#2a5aa8', cx, 150, 34, 4); R(g, '#2a5aa8', cx + 30, 126, 3, 28); R(g, '#1a1a1a', cx + 2, 154, 6, 6); R(g, '#1a1a1a', cx + 24, 154, 6, 6); }
   }
@@ -270,7 +275,7 @@
   function plumbingAisle(g, rnd, x0, x1) {
     const COLS = ['#f4f4f0', '#f4f4f0', '#e8b0c0', '#9aa858', '#a8c8e0', '#e8d8a8', '#f4f4f0'];
     rack(g, rnd, x0, 260, (lv, sx, sy, sw, sh) => {
-      if (lv === 3) { tub(g, sx + 6, sy + sh, '#f0ece4'); tub(g, sx + 60, sy + sh, '#e8b0c0'); sink(g, sx + 120, sy + sh); sink(g, sx + 150, sy + sh); sink(g, sx + 180, sy + sh); tag(g, sx + 24, sy + sh - 22, '$75'); return; }
+      if (lv === 3) { tub(g, sx + 6, sy + sh, '#f0ece4'); tub(g, sx + 60, sy + sh, '#e8b0c0'); sink(g, sx + 120, sy + sh); sink(g, sx + 150, sy + sh); sink(g, sx + 180, sy + sh); tag(g, sx + 24, sy + sh - 15, '$75'); return; }
       for (let xx = sx + 2; xx < sx + sw - 16; xx += 20) toilet(g, xx, sy + sh, COLS[Math.floor(rnd() * COLS.length)]);
       tag(g, sx + 8, sy + 2, '$15');
     });
@@ -296,7 +301,7 @@
   }
   function lightingAisle(g, rnd, x0, x1) {
     rack(g, rnd, x0, 180, (lv, sx, sy, sw, sh) => {
-      if (lv === 3) { for (let k = 0; k < 6; k++) { R(g, '#a8885a', sx + 4 + k * 28, sy + sh - 18, 22, 18); R(g, '#c8a878', sx + 4 + k * 28, sy + sh - 18, 22, 2); R(g, '#6a5034', sx + 8 + k * 28, sy + sh - 12, 14, 4); } Y.signText(g, 'FIXTURES', sx + 4, sy + sh - 16, 50, 6, { face: 'small', col: '#3a2a1a' }); return; }
+      if (lv === 3) { for (let k = 0; k < 6; k++) { R(g, '#a8885a', sx + 4 + k * 28, sy + sh - 18, 22, 18); R(g, '#c8a878', sx + 4 + k * 28, sy + sh - 18, 22, 2); R(g, '#6a5034', sx + 8 + k * 28, sy + sh - 12, 14, 4); } R(g, '#3a2a1a', sx + 7, sy + sh - 17, 40, 9); R(g, '#f4f0e0', sx + 8, sy + sh - 16, 38, 7); Y.signText(g, 'FIXTURES', sx + 8, sy + sh - 16, 38, 7, { face: 'small', col: '#3a2a1a' }); return; }
       if (lv === 1) { for (let xx = sx + 18; xx < sx + sw - 20; xx += 54) pendant(g, rnd, xx, sy + sh - 10, 'fan'); R(g, '#2a2a2a', sx, sy, sw, 0); return; }
       for (let xx = sx + 8; xx < sx + sw - 4; xx += 16) lampShade(g, xx, sy + sh, ['#f0e0c0', '#e0c080', '#c8e0d0', '#f0c0c0', '#e8e8e8'][Math.floor(rnd() * 5)]);
     });
@@ -309,7 +314,7 @@
     const KINDS = ['crystal', 'drum', 'globe', 'tiffany', 'wheel', 'globe', 'crystal'];
     for (let k = 0; k < 7; k++) pendant(g, rnd, wx + 20 + k * 56, 52 + (k % 3) * 10, KINDS[k]);
     for (const [fx, col] of [[wx + 30, '#f0e0c0'], [wx + 160, '#e0c080'], [wx + 300, '#c8e0d0']]) floorLamp(g, fx, col);
-    R(g, '#c8a878', wx + 200, BASE_Y - 14, 30, 14); R(g, '#a8885a', wx + 200, BASE_Y - 14, 30, 2); Y.signText(g, 'BULBS 25c', wx + 200, BASE_Y - 12, 30, 10, { face: 'small', col: '#3a2a1a' });
+    R(g, '#c8a878', wx + 196, BASE_Y - 14, 40, 14); R(g, '#a8885a', wx + 196, BASE_Y - 14, 40, 2); Y.signText(g, 'BULBS $1', wx + 196, BASE_Y - 12, 40, 10, { face: 'small', col: '#3a2a1a' });
     hangSign(g, x0 + 40, 36, 96, 18, 'Lighting', { face: 'italic', col: '#ffe060', bg: '#1a1a1a', lower: true, max: 13 });
   }
   function lumberAisle(g, rnd, x0, x1) {
@@ -318,7 +323,7 @@
       R(g, BLUE_D, x + 140, 58, 8, BASE_Y - 58); R(g, BLUE, x + 140, 58, 6, BASE_Y - 58);
       for (const y of [86, 116, 146]) { R(g, ORANGE_D, x, y, 288, 4); R(g, ORANGE, x, y, 288, 3); boards(g, rnd, x + 4, y - 22, 280, 22); }
       boards(g, rnd, x + 4, BASE_Y - 22, 280, 22);
-      tag(g, x + 30, 92, '2X4'); tag(g, x + 200, 122, 'TRIM');
+      tag(g, x + 60, 92, '2X4'); tag(g, x + 240, 122, 'TRIM'); // clear of the moulding bins and the ramp sign's pole
     }
     // bins of trim moulding standing up
     for (let k = 0; k < 4; k++) { const bx = x0 + 30 + k * 150; for (let j = 0; j < 12; j++) R(g, WOODS[(j + k) % 6], bx + j * 2, BASE_Y - 60 - (j * 7) % 14, 2, 60 + (j * 7) % 14); R(g, '#3a3a3a', bx - 2, BASE_Y - 16, 28, 16); }

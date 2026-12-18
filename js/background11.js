@@ -162,10 +162,11 @@
     for (let k = 0; k < len * 0.6; k++) R(g, rnd() < 0.5 ? '#4a7a2e' : '#6a9a3a', x + 2 + rnd() * len * 0.6, y - 13 + rnd() * 3, 2, 2);
   }
   function blaze(g, x, y, col) { R(g, '#1a1a1a', x - 1, y - 1, 6, 10); R(g, col, x, y, 4, 8); }
-  function trailSign(g, x, y, lines, face) { // routed wooden sign on a post
-    R(g, '#4a3420', x + 20, y, 4, BASE_Y - y + 4); R(g, '#6a4a2a', x + 22, y, 1, BASE_Y - y);
-    R(g, '#3a2414', x - 1, y - 1, 46, 8 + lines.length * 11); R(g, '#8a6038', x, y, 44, 6 + lines.length * 11); R(g, '#a07040', x, y, 44, 1);
-    lines.forEach((t, i) => Y.signText(g, t, x, y + 2 + i * 11, 44, 11, { face: face || 'serif', col: '#f0e0b0', lower: true, max: 9 }));
+  function trailSign(g, x, y, lines, face, w) { // routed wooden sign on a post
+    w = w || 44; const px = x + (w >> 1) - 2;
+    R(g, '#4a3420', px, y, 4, BASE_Y - y + 4); R(g, '#6a4a2a', px + 2, y, 1, BASE_Y - y);
+    R(g, '#3a2414', x - 1, y - 1, w + 2, 8 + lines.length * 11); R(g, '#8a6038', x, y, w, 6 + lines.length * 11); R(g, '#a07040', x, y, w, 1);
+    lines.forEach((t, i) => Y.signText(g, t, x, y + 2 + i * 11, w, 11, { face: face || 'serif', col: '#f0e0b0', lower: true, max: 9 }));
   }
   function stoneSteps(g, rnd, x, y, n, dx) { // WPA steps climbing the hillside behind
     const dir = Math.sign(dx), x1 = x + (n - 1) * dx + (dir > 0 ? 26 : 0), xs = dir > 0 ? x - 30 : x + 56, top = y - (n - 1) * 8;
@@ -195,7 +196,7 @@
     }
   }
   function birdBox(g, x) { R(g, '#4a3a2a', x + 4, BASE_Y - 46, 2, 46); R(g, '#8a6a44', x, BASE_Y - 58, 10, 12); poly(g, '#5a4632', [x - 2, BASE_Y - 58, x + 12, BASE_Y - 58, x + 5, BASE_Y - 63]); R(g, '#1a1410', x + 4, BASE_Y - 54, 2, 2); }
-  function dogStation(g, x) { R(g, '#2a3a2a', x + 4, BASE_Y - 40, 2, 40); R(g, '#2a6a3a', x, BASE_Y - 46, 12, 14); Y.signText(g, 'BAGS', x, BASE_Y - 45, 12, 6, { face: 'small', col: '#e8f0e0' }); R(g, '#1a2a1a', x + 2, BASE_Y - 37, 8, 3); R(g, '#3a3a3a', x - 2, BASE_Y - 16, 16, 16); R(g, '#4a4a4a', x - 2, BASE_Y - 16, 16, 2); }
+  function dogStation(g, x) { R(g, '#2a3a2a', x + 4, BASE_Y - 40, 2, 40); R(g, '#2a6a3a', x, BASE_Y - 46, 12, 14); R(g, '#1e4a2a', x - 4, BASE_Y - 56, 20, 10); R(g, '#2a6a3a', x - 3, BASE_Y - 55, 18, 8); Y.signText(g, 'BAGS', x - 4, BASE_Y - 56, 20, 10, { face: 'small', col: '#e8f0e0' }); R(g, '#1a2a1a', x + 2, BASE_Y - 37, 8, 3); R(g, '#3a3a3a', x - 2, BASE_Y - 16, 16, 16); R(g, '#4a4a4a', x - 2, BASE_Y - 16, 16, 2); }
 
   function natureCenter(g, rnd, x) { // timber-and-glass nature center with a planted roof
     R(g, '#6a4a2a', x, 82, 250, BASE_Y - 82); for (let k = 0; k < 250; k += 6) { R(g, '#5a3c20', x + k, 82, 2, BASE_Y - 82); R(g, '#7a5832', x + k + 2, 82, 1, BASE_Y - 82); }
@@ -264,7 +265,7 @@
     R(g, '#6e6858', x - 4, deck - 12, w + 8, 12); stoneTex(g, rnd, x - 4, deck - 12, w + 8, 10, '#8a8270'); R(g, '#a8a08a', x - 6, deck - 14, w + 12, 3); R(g, '#5a5648', x - 6, deck - 11, w + 12, 1);
     for (let k = 0; k < w * 0.8; k++) { const ix = x + rnd() * w; R(g, rnd() < 0.5 ? '#2e5a22' : '#4a7e30', ix, deck - 10 + rnd() * (rnd() < 0.7 ? 14 : 40), 2, 2); }
     R(g, '#5a5648', x - 6, deck - 2, 4, base - deck + 2); R(g, '#5a5648', x + w + 2, deck - 2, 4, base - deck + 2);
-    R(g, '#3a2a1a', cxm - 18, deck + 4, 36, 10); Y.signText(g, 'W.P.A. 1936', cxm - 18, deck + 4, 36, 10, { face: 'serif', col: '#e8dcb0' });
+    R(g, '#2a1e12', cxm - 33, deck + 3, 66, 12); R(g, '#3a2a1a', cxm - 32, deck + 4, 64, 10); Y.signText(g, 'W.P.A. 1936', cxm - 32, deck + 4, 64, 10, { face: 'serif', col: '#e8dcb0' });
     // a hiker and her dog crossing up top
     R(g, '#2a3a5a', cxm + 30, deck - 30, 6, 10); R(g, '#c88a60', cxm + 31, deck - 36, 4, 5); R(g, '#7a2a2a', cxm + 29, deck - 28, 3, 6); R(g, '#3a3a3a', cxm + 30, deck - 20, 2, 8); R(g, '#3a3a3a', cxm + 34, deck - 20, 2, 8);
     R(g, '#c89a50', cxm + 40, deck - 22, 9, 4); R(g, '#c89a50', cxm + 47, deck - 25, 3, 4); R(g, '#c89a50', cxm + 40, deck - 18, 1, 4); R(g, '#c89a50', cxm + 47, deck - 18, 1, 4);
@@ -380,7 +381,7 @@
     for (const [x, tw] of [[S.clearing + 330, 40], [S.camp + 560, 30], [S.camp + 760, 24]]) { trunk(g, rnd, x, tw, 'oak'); for (let k = 0; k < 9; k++) foliage(g, rnd, x + tw / 2 + (rnd() - 0.5) * 130, 6 + rnd() * 46, 16 + rnd() * 12, OAKP); }
     natureCenter(g, rnd, 0);
     // the trail into the woods
-    trailSign(g, S.woods + 40, 118, ['Fern Hollow', 'Trail'], 'serif');
+    trailSign(g, S.woods + 26, 118, ['Fern Hollow', 'Trail'], 'serif', 74);
     blaze(g, S.woods + 186, 110, '#e0c020'); blaze(g, S.woods + 520, 104, '#e0c020'); blaze(g, S.woods + 860, 112, '#2a6ac0');
     rhodo(g, rnd, S.woods + 220, BASE_Y, 120, ['#f0c8d8', '#e8a0c0']); rhodo(g, rnd, S.woods + 600, BASE_Y, 90, ['#f8f0f0', '#e8c8d8']);
     boulder(g, rnd, S.woods + 380, BASE_Y + 2, 40, 18); fallenLog(g, rnd, S.woods + 700, BASE_Y, 90);

@@ -18,7 +18,7 @@ fs.mkdirSync(outDir, { recursive: true });
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 480, height: 270 } });
   const errs = [];
-  p.on('pageerror', (e) => errs.push(e.message));
+  p.on('pageerror', (e) => errs.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
   await p.goto('file://' + path.resolve(__dirname, '../index.html'));
   await p.waitForTimeout(400);
   const n = await p.evaluate(() => Y.STAGE_LIST().length);
@@ -42,7 +42,7 @@ fs.mkdirSync(outDir, { recursive: true });
       const crops = new Map(stat.map((a) => [a, crop(a.cv, a)]));
       // 2) per-frame signs: walk the camera, draw a frame, crop from the screen
       const g = Y.game; g.warpTo(si, -1, true);
-      g.enemies.length = 0; g.items.length = 0; g.props.length = 0; g.player.x = -999; g.drawHUD = () => {}; g.bannerT = 0;
+      g.enemies.length = 0; g.items.length = 0; g.props.length = 0; g.player.x = -999; g.drawHUD = () => {}; g.bannerT = 0; if (!g._u0) { g._u0 = g.update; g.update = function () { this.frame = (this.frame || 0) + 1; }; }
       const seen = new Set(), len = S.length || 3000;
       const screen = document.querySelector('canvas');
       for (let x = 0; x < len; x += 240) {

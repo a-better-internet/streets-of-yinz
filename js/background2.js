@@ -104,9 +104,13 @@
 
   // ---------------------------------------------------------------- mid: brick warehouses with ghost signs
   function ghost(g, x, y, txt, col, bw) {
-    const w = Math.min(bw || 999, Y.textWidth(txt, 1) + 8);
-    g.globalAlpha = 0.5; R(g, '#e8e0c8', x - 2, y - 2, w, 11); g.globalAlpha = 0.75;
-    Y.signText(g, txt, x - 2, y - 2, w, 11, { face: Y.faceFor(txt, ['black', 'serif', 'tall', 'sans']), col: col || '#6a3a2a', max: 9, pad: 3 }); g.globalAlpha = 1;
+    let face = Y.faceFor(txt, ['black', 'serif', 'sans', 'condensed']);
+    if (Y.signMeasure(txt, face).w + 8 > bw) face = 'condensed';
+    const w = Y.signMeasure(txt, face).w + 8;
+    if (w > bw) return false; // too long for this wall: leave it bare
+    g.globalAlpha = 0.85; R(g, '#d8ccb0', x - 2, y - 2, w, 11); g.globalAlpha = 0.8;
+    Y.signText(g, txt, x - 2, y - 2, w, 11, { face, col: col || '#6a3a2a', max: 7, pad: 4, wrap: false }); g.globalAlpha = 1;
+    return true;
   }
   // a twin-towered brick church among the warehouses
   function church(g, rnd, x) {
@@ -144,7 +148,7 @@
         R(g, Y.shade(col, 0.55), xx + 3.5, yy, 1, 10);
         if (!lit) { g.globalAlpha = 0.25; poly(g, '#d8e8ff', [xx + 4, yy, xx + 8, yy, xx + 2, yy + 10, xx, yy + 10]); g.globalAlpha = 1; }
       }
-      if (rnd() < 0.55) ghost(g, x + 8, top + 14 + rnd() * 20, signs[si++ % signs.length], null, bw - 12);
+      if (rnd() < 0.55) { const gy = Math.round(top + 14 + rnd() * 20); if (ghost(g, x + 8, gy, signs[si % signs.length], null, Math.min(bw - 12, w - x - 14, x + 8 < 912 && x + bw > 806 ? 806 - x - 12 : 999))) si++; } // the church (820) stands in front
       if (rnd() < 0.3) { // water tower
         const tx = x + bw * 0.6;
         R(g, '#5a4030', tx, top - 22, 16, 16); poly(g, '#4a3428', [tx - 2, top - 22, tx + 18, top - 22, tx + 8, top - 30]);
@@ -304,7 +308,7 @@
     R(g, Y.shade(c1, 0.8), x + 6, top - 9, w - 12, 1);
     R(g, c2, x - 2, top, w + 4, 9); R(g, Y.shade(c2, 0.7), x - 2, top + 8, w + 4, 1);
     for (let i = 0; i < w + 4; i += 6) poly(g, c2, [x - 2 + i, top + 9, x + 4 + i, top + 9, x + 1 + i, top + 11]);
-    if (o.sign) Y.signText(g, o.sign, x - 1, top + 1, w + 2, 7, { face: o.font || 'pixel', col: o.signFg || c1, pad: 2, padY: 0 });
+    if (o.sign) Y.signText(g, o.sign, x + 4, top - 9, w - 8, 9, { face: o.font || 'pixel', col: o.signFg || c2, pad: 1, padY: 1 });
     // table
     R(g, '#6a4a2a', x + 4, BASE_Y - 4, w - 8, 3); R(g, '#4a3420', x + 6, BASE_Y - 1, 2, 10); R(g, '#4a3420', x + w - 8, BASE_Y - 1, 2, 10);
     R(g, o.cloth || '#2a4a8a', x + 4, BASE_Y - 1, w - 8, 6);
@@ -397,7 +401,7 @@
         Y.signText(g, t, sx, sy, sw, 16, { face: o.font || Y.faceFor(t, ['serif', 'black', 'sans', 'mono']), col: o.signFg || '#8a2a1a', max: 11, pad: 4 });
       }
     }
-    if (o.ghost) { const gx = x0 + bay * 2 + 14, gw = bay * 2 - 28; g.globalAlpha = 0.18; R(g, '#e8dcc0', gx, top + 49, gw, 18); g.globalAlpha = 0.4; Y.signText(g, o.ghost, gx, top + 50, gw, 16, { face: 'black', col: '#f4ecd8', max: 12 }); g.globalAlpha = 1; }
+    if (o.ghost) { const gx = x0 + bay * 2 + 14, gw = bay * 2 - 28; g.globalAlpha = 0.25; R(g, '#e8dcc0', gx, top + 49, gw, 18); g.globalAlpha = 0.55; Y.signText(g, o.ghost, gx, top + 50, gw, 16, { face: 'black', col: '#f4ecd8', max: 12 }); g.globalAlpha = 1; }
     // loading dock: canopy on brackets, roll-up doors, numbered plates
     const dockTop = 138;
     R(g, '#3a3436', x0, 112, x1 - x0, 4); // canopy
@@ -420,8 +424,10 @@
         R(g, '#5a6068', xx + 15, dockTop - 3, 6, 2); // handle
         if (rnd() < 0.15) graffiti(g, rnd, xx + 6, 126, 20);
       }
-      R(g, '#1a1a1a', xx + 11, 119, 14, 6);
-      Y.signText(g, String(num), xx + 11, 119, 14, 6, { face: 'small', col: '#f0e8d0', pad: 1, padY: 0 });
+      if (!(o.hide || []).some(([a, b]) => xx + 25 > a && xx + 11 < b)) { // plates behind parked trucks are left off
+        R(g, '#1a1a1a', xx + 11, 119, 14, 7);
+        Y.signText(g, String(num), xx + 11, 119, 14, 7, { face: 'small', col: '#f0e8d0', pad: 1, padY: 1 });
+      }
     }
     // dock platform
     R(g, '#6a6264', x0, dockTop, x1 - x0, BASE_Y - dockTop);
@@ -489,7 +495,7 @@
     const A = [
       [0, 150, { color: '#8a4a3a', sign: 'MACARONI CO. ITALIAN GROCERS', font: 'serif', signBg: '#1a5a2a', awning: ['#1a5a2a', '#f0ece0'], display: DISPLAY.salami, top: 12, win: 'seg', cornice: 'parapet', date: '1904' }],
       [150, 140, { color: '#6a7a8a', brick: false, sign: "SAMMY'S FISH MARKET", font: 'black', signBg: '#1a3a7a', front: 'open', display: DISPLAY.fishOpen, win: 'grid', cornice: 'bracket', blade: 'FISH', bladeBg: '#1a3a7a' }],
-      [290, 130, { color: '#7a4a34', sign: 'STRIP COFFEE ROASTERS', font: 'italic', signBg: '#3a2418', awning: ['#3a2418', '#c8a070'], display: DISPLAY.coffee, top: 36, win: 'arch', cornice: 'corbel', hand: 'FRESH ROAST' }],
+      [290, 130, { color: '#7a4a34', sign: 'STRIP COFFEE ROASTERS', font: 'italic', signBg: '#3a2418', awning: ['#3a2418', '#c8a070'], display: DISPLAY.coffee, top: 36, win: 'arch', cornice: 'corbel' }],
       [420, 150, { color: '#9a5a44', sign: 'PIEROGI HAUS', font: 'tall', signBg: '#e8e0d0', signFg: '#a01818', awning: ['#a01818', '#f0ece0'], display: DISPLAY.bakery, top: 4, win: 'pair', cornice: 'pediment' }],
       [570, 130, { color: '#a8603a', sign: 'BLACK N GOLD OUTLET', font: 'black', signBg: '#141414', signFg: '#ffb612', awning: ['#ffb612', '#141414'], display: DISPLAY.jerseys, win: 'grid', cornice: 'parapet', date: '1921', iron: true }],
       [700, 160, { color: '#7a3a2e', sign: 'GOLDEN DRAGON MARKET', font: 'serif', signBg: '#a01818', signFg: '#ffd040', awning: ['#a01818', '#ffd040'], display: DISPLAY.asian, top: 20, win: 'seg', cornice: 'bracket' }],
@@ -511,11 +517,11 @@
     for (let i = 0; i < 6; i++) { const lx = 712 + i * 24; R(g, '#1a1a1a', lx + 2, 113, 1, 4); g.fillStyle = '#e02020'; g.beginPath(); g.ellipse(lx + 2.5, 121, 4, 5, 0, 0, 7); g.fill(); R(g, '#ffd040', lx + 1, 116, 3, 1); R(g, '#ffd040', lx + 1, 126, 3, 1); glow(g, lx + 2, 121, 10, 'rgba(255,80,40,0.35)'); }
     crossStreet(g, rnd, 1960, 80, '18TH ST');
     // ---- C: wholesale warehouses
-    warehouse(g, rnd, 2040, 2760, { color: '#8a4a3a', sign: ['WHOLESALE PRODUCE', 'FRUIT AUCTION'], top: 22, num: 1, ghost: 'BANANAS - CITRUS - MELONS' });
-    warehouse(g, rnd, 2760, 3420, { color: '#9a5a44', sign: ['BUTCHER & SONS', 'MEATS - POULTRY'], signBg: '#f4f4f0', signFg: '#a01818', top: 40, num: 14 });
+    warehouse(g, rnd, 2040, 2760, { color: '#8a4a3a', sign: ['WHOLESALE PRODUCE', 'FRUIT AUCTION'], top: 22, num: 1, ghost: 'BANANAS - CITRUS - MELONS', hide: [[2116, 2222], [2488, 2532]] });
+    warehouse(g, rnd, 2760, 3420, { color: '#9a5a44', sign: ['BUTCHER & SONS', 'MEATS - POULTRY'], signBg: '#f4f4f0', signFg: '#a01818', top: 40, num: 14, hide: [[2968, 3008], [3148, 3192]] });
     crossStreet(g, rnd, 3420, 80, '16TH ST');
     // ---- D: the produce terminal (boss arena)
-    warehouse(g, rnd, 3500, w, { color: '#9a4a36', sign: ['PRODUCE TERMINAL', 'STRIP MARKET HALL'], signBg: '#1a3a2a', signFg: '#f4e8c0', top: 46, num: 1 });
+    warehouse(g, rnd, 3500, w, { color: '#9a4a36', sign: ['PRODUCE TERMINAL', 'STRIP MARKET HALL'], signBg: '#1a3a2a', signFg: '#f4e8c0', top: 46, num: 1, hide: [[3968, 4012]] });
     // rooftop flagpoles on the terminal
     for (let x = 3560; x < w; x += 260) { R(g, '#d8d8d8', x, 0, 1, 46); poly(g, x % 520 < 260 ? '#ffb612' : '#1a3a8a', [x + 1, 2, x + 15, 5, x + 1, 9]); }
     // terminal clock tower
@@ -562,18 +568,18 @@
     const lamps = [150, 420, 700, 1220, 1500, 1810];
     lamps.forEach((x) => lampPost(g, x));
     // vendor tents in front of the shops
-    tent(g, rnd, 40, 76, { sign: '3 FER $20', c1: '#ffb612', c2: '#141414', signFg: '#ffb612', cloth: '#141414', goods: GOODS.jerseys });
-    tent(g, rnd, 300, 70, { sign: 'FARM FRESH', c1: '#f4f4f0', c2: '#2a6a3a', cloth: '#2a6a3a', goods: GOODS.produce });
-    tent(g, rnd, 600, 62, { sign: 'FLOWERS', font: 'small', c1: '#f4f4f0', c2: '#c04080', cloth: '#5a2a5a', goods: GOODS.flowers });
-    tent(g, rnd, 1130, 70, { sign: "YINZ T'S", c1: '#e8e8e8', c2: '#2a4a8a', cloth: '#2a4a8a', goods: GOODS.shirts });
-    tent(g, rnd, 1410, 64, { sign: 'CANNOLI', c1: '#f4f4f0', c2: '#2a8a3a', cloth: '#c02020', goods: GOODS.cannoli });
-    tent(g, rnd, 1700, 76, { sign: 'PRODUCE', c1: '#f0e0a0', c2: '#a04010', cloth: '#6a4a2a', goods: GOODS.produce });
+    tent(g, rnd, 40, 76, { sign: '3 FER $20', font: 'black', c1: '#ffb612', c2: '#141414', cloth: '#141414', goods: GOODS.jerseys });
+    tent(g, rnd, 300, 70, { sign: 'FARM FRESH', font: 'sans', c1: '#f4f4f0', c2: '#2a6a3a', cloth: '#2a6a3a', goods: GOODS.produce });
+    tent(g, rnd, 600, 62, { sign: 'FLOWERS', font: 'italic', c1: '#f4f4f0', c2: '#c04080', cloth: '#5a2a5a', goods: GOODS.flowers });
+    tent(g, rnd, 1130, 70, { sign: "YINZ T'S", font: 'bold', c1: '#e8e8e8', c2: '#2a4a8a', cloth: '#2a4a8a', goods: GOODS.shirts });
+    tent(g, rnd, 1410, 64, { sign: 'CANNOLI', font: 'serif', c1: '#f4f4f0', c2: '#2a8a3a', signFg: '#c02020', cloth: '#c02020', goods: GOODS.cannoli });
+    tent(g, rnd, 1700, 76, { sign: 'PRODUCE', font: 'condensed', c1: '#f0e0a0', c2: '#a04010', cloth: '#6a4a2a', goods: GOODS.produce });
     // crates of produce out front, chalkboards, bunting between the lamps, Saturday shoppers
-    for (const x of [252, 530, 985 - 30, 1310, 1600, 1890]) crates(g, rnd, x);
-    chalk(g, 278, ['ESPRESSO', '$3']); chalk(g, 548, ['3 FER', '$20']); chalk(g, 1036 - 60, ['FRESH', 'BREAD']); chalk(g, 1688, ['PARK', '$10']);
+    for (const x of [232, 530, 985 - 30, 1310, 1600, 1890]) crates(g, rnd, x);
+    chalk(g, 266, ['LATTE', '$3']); chalk(g, 562, ['3 FER', '$20']); chalk(g, 921, ['FRESH', 'BREAD']); chalk(g, 1662, ['PARK', '$10']);
     for (let i = 0; i + 1 < lamps.length; i++) if (lamps[i + 1] - lamps[i] < 300) bunting(g, lamps[i] + 1, lamps[i + 1] + 1, 63, ['#ffb612', '#141414', '#f4f4f0'], 9);
     baseShadow(g, 0, w);
-    for (const x of [30, 64, 96, 210, 330, 372, 470, 640, 668, 760, 905, 1120, 1176, 1265, 1455, 1488, 1560, 1735, 1780, 1860])
+    for (const x of [30, 64, 96, 210, 330, 372, 470, 640, 668, 760, 850, 1120, 1176, 1265, 1455, 1488, 1560, 1735, 1780, 1860])
       shopper(g, rnd, x, BASE_Y + 4 + Math.floor(rnd() * 3), { fade: 0.88 });
     foodTruck(g, 2120);
     truckRear(g, 2490, '#e8e4dc'); truckRear(g, 3150, '#c8d8e8'); truckRear(g, 3970, '#f0e0c0');
@@ -581,15 +587,15 @@
     forklift(g, 2980);
     handTruck(g, 2660); handTruck(g, 3330); handTruck(g, 4420);
     for (let x = 3600; x < w - 40; x += 180 + rnd() * 80) if (Math.abs(x - 3990) > 40) pallets(g, rnd, x);
-    for (const x of [2200, 2900, 3700, 4600]) shopper(g, rnd, x, BASE_Y + 3, { fade: 0.85, coats: ['#3a5a8a', '#8a6a3a', '#5a5a5a', '#2a4a2a'], bags: false }); // dock hands
+    for (const x of [2232, 2900, 3700, 4600]) shopper(g, rnd, x, BASE_Y + 3, { fade: 0.85, coats: ['#3a5a8a', '#8a6a3a', '#5a5a5a', '#2a4a2a'], bags: false }); // dock hands
     return c;
   }
   // sidewalk chalkboard (A-frame), two short lines
   function chalk(g, x, lines) {
-    poly(g, '#5a3a20', [x, BASE_Y + 8, x + 3, BASE_Y - 12, x + 19, BASE_Y - 12, x + 22, BASE_Y + 8]);
-    R(g, '#2a3028', x + 3, BASE_Y - 10, 16, 15);
-    Y.signText(g, lines[0], x + 3, BASE_Y - 9, 16, 7, { face: 'small', col: '#f4f4f0', pad: 1, padY: 0 });
-    Y.signText(g, lines[1], x + 3, BASE_Y - 2, 16, 7, { face: 'small', col: '#ffd060', pad: 1, padY: 0 });
+    poly(g, '#5a3a20', [x, BASE_Y + 8, x + 3, BASE_Y - 22, x + 29, BASE_Y - 22, x + 32, BASE_Y + 8]);
+    R(g, '#2a3028', x + 3, BASE_Y - 20, 26, 21);
+    Y.signText(g, lines[0], x + 3, BASE_Y - 20, 26, 10, { face: 'condensed', col: '#f4f4f0', pad: 1, padY: 1 });
+    Y.signText(g, lines[1], x + 3, BASE_Y - 10, 26, 10, { face: 'condensed', col: '#ffd060', pad: 1, padY: 1 });
   }
 
   // banners flutter, lanterns sway, coffee roaster steam

@@ -417,6 +417,7 @@
     for (let i = 0; i < panes; i++) {
       const px = x + 6 + i * pw;
       if (i === doorI) {
+        o.door = [px, pw]; // so extras (the pawn shop's grate) can leave the door clear
         R(g, '#1a1410', px + 2, gy + 1, pw - 4, gh + 5); // recessed entry
         R(g, '#3a2a1c', px + 5, gy + 3, pw - 10, gh + 3);
         R(g, lit ? Y.shade(lit, 0.75) : '#1a2236', px + 8, gy + 6, pw - 16, gh - 14);
@@ -456,7 +457,7 @@
     jerseys(g, x, y, w, h) { for (let i = 0; i < 2; i++) { R(g, '#141414', x + 4 + i * 14, y + 8, 10, 14); R(g, '#ffb612', x + 4 + i * 14, y + 14, 10, 2); } },
     xmas(g, x, y, w, h, rnd) { poly(g, '#1f6a3a', [x + w / 2, y + 4, x + w / 2 + 9, y + h - 6, x + w / 2 - 9, y + h - 6]); for (let i = 0; i < 6; i++) R(g, ['#ff3030', '#ffd040', '#40a0ff'][i % 3], x + w / 2 - 6 + rnd() * 12, y + 10 + rnd() * (h - 18), 2, 2); },
     tools(g, x, y, w, h) { R(g, '#888888', x + 4, y + 6, 2, h - 12); R(g, '#c83030', x + 10, y + 10, 8, 6); R(g, '#3060c0', x + 20, y + 14, 6, 10); },
-    neon(g, x, y, w, h) { Y.text(g, 'OPEN', x + w / 2, y + 6, '#ff4060', 1, 'center', null); glow(g, x + w / 2, y + 9, 16, 'rgba(255,60,90,0.6)'); },
+    neon(g, x, y, w, h) { Y.signText(g, 'OPEN', Math.round(x + w / 2 - 15), y + 5, 30, 9, { face: 'pixel', col: '#ff4060', pad: 3, padY: 1 }); glow(g, x + w / 2, y + 9, 16, 'rgba(255,60,90,0.6)'); },
     food(g, x, y, w, h) { R(g, '#e8d090', x + 4, y + h - 12, 14, 5); R(g, '#d06030', x + 4, y + h - 9, 14, 2); R(g, '#ffe070', x + 6, y + h - 14, 2, 3); R(g, '#ffe070', x + 10, y + h - 15, 2, 4); },
     cookies(g, x, y, w, h, rnd) { // the cookie table: tiered plates piled high
       for (let t = 0; t < 2; t++) { const ty = y + h - 6 - t * 12, tw = w - 8 - t * 10; R(g, '#f4f0e8', x + 4 + t * 5, ty, tw, 2);
@@ -493,7 +494,8 @@
     R(g, '#2a3038', x - 3, y0 - 3, 48, 4); R(g, '#f4f4fa', x - 3, y0 - 4, 48, 1);
     g.globalAlpha = 0.22; R(g, '#a8c8e8', x + 1, y0 + 1, 40, y1 - y0 - 6); g.globalAlpha = 1;
     R(g, '#141820', x + 28, y0 + 4, 12, 24); R(g, '#e8d8b0', x + 29, y0 + 5, 10, 22); // lit ad panel
-    Y.signText(g, 'HOT COCOA', x + 29, y0 + 8, 10, 14, { face: 'small', col: '#7a2a1a', pad: 0, padY: 0 });
+    R(g, '#7a2a1a', x + 31, y0 + 14, 6, 7); R(g, '#7a2a1a', x + 37, y0 + 15, 2, 1); R(g, '#7a2a1a', x + 38, y0 + 15, 1, 4); R(g, '#7a2a1a', x + 37, y0 + 18, 2, 1); R(g, '#e8d8b0', x + 32, y0 + 15, 4, 1); // a mug of cocoa, no words
+    R(g, '#b89a80', x + 32, y0 + 9, 1, 2); R(g, '#b89a80', x + 33, y0 + 7, 1, 2); R(g, '#b89a80', x + 35, y0 + 10, 1, 2); R(g, '#b89a80', x + 34, y0 + 8, 1, 2); R(g, '#c02020', x + 30, y0 + 23, 8, 2);
     glow(g, x + 34, y0 + 16, 16, 'rgba(255,230,180,0.4)');
     R(g, '#4a3a2a', x + 4, BASE_Y + 1, 20, 2); R(g, '#3a3a40', x + 6, BASE_Y + 3, 1, 5); R(g, '#3a3a40', x + 21, BASE_Y + 3, 1, 5);
     R(g, '#5a6068', x - 8, 70, 2, BASE_Y + 14 - 70); R(g, '#1a3a8a', x - 14, 72, 14, 12); Y.signText(g, 'BUS', x - 14, 72, 14, 12, { face: 'small', col: '#ffffff', pad: 1 });
@@ -550,7 +552,7 @@
   function construction(g, rnd, x0, x1) {
     // scaffolding over facades
     for (let x = x0; x < x1; x += 22) R(g, '#8a8e94', x, 24, 2, 94 - 24);
-    for (let x = x0; x < x1; x += 88) R(g, '#8a8e94', x, 94, 2, BASE_Y - 94);
+    for (const x of [x0, 1230, 1370, 1500, x1 - 2]) R(g, '#8a8e94', x, 94, 2, BASE_Y - 94); // lower posts at the party walls, clear of the shop signs
     for (let y = 30; y < 94; y += 26) { R(g, '#8a8e94', x0, y, x1 - x0, 2); R(g, '#7a5a30', x0, y - 3, x1 - x0, 3); R(g, '#f2f2f8', x0, y - 4, x1 - x0, 1); }
     R(g, '#5a4a3a', x0, 92, x1 - x0, 4); R(g, '#f2f2f8', x0, 91, x1 - x0, 1);
     for (let x = x0; x < x1 - 22; x += 44) { g.strokeStyle = 'rgba(138,142,148,0.8)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 30); g.lineTo(x + 22, 56); g.stroke(); }
@@ -559,14 +561,15 @@
     for (let x = x0 + 70; x < x1; x += 176) { R(g, '#ffe080', x, 58, 3, 2); glow(g, x + 1, 60, 18, 'rgba(255,220,140,0.45)'); }
     for (let x = x0 + 30; x < x1; x += 132) { R(g, '#ff7a10', x, 62, 4, 4); R(g, '#141414', x + 1, 63, 2, 2); } // amber blinkers
     signBoard(g, x0 + 60, 'ROAD WORK AHEAD', '#ff7a10', '#141414');
-    signBoard(g, x0 + 320, 'CONE ZONE SINCE 1972', '#ff7a10', '#141414');
-    signBoard(g, x0 + 600, 'DETOUR >', '#ff7a10', '#141414');
+    signBoard(g, x0 + 300, 'CONE ZONE SINCE 1972', '#ff7a10', '#141414'); // boards stand clear of the lamp posts
+    signBoard(g, x0 + 550, 'DETOUR >', '#ff7a10', '#141414');
   }
   function signBoard(g, x, t, bg, fg) {
     const w = Y.textWidth(t, 1) + 10;
-    R(g, '#3a3a3a', x + 4, 140, 2, 34); R(g, '#3a3a3a', x + w - 6, 140, 2, 34);
-    R(g, '#141414', x - 1, 129, w + 2, 15); R(g, bg, x, 130, w, 13); R(g, '#f4f4fa', x - 1, 128, w + 2, 1);
-    Y.signText(g, t, x, 130, w, 13, { face: 'pixel', col: fg, pad: 4 });
+    const y = 146; // low, below the door numbers on the glass
+    R(g, '#3a3a3a', x + 4, y + 10, 2, BASE_Y + 4 - y - 10); R(g, '#3a3a3a', x + w - 6, y + 10, 2, BASE_Y + 4 - y - 10);
+    R(g, '#141414', x - 1, y - 1, w + 2, 15); R(g, bg, x, y, w, 13); R(g, '#f4f4fa', x - 1, y - 2, w + 2, 1);
+    Y.signText(g, t, x, y, w, 13, { face: 'pixel', col: fg, pad: 4 });
   }
   function barrel(g, x, y) {
     for (let i = 0; i < 4; i++) R(g, i % 2 ? '#f4f4f4' : '#ff6a10', x - 6, y - 20 + i * 5, 12, 5);
@@ -699,8 +702,8 @@
     R(g, '#2a1810', x + 5, y0 + 10, w - 10, 16); R(g, '#f4c46a', x + 6, y0 + 11, w - 12, 14);
     for (let k = x + 8; k < x + w - 8; k += 6) R(g, ['#c02020', '#ffd040', '#2a6a3a', '#e8e0d0', '#8a5a2a'][Math.floor(rnd() * 5)], k, y0 + 19, 4, 4);
     R(g, Y.shade(wood, 1.2), x + 3, y0 + 25, w - 6, 3);
-    R(g, '#e8dcc0', x + 6, y0 + 1, w - 12, 8);
-    Y.signText(g, name, x + 6, y0 + 1, w - 12, 8, { face: 'small', col: '#5a2a10', pad: 1, padY: 1 });
+    R(g, '#e8dcc0', x + 4, y0 + 1, w - 8, 8);
+    Y.signText(g, name, x + 4, y0 + 1, w - 8, 8, { face: 'small', col: '#5a2a10', pad: 1, padY: 1 });
     for (let k = x - 3; k <= x + w + 3; k += 4) { const t = (k - x + 3) / (w + 6); R(g, ['#ff5050', '#ffd040', '#50d0ff', '#80ff80'][(k >> 2) % 4], k, y0 + 1 - 14 * (1 - Math.abs(t * 2 - 1)), 1, 1); }
     glow(g, x + w / 2, y0 + 18, 22, 'rgba(255,200,120,0.35)');
   }
@@ -708,7 +711,7 @@
   function litTree(g, rnd, x, y) {
     R(g, '#2a1e16', x - 1, y - 30, 3, 30);
     g.strokeStyle = '#2a1e16'; g.lineWidth = 1;
-    for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (rnd() - 0.5) * 2.2, l = 10 + rnd() * 12, sy = y - 22 - rnd() * 10;
+    for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (rnd() - 0.5) * 2.2, l = 8 + rnd() * 8, sy = y - 22 - rnd() * 10;
       g.beginPath(); g.moveTo(x, sy); g.lineTo(x + Math.cos(a) * l, sy + Math.sin(a) * l); g.stroke(); }
     for (let k = 0; k < 26; k++) { const px = x + (rnd() - 0.5) * 30, py = y - 26 - rnd() * 22; R(g, '#fff4c8', px, py, 1, 1); }
     glow(g, x, y - 38, 20, 'rgba(255,240,190,0.3)');
@@ -717,7 +720,7 @@
     // buildings across the square (further away = smaller): cornices, snow, little shops
     let x = x0;
     const fac = ['#8a3a2e', '#c8a070', '#5a6a8a', '#a8603a', '#7a2a3a', '#d8c8a0', '#4a6a5a'];
-    const shops = ['CHOWDER BAR', 'BOOKS', 'CAFE', 'TAVERN', 'CIGARS', 'GIFTS', 'BAKERY', 'NOODLES', 'TOYS', 'BAGELS'];
+    const shops = ['CHOWDER', 'BOOKS', 'CAFE', 'TAVERN', 'CIGARS', 'GIFTS', 'BAKERY', 'NOODLES', 'TOYS', 'BAGELS'];
     let si = 0;
     while (x < x1) {
       const bw = Math.min(40 + rnd() * 40, x1 - x), top = 60 + rnd() * 30, col = fac[Math.floor(rnd() * fac.length)];
@@ -726,11 +729,17 @@
       R(g, Y.shade(col, 0.6), x - 1, top, bw + 2, 3); R(g, '#f2f2f8', x - 1, top - 1, bw + 2, 2);
       if (rnd() < 0.4) { R(g, Y.shade(col, 0.9), x + bw / 2 - 8, top - 6, 16, 6); R(g, '#f2f2f8', x + bw / 2 - 8, top - 7, 16, 1); }
       const tall = rnd() < 0.5;
-      windows(g, rnd, x + 4, top + 7, bw - 8, 118 - top - 10, tall ? 3 : 4, tall ? 8 : 6, 4, 5, LIT, '#2a3048', 0.45);
+      windows(g, rnd, x + 4, top + 7, bw - 8, 100 - top - 8, tall ? 3 : 4, tall ? 8 : 6, 4, 5, LIT, '#2a3048', 0.45);
       R(g, Y.shade(col, 0.5), x, 116, bw, 4);
       R(g, '#2a2420', x + 3, 124, bw - 6, 16); R(g, '#f4c46a', x + 5, 126, bw - 10, 12);
-      R(g, '#141414', x + 3, 119, bw - 6, 6);
-      Y.signText(g, shops[si++ % shops.length], x + 3, 119, bw - 6, 6, { face: 'small', col: ['#ffd080', '#ff9a9a', '#a0e0ff'][si % 3], pad: 1, padY: 0 });
+      // shop sign on the band above the huts' roofs and the trees' lights
+      // keep the sign beside the street lamps out front (near layer), not behind them
+      let sx = x + 3, sw = bw - 6;
+      for (const lx of [2200, 2460, 2720]) if (lx > sx - 3 && lx < sx + sw + 1) { if (lx - sx > sx + sw - lx) sw = lx - 4 - sx; else { sw = sx + sw - (lx + 5); sx = lx + 5; } }
+      if (x > x0 + 44 && sw >= 30) { // none behind the MARKET SQUARE sign, none on a sliver of a building
+      R(g, '#3a3028', sx - 1, 102, sw + 2, 11); R(g, '#141414', sx, 103, sw, 9);
+      Y.signText(g, shops[si++ % shops.length], sx, 103, sw, 9, { face: ['sans', 'serif', 'condensed'][si % 3], col: ['#ffd080', '#ff9a9a', '#a0e0ff'][si % 3], pad: 2, padY: 1, max: 7 });
+      }
       R(g, Y.shade(col, 0.75), x + bw - 2, top, 2, 140 - top);
       x += bw;
     }
@@ -751,9 +760,9 @@
     for (let i = x0 + 150; i < x1 - 40; i += 260) { R(g, '#2a3a30', i, 158, 18, 2); R(g, '#2a3a30', i, 153, 18, 2); R(g, '#f2f2f8', i, 152, 18, 1); R(g, '#1e2a22', i + 1, 153, 1, 9); R(g, '#1e2a22', i + 16, 153, 1, 9); }
     // wayfinding sign by the curb
     R(g, '#3a4048', x0 + 24, 112, 2, BASE_Y + 10 - 112);
-    R(g, '#1a3a2a', x0 + 8, 100, 34, 13); R(g, '#c8a040', x0 + 8, 100, 34, 1); R(g, '#f2f2f8', x0 + 8, 99, 34, 1);
-    Y.signText(g, 'MARKET', x0 + 8, 101, 34, 6, { face: 'small', col: '#f4e8c0', pad: 1, padY: 0 });
-    Y.signText(g, 'SQUARE', x0 + 8, 106, 34, 6, { face: 'small', col: '#f4e8c0', pad: 1, padY: 0 });
+    R(g, '#1a3a2a', x0 + 6, 93, 38, 21); R(g, '#c8a040', x0 + 6, 93, 38, 1); R(g, '#c8a040', x0 + 6, 113, 38, 1); R(g, '#f2f2f8', x0 + 6, 92, 38, 1);
+    Y.signText(g, 'MARKET', x0 + 6, 94, 38, 9, { face: 'condensed', col: '#f4e8c0', pad: 2, padY: 1, max: 7 });
+    Y.signText(g, 'SQUARE', x0 + 6, 103, 38, 10, { face: 'condensed', col: '#f4e8c0', pad: 2, padY: 1, max: 7 });
   }
   function ppgPlaza(g, rnd, x0, x1) {
     // the glass castle, up close
@@ -802,7 +811,7 @@
     for (let i = 0; i < 540; i += 30) R(g, '#c8c8d0', x0 + 300 + i, 150, 1, 18);
     R(g, '#1a3a8a', x0 + 520, 155, 100, 9);
     Y.signText(g, 'SKATE DAHNTAHN', x0 + 520, 155, 100, 9, { face: 'pixel', col: '#ffffff', pad: 3 });
-    for (const bx of [x0 + 340, x0 + 700]) { R(g, '#c02020', bx, 156, 50, 7); Y.signText(g, 'HAPPY HOLIDAYS', bx, 156, 50, 7, { face: 'small', col: '#ffffff', pad: 2, padY: 1 }); }
+    for (const bx of [x0 + 332, x0 + 650]) { R(g, '#c02020', bx, 155, 60, 9); Y.signText(g, 'HAPPY HOLIDAYS', bx, 155, 60, 9, { face: 'small', col: '#ffffff', pad: 3, padY: 2 }); }
     // the giant holiday tree
     const tx = x0 + 800;
     for (let i = 0; i < 6; i++) poly(g, i % 2 ? '#1a5a32' : '#1f6a3a', [tx - 12 - i * 9, 30 + i * 22 + 22, tx + 12 + i * 9, 30 + i * 22 + 22, tx, 22 + i * 20]);
@@ -838,7 +847,7 @@
       [570, 140, { color: '#6e2a22', brick: true, sign: 'CHIPPED HAM DELI', font: 'sans', signBg: '#e8e8e8', signFg: '#a01818', awning: ['#a01818', '#e8e8e8'], display: displays.food, fireEscape: true, win: 'grid', cornice: 'pediment' }],
       [710, 130, { color: '#4a4440', sign: 'JAGOFF PAWN', font: 'tall', signFg: '#40ff60', neon: 'rgba(64,255,96,0.7)', front: 'transom', top: 50, win: 'arch', cornice: 'parapet', date: '1923', display: displays.tools,
         blade: { t: 'LOANS', bg: '#1a1a1a', fg: '#40ff60', neon: 'rgba(64,255,96,0.6)', y: 56 },
-        extra(g, x, w) { for (let i = x + 8; i < x + w - 8; i += 4) R(g, '#1a1a1a', i, 124, 1, 40); } }],
+        extra(g, x, w) { for (let i = x + 8; i < x + w - 8; i += 4) if (i < this.door[0] || i > this.door[0] + this.door[1]) R(g, '#1a1a1a', i, 124, 1, 40); } }],
       [840, 140, { color: '#b8a888', sign: 'DAHNTAHN DINER', font: 'italic', signBg: '#20a0a0', signFg: '#ffffff', neon: 'rgba(60,220,220,0.6)', awning: ['#20a0a0', '#f4f4f4'], display: displays.food, win: 'bay', cornice: 'bracket' }],
     ];
     A.forEach(([x, ww, o]) => storefront(g, rnd, x, ww, o));
@@ -926,8 +935,8 @@
     planter(g, rnd, 2240, 22); planter(g, rnd, 2500, 22); planter(g, rnd, 2780, 22);
     sandwichBoard(g, 196, 'HOT', '#1a1a1a', '#f4f4f4');
     sandwichBoard(g, 890, 'SOUP', '#2a3a2a', '#f4f4f4');
-    sandwichBoard(g, 3700, 'FRESH', '#3a1a2a', '#ffd0e0');
-    for (let x = plazaX + 60; x < w - 40; x += 180) plazaLamp(g, x);
+    sandwichBoard(g, 3700, 'YUM', '#3a1a2a', '#ffd0e0');
+    for (let x = plazaX + 60; x < w - 40; x += 180) if (Math.abs(x - 4530) > 70) plazaLamp(g, x); // none in front of the rink sign and obelisk
     for (const x of [plazaX + 150, plazaX + 510, plazaX + 870]) planter(g, rnd, x, 26);
     // construction barrels and barriers on the sidewalk
     for (let x = 1090; x < 1650; x += 70) barrel(g, x, BASE_Y + 12);

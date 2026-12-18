@@ -132,10 +132,10 @@
       R(g, Y.shade(ac[0], 0.6), x + 3, 126, w - 6, 2); R(g, 'rgba(0,0,0,0.3)', x + 6, 128, w - 12, 3);
     }
     if (o.blade) { // a neon blade sign sticking out over the sidewalk
-      const bx = o.bladeX != null ? o.bladeX : x + w - 8, t = o.blade, bh = t.length * 7 + 6;
+      const bx = o.bladeX != null ? o.bladeX : x + w - 8, t = o.blade, bh = t.length * 8 + 5;
       R(g, '#1a1a1a', bx - 2, 52, 1, bh + 4); R(g, '#1a1a1a', bx - 2, 54, 6, 1); R(g, '#1a1a1a', bx - 2, 52 + bh, 6, 1);
       R(g, '#0c0a14', bx + 3, 50, 12, bh); g.strokeStyle = o.bladeCol; g.lineWidth = 1; g.strokeRect(bx + 3.5, 50.5, 11, bh - 1);
-      for (let i = 0; i < t.length; i++) Y.signText(g, t[i], bx + 4, 53 + i * 7, 10, 7, { face: 'pixel', col: o.bladeCol, pad: 0, padY: 0 });
+      for (let i = 0; i < t.length; i++) Y.signText(g, t[i], bx + 4, 53 + i * 8, 10, 7, { face: 'pixel', col: o.bladeCol, pad: 0, padY: 0 }); // a row between letters
       glow(g, bx + 9, 50 + bh / 2, bh * 0.7, o.bladeGlow, 0.7);
     }
   }
@@ -159,7 +159,7 @@
   }
   const SHOW = {
     vintage(g, x, y, w, h) { for (let i = 4; i < w - 8; i += 12) { R(g, ['#c04080', '#40a0c0', '#e0c040'][(i / 12) % 3 | 0], x + i, y + 8, 9, 16); R(g, '#e8d8c0', x + i + 3, y + 4, 3, 4); } },
-    tattoo(g, x, y, w, h) { for (let i = 0; i < 6; i++) R(g, '#f4f0e8', x + 4 + (i % 3) * 14, y + 4 + Math.floor(i / 3) * 14, 10, 10); Y.text(g, 'INK', x + w / 2, y + h - 10, '#ff4060', 1, 'center', null); glow(g, x + w / 2, y + h - 7, 14, 'rgba(255,60,90,0.6)'); },
+    tattoo(g, x, y, w, h) { for (let i = 0; i < 6; i++) R(g, '#f4f0e8', x + 4 + (i % 3) * 14, y + 4 + Math.floor(i / 3) * 14, 10, 10); Y.signText(g, 'INK', x + w / 2 - 12, y + h - 11, 24, 9, { face: 'pixel', col: '#ff4060', pad: 2, padY: 1 }); glow(g, x + w / 2, y + h - 7, 14, 'rgba(255,60,90,0.6)'); },
     flowers(g, x, y, w, h) { for (let i = 4; i < w - 8; i += 10) { R(g, '#5a6068', x + i, y + h - 10, 8, 10); for (let k = 0; k < 5; k++) R(g, ['#e83a5a', '#f0d040', '#f4f4f0', '#c060c0', '#ff8a40'][(i / 10 + k) % 5 | 0], x + i + (k % 3) * 3, y + h - 16 - (k % 2) * 4, 3, 3); R(g, '#3a7a3a', x + i + 3, y + h - 12, 1, 3); } R(g, '#3a7a3a', x + 4, y + 4, w - 8, 2); for (let i = 6; i < w - 6; i += 7) R(g, '#5a9a4a', x + i, y + 6, 2, 5 + (i % 3)); },
     pizza(g, x, y, w, h) { for (let i = 4; i < w - 14; i += 16) { poly(g, '#e8b040', [x + i, y + h - 4, x + i + 14, y + h - 4, x + i + 7, y + h - 16]); R(g, '#c02020', x + i + 6, y + h - 9, 2, 2); } },
   };
@@ -167,7 +167,7 @@
     R(g, '#2a3a2a', x - 40, BASE_Y - 6, 80, 8);
     for (let i = 0; i < 9; i++) R(g, '#3a5a3a', x - 38 + i * 9, BASE_Y - 10, 6, 6);
     R(g, '#8a8478', x - 12, 108, 24, BASE_Y - 108); R(g, '#a8a090', x - 15, 104, 30, 6); R(g, '#6a6458', x - 15, BASE_Y - 8, 30, 4);
-    R(g, '#6a6458', x - 9, 130, 18, 12); Y.text(g, '1914', x, 133, '#c8c0a8', 1, 'center', null);
+    R(g, '#6a6458', x - 9, 130, 18, 12); Y.signText(g, '1914', x - 9, 130, 18, 12, { face: 'small', col: '#c8c0a8', pad: 1 });
     const c = '#4a6a5a', d = '#3a5446';
     R(g, c, x - 4, 76, 8, 18); R(g, d, x - 4, 94, 3, 10); R(g, c, x + 1, 94, 3, 10); // body, legs
     R(g, c, x + 3, 70, 3, 14); R(g, c, x + 4, 58, 2, 14); // raised arm + rifle
@@ -198,9 +198,9 @@
     }
   }
   function neonSign(g, x, y, txt, col, glowCol) {
-    const w = Y.textWidth(txt, 1) + 8;
+    const w = Y.signMeasure(txt, 'pixel').w + 8;
     R(g, '#0a0a10', x - 1, y - 1, w + 2, 12);
-    Y.text(g, txt, x + 4, y + 2, col, 1, 'left', null);
+    Y.signText(g, txt, x, y, w, 10, { face: 'pixel', col, pad: 4, padY: 1 });
     glow(g, x + w / 2, y + 5, w * 0.7, glowCol, 0.7);
     return { x: x - 1, y: y - 1, w: w + 2, h: 12 };
   }
@@ -275,22 +275,23 @@
     R(g, '#f0e8d0', tx + 6, 108, 4, 6);
   }
   function beerMirror(g, x, y, w, l1, l2, col) { // a framed advertising mirror for an invented local brew
-    R(g, '#c8a040', x - 2, y - 2, w + 4, 30); R(g, '#1a1e2a', x, y, w, 26);
+    const L = [].concat(l1), h = L.length * 9 + 15; // the brand in script, a line to each call, then the slogan
+    R(g, '#c8a040', x - 2, y - 2, w + 4, h + 4); R(g, '#1a1e2a', x, y, w, h);
     g.globalAlpha = 0.2; poly(g, '#ffffff', [x + 4, y, x + 10, y, x, y + 14, x, y + 6]); g.globalAlpha = 1;
-    Y.signText(g, l1, x + 2, y + 2, w - 4, 12, { face: 'italic', col, lower: true, max: 10 });
-    Y.signText(g, l2, x + 2, y + 15, w - 4, 8, { face: 'small', col: '#e8e0c8', pad: 1, padY: 0 });
+    L.forEach((t, i) => Y.signText(g, t, x + 2, y + 2 + i * 9, w - 4, 9, { face: 'italic', col, lower: true, max: 7, pad: 1, padY: 1 }));
+    Y.signText(g, l2, x + 2, y + 4 + L.length * 9, w - 4, 9, { face: 'small', col: '#e8e0c8', pad: 1, padY: 2 });
   }
   function cueRack(g, x, y) {
     R(g, '#5a3018', x, y, 28, 4); R(g, '#5a3018', x, y + 46, 28, 4);
     for (let k = 0; k < 6; k++) { R(g, '#d8b070', x + 2 + k * 4, y - 4, 2, 52); R(g, '#3a2010', x + 2 + k * 4, y + 34, 2, 14); R(g, '#f4f0e8', x + 2 + k * 4, y - 4, 2, 1); }
   }
   function rulesBoard(g, x, y) {
-    R(g, '#5a3418', x - 2, y - 2, 54, 40); R(g, '#f0e8d0', x, y, 50, 36);
-    Y.signText(g, 'HOUSE RULES', x + 1, y + 1, 48, 8, { face: 'small', col: '#7a1a1a', pad: 1, padY: 0 });
-    R(g, '#7a1a1a', x + 4, y + 10, 42, 1);
-    Y.signText(g, 'NO JUMP SHOTS', x + 1, y + 13, 48, 7, { face: 'small', col: '#2a2a2a', pad: 1, padY: 0 });
-    Y.signText(g, 'CALL YER POCKET', x + 1, y + 20, 48, 7, { face: 'small', col: '#2a2a2a', pad: 1, padY: 0 });
-    Y.signText(g, 'LOSER RACKS', x + 1, y + 27, 48, 7, { face: 'small', col: '#2a2a2a', pad: 1, padY: 0 });
+    R(g, '#5a3418', x - 2, y - 2, 64, 44); R(g, '#f0e8d0', x, y, 60, 40);
+    Y.signText(g, 'HOUSE RULES', x, y + 1, 60, 9, { face: 'condensed', col: '#7a1a1a', pad: 1, padY: 1 });
+    R(g, '#7a1a1a', x + 4, y + 11, 52, 1);
+    Y.signText(g, 'NO JUMP SHOTS', x, y + 14, 60, 8, { face: 'small', col: '#2a2a2a', pad: 1, padY: 1 });
+    Y.signText(g, 'CALL YER POCKET', x, y + 22, 60, 8, { face: 'small', col: '#2a2a2a', pad: 1, padY: 1 });
+    Y.signText(g, 'LOSER RACKS', x, y + 30, 60, 8, { face: 'small', col: '#2a2a2a', pad: 1, padY: 1 });
   }
   function dartScores(g, x, y) {
     R(g, '#5a3418', x - 1, y - 1, 22, 30); R(g, '#1a2a22', x, y, 20, 28);
@@ -321,7 +322,7 @@
     // backbox with its art and marquee, the playfield tilted toward us, legs
     R(g, '#141414', x - 1, 86, 30, 38); R(g, col, x, 87, 28, 36);
     for (let k = 0; k < 6; k++) poly(g, Y.shade(col, k % 2 ? 0.8 : 1.25), [x + 14, 112, x + k * 6 - 2, 96, x + k * 6 + 2, 96]);
-    R(g, '#0a0a10', x + 1, 88, 26, 9); Y.signText(g, label, x + 1, 88, 26, 9, { face: 'small', col: '#ffffff', pad: 1, padY: 0 });
+    R(g, '#0a0a10', x - 1, 88, 30, 9); Y.signText(g, label, x - 1, 88, 30, 9, { face: 'small', col: '#ffffff', pad: 1, padY: 1 });
     g.fillStyle = '#f4e8c0'; g.beginPath(); g.arc(x + 14, 110, 5, 0, 7); g.fill(); R(g, '#141414', x + 12, 109, 1, 1); R(g, '#141414', x + 15, 109, 1, 1);
     R(g, '#2a2a2a', x + 10, 122, 8, 4);
     poly(g, Y.shade(col, 0.55), [x - 4, 126, x + 32, 126, x + 38, 142, x - 10, 142]);
@@ -333,7 +334,7 @@
   }
   function arcade(g, x) {
     R(g, '#2a1a4a', x, 84, 34, 86); R(g, '#141414', x + 4, 96, 26, 22); R(g, '#ff40a0', x, 84, 34, 8);
-    Y.text(g, 'PUNCH', x + 17, 86, '#ffffff', 1, 'center', null);
+    Y.signText(g, 'PUNCH', x, 84, 34, 8, { face: 'pixel', col: '#ffffff', pad: 2, padY: 0 });
     poly(g, '#3a2a5a', [x, 120, x + 34, 120, x + 38, 130, x - 4, 130]);
     R(g, '#c02020', x + 8, 123, 3, 3); R(g, '#40c040', x + 20, 123, 3, 3); R(g, '#4040ff', x + 26, 123, 3, 3);
   }
@@ -358,7 +359,7 @@
     const dx = x0 + (x1 - x0) * 0.5;
     g.fillStyle = '#e8e8f0'; g.beginPath(); g.ellipse(dx, 122, 14, 12, 0, 0, 7); g.fill();
     g.fillStyle = '#ff40a0'; g.beginPath(); g.ellipse(dx, 122, 11, 9, 0, 0, 7); g.fill();
-    Y.text(g, 'K', dx, 119, '#ffffff', 1, 'center', null);
+    Y.signText(g, 'K', dx - 5, 118, 10, 9, { face: 'pixel', col: '#ffffff', pad: 0, padY: 1 });
     R(g, '#c8ccd2', dx - 26, 112, 10, 3); R(g, '#c8ccd2', dx + 18, 106, 12, 2); R(g, '#8a8a90', dx + 23, 108, 1, 28); R(g, '#8a8a90', dx - 21, 115, 1, 21);
     R(g, '#e8e8f0', dx - 22, 118, 10, 8); R(g, '#e8e8f0', dx + 14, 116, 10, 8);
     // amp stacks
@@ -400,7 +401,7 @@
     R(g, '#0a0812', x - 6, y - 4, 64, 56);
     neonTube(g, '#80ff60', 'rgba(128,255,96,0.4)', () => { g.beginPath(); g.moveTo(x + 32, y); g.lineTo(x + 14, y + 26); g.lineTo(x + 28, y + 26); g.lineTo(x + 20, y + 48); g.lineTo(x + 44, y + 18); g.lineTo(x + 30, y + 18); g.closePath(); g.stroke(); }, x + 28, y + 24, 36);
   }
-  function dancePoster(g, x, y, t1, t2, col) { R(g, col, x, y, 26, 34); R(g, '#141414', x + 2, y + 2, 22, 2); Y.text(g, t1, x + 13, y + 8, '#141414', 1, 'center', null); Y.text(g, t2, x + 13, y + 20, '#141414', 1, 'center', null); }
+  function dancePoster(g, x, y, t1, t2, col) { R(g, col, x, y, 26, 34); R(g, '#141414', x + 2, y + 2, 22, 2); Y.signText(g, t1, x, y + 7, 26, 9, { face: 'pixel', col: '#141414', pad: 1, padY: 1 }); Y.signText(g, t2, x, y + 19, 26, 9, { face: 'pixel', col: '#141414', pad: 1, padY: 1 }); }
 
 
   // ---------------------------------------------------------------- angled walls
@@ -436,8 +437,8 @@
     // painted sign, worn
     R(g, '#1a1216', 6, 178, TW - 12, 58); R(g, '#e8d8b0', 8, 180, TW - 16, 1); R(g, '#e8d8b0', 8, 233, TW - 16, 1);
     Y.signText(g, "Belvedere's", 10, 182, TW - 20, 24, { face: 'italic', lower: true, col: '#f0e2c0', shadow: '#000', max: 20 });
-    Y.text(g, 'COLD BEER', TW / 2, 210, '#ffb612', 1, 'center', null);
-    Y.text(g, 'LIVE MUSIC', TW / 2, 221, '#ffb612', 1, 'center', null);
+    Y.signText(g, 'COLD BEER', 10, 209, TW - 20, 10, { face: 'pixel', col: '#ffb612', padY: 1 });
+    Y.signText(g, 'LIVE MUSIC', 10, 220, TW - 20, 10, { face: 'pixel', col: '#ffb612', padY: 1 });
     for (let i = 0; i < 260; i++) { const x = 6 + rnd() * (TW - 12), y = 178 + rnd() * 58; R(g, Y.shade('#6a2e24', 0.8 + rnd() * 0.3), x, y, 1 + (rnd() < 0.3), 1); }
     // little high windows, boarded
     for (const x of [16, 60, 104]) { R(g, '#2a1a14', x, 118, 22, 30); for (let k = 0; k < 4; k++) R(g, '#5a4430', x + 1, 121 + k * 7, 20, 5); }
@@ -449,10 +450,10 @@
     R(g, '#ffe0a0', DOOR.tx + DOOR.w / 2 - 2, dy + 13, 2, 2);
     R(g, '#8a949e', DOOR.tx + 3, dy + 32, DOOR.w - 6, 2); R(g, '#2a3038', DOOR.tx + 3, dy + 34, DOOR.w - 6, 1);
     // 'ENTER' neon above the door + cage lamp
-    R(g, '#0a0a10', DOOR.tx - 4, dy - 20, DOOR.w + 8, 12); Y.text(g, 'ENTER', DOOR.tx + DOOR.w / 2, dy - 17, '#ff70c0', 1, 'center', null);
+    R(g, '#0a0a10', DOOR.tx - 4, dy - 20, DOOR.w + 8, 12); Y.signText(g, 'ENTER', DOOR.tx - 4, dy - 20, DOOR.w + 8, 12, { face: 'pixel', col: '#ff70c0', pad: 2, padY: 2 });
     R(g, '#2a2a2a', DOOR.tx + DOOR.w + 8, dy - 6, 6, 6); R(g, '#fff0c0', DOOR.tx + DOOR.w + 9, dy - 4, 4, 3);
     // stickers + flyers + a tag
-    R(g, '#ff40a0', 88, dy + 4, 18, 22); Y.text(g, '80S', 97, dy + 8, '#141414', 1, 'center', null); Y.text(g, 'NITE', 97, dy + 16, '#141414', 1, 'center', null);
+    R(g, '#ff40a0', 88, dy + 4, 18, 22); Y.signText(g, '80S', 88, dy + 6, 18, 8, { face: 'small', col: '#141414', pad: 1, padY: 1 }); Y.signText(g, 'NITE', 88, dy + 15, 18, 8, { face: 'small', col: '#141414', pad: 1, padY: 1 });
     R(g, '#e8e0d0', 18, dy + 18, 10, 12); R(g, '#ffd040', 30, dy + 30, 8, 8); R(g, '#40e0ff', 8, dy + 6, 8, 10);
     // electric meter, drainpipe at the front corner
     R(g, '#5a6068', 22, TH - 52, 12, 14); R(g, '#c8d0d8', 25, TH - 48, 6, 4);
@@ -514,7 +515,7 @@
     // dumpster + pallets + a bouncer's stool by the wall
     R(g, '#1e4a2e', 880, 140, 58, BASE_Y + 6 - 140); R(g, '#2a5e3a', 880, 140, 58, 3); poly(g, '#16381f', [876, 140, 942, 140, 938, 132, 880, 132]);
     for (let x = 884; x < 934; x += 8) R(g, '#18402a', x, 146, 1, 26);
-    Y.text(g, 'NO DUMPIN', 909, 156, '#c8d0c0', 1, 'center', null);
+    Y.signText(g, 'NO DUMPIN', 882, 155, 54, 9, { face: 'condensed', col: '#c8d0c0', pad: 2, padY: 1 });
     R(g, '#141414', 882, BASE_Y + 4, 6, 3); R(g, '#141414', 930, BASE_Y + 4, 6, 3);
     for (let k = 0; k < 4; k++) { R(g, '#8a6a40', 950, 168 - k * 5, 34, 2); R(g, '#6a4e2e', 952, 170 - k * 5, 4, 3); R(g, '#6a4e2e', 978, 170 - k * 5, 4, 3); }
   }
@@ -558,10 +559,10 @@
   }
   function chalkboard(g, x, y) {
     R(g, '#5a3418', x - 2, y - 2, 62, 50); R(g, '#1a2a22', x, y, 58, 46);
-    Y.text(g, 'TONITE', x + 29, y + 4, '#ffb612', 1, 'center', null);
-    Y.text(g, '80S NITE', x + 29, y + 15, '#f0f0e0', 1, 'center', null);
-    Y.text(g, 'PIEROGI $5', x + 29, y + 25, '#f0f0e0', 1, 'center', null);
-    Y.text(g, 'NO JAGOFFS', x + 29, y + 35, '#ff8080', 1, 'center', null);
+    Y.signText(g, 'TONITE', x, y + 3, 58, 9, { face: 'italic', col: '#ffb612', padY: 1 });
+    Y.signText(g, '80S NITE', x, y + 14, 58, 9, { face: 'condensed', col: '#f0f0e0', padY: 1 });
+    Y.signText(g, 'PIEROGI $5', x, y + 24, 58, 9, { face: 'condensed', col: '#f0f0e0', padY: 1 });
+    Y.signText(g, 'NO JAGOFFS', x, y + 34, 58, 9, { face: 'condensed', col: '#ff8080', padY: 1 });
     g.globalAlpha = 0.15; R(g, '#ffffff', x + 4, y + 30, 50, 6); g.globalAlpha = 1;
   }
   function sconce(g, x, y) {
@@ -592,7 +593,7 @@
     const w = LEN + W, c = Y.mkCanvas(w, H), g = c.getContext('2d');
     const rnd = Y.rng(399);
     // ================= outside: Butler Street
-    rowhouse(g, rnd, 0, 110, { color: '#7a3a2a', sign: 'BUTLER ST VINTAGE', font: 'serif', signBg: '#2a1a3a', signFg: '#ffb0e0', neon: 'rgba(255,120,220,0.6)', store: '#c89a70', display: SHOW.vintage, arch: true, cornice: 'corbel', blade: 'VINTAGE', bladeCol: '#ff8ad8', bladeGlow: 'rgba(255,120,220,0.6)', bladeX: 96 });
+    rowhouse(g, rnd, 0, 110, { color: '#7a3a2a', sign: 'BUTLER ST VINTAGE', font: 'serif', signBg: '#2a1a3a', signFg: '#ffb0e0', neon: 'rgba(255,120,220,0.6)', store: '#c89a70', display: SHOW.vintage, arch: true, cornice: 'corbel', blade: 'RETRO', bladeCol: '#ff8ad8', bladeGlow: 'rgba(255,120,220,0.6)', bladeX: 80 });
     rowhouse(g, rnd, 110, 90, { color: '#5e3a3a', top: 46, sign: 'ARSENAL FLOWERS', font: 'italic', signBg: '#1e3a2a', signFg: '#f4e8c0', store: '#4a6a4a', display: SHOW.flowers, cornice: 'pediment', year: '1897', awning: ['#2a5a3a', '#e8e0c8'] });
     rowhouse(g, rnd, 200, 110, { color: '#5a3a2e', sign: 'INK & IRON TATTOO', font: 'black', signFg: '#ff4060', neon: 'rgba(255,60,90,0.6)', store: '#3a1a2a', display: SHOW.tattoo, cornice: 'corbel' });
     rowhouse(g, rnd, 310, 90, { color: '#7a4a3a', top: 30, bay: true, cornice: 'pediment', year: '1902' });
@@ -615,8 +616,8 @@
     for (let i = 0; i < 700; i++) R(g, rnd() < 0.5 ? '#1e1e26' : '#3c3c46', rnd() * EXT_END, CURB_Y + 4 + rnd() * (H - CURB_Y - 4), 1, 1);
     Y.BGU.streetDetail(g, rnd, 0, 760);
     lotGround(g, rnd);
-    for (const x of [60, 280]) butlerLamp(g, x);
-    for (const x of [170, 380]) streetTree(g, rnd, x);
+    for (const x of [110, 310]) butlerLamp(g, x); // at the party walls, clear of the shop signs
+    for (const x of [352, 540]) streetTree(g, rnd, x); // in front of the bay-windowed house and in the little park
     Y.BGU.hydrant(g, 470);
     // the bar's side wall, running toward us, door and all — plus its front face at the edge
     brickTex(g, rnd, WX0 + 100 * K, 0, 80, H, '#4a2018');
@@ -646,7 +647,7 @@
     neon.push(neonSign(g, BAR0 + 460, 28, 'PIEROGI NIGHT', '#ffd040', 'rgba(255,208,64,0.55)'));
     neon.push(neonSign(g, BAR0 + 820, 30, 'LIVE MUSIC', '#ff40a0', 'rgba(255,64,160,0.55)'));
     for (const tx of TV_X) { R(g, '#141414', tx + 18, 22, 4, 6); tvSet(g, tx, 28); }
-    for (let x = IW0 + 10; x < ROOM_X; x += 140) { if (TV_X.some((tx) => x > tx - 26 && x < tx + 44)) continue; poly(g, '#141414', [x, 28, x + 22, 32, x, 36]); R(g, '#ffb612', x, 31, 14, 1); }
+    for (let x = IW0 + 10; x < ROOM_X; x += 140) { if (TV_X.some((tx) => x > tx - 26 && x < tx + 44) || neon.some((n) => x + 23 > n.x && x < n.x + n.w)) continue; poly(g, '#141414', [x, 28, x + 22, 32, x, 36]); R(g, '#ffb612', x, 31, 14, 1); }
     xmasLights(g, rnd, ix, ROOM_X, 24);
     // --- archway into the game room
     pilaster(g, rnd, ROOM_X - 20, 26, null);
@@ -654,16 +655,16 @@
     booth(g, ROOM_X + 90, 70); patron(g, rnd, ROOM_X + 112, 140); patron(g, rnd, ROOM_X + 136, 140);
     // --- game room
     dartScores(g, ROOM_X + 66, 56);
-    beerMirror(g, ROOM_X + 214, 46, 72, 'Mon Valley Lager', 'BREWED UP THE RIVER', '#f0c040');
+    beerMirror(g, ROOM_X + 132, 46, 72, ['Mon Valley', 'Lager'], 'BREWED UP THE MON', '#f0c040');
     cueRack(g, ROOM_X + 320, 46);
-    rulesBoard(g, ROOM_X + 800, 46);
-    beerMirror(g, ROOM_X + 920, 50, 46, 'Arsenal Ale', 'ON TAP', '#ff8080');
+    rulesBoard(g, ROOM_X + 791, 46); // between the posters and the pool lamp's cord
+    beerMirror(g, ROOM_X + 920, 50, 46, ['Arsenal', 'Ale'], 'ON TAP', '#ff8080');
     poolTable(g, ROOM_X + 190);
     pinball(g, ROOM_X + 360, 'PIEROGI', '#c02060'); pinball(g, ROOM_X + 420, 'YINZ', '#2060c0');
     arcade(g, ROOM_X + 500);
     jukebox(g, ROOM_X + 590);
     neon.push(neonSign(g, ROOM_X + 660, 36, 'GAME ROOM', '#40ff80', 'rgba(64,255,128,0.55)'));
-    dancePoster(g, ROOM_X + 680, 70, '80S', 'NITE', '#ff40a0'); dancePoster(g, ROOM_X + 720, 74, 'LIVE', 'BAND', '#40e0ff'); dancePoster(g, ROOM_X + 760, 68, 'KARA', 'OKE', '#ffe040');
+    dancePoster(g, ROOM_X + 680, 70, '80S', 'NITE', '#ff40a0'); dancePoster(g, ROOM_X + 720, 74, 'LIVE', 'BAND', '#40e0ff'); dancePoster(g, ROOM_X + 760, 68, 'OPEN', 'MIC', '#ffe040');
     poolTable(g, ROOM_X + 800);
     xmasLights(g, rnd, ROOM_X, STAGE_X, 24);
     for (const x of [IW0 + 90, BAR1 + 40, ROOM_X + 170, ROOM_X + 650, STAGE_X - 60]) sconce(g, x, 92);
@@ -694,7 +695,7 @@
       // the fire exit
       const ex = hx + 320; R(g, '#120c16', ex - 2, 70, 52, BASE_Y - 70); R(g, '#5a5e66', ex, 72, 48, BASE_Y - 72); R(g, '#8a8e96', ex + 4, 124, 40, 4); R(g, '#3a3e44', ex + 24, 72, 1, BASE_Y - 72);
       R(g, '#3a0a0a', ex + 8, 56, 32, 12); Y.signText(g, 'EXIT', ex + 8, 56, 32, 12, { face: 'mono', col: '#ff4040' }); glow(g, ex + 24, 62, 26, 'rgba(255,60,60,0.35)');
-      R(g, '#f4f0e0', ex + 6, 88, 36, 18); Y.signText(g, 'ALARM WILL SOUND', ex + 6, 88, 36, 18, { face: 'small', col: '#c02020' });
+      R(g, '#f4f0e0', ex + 4, 88, 40, 20); Y.signText(g, 'DOOR', ex + 4, 89, 40, 9, { face: 'condensed', col: '#c02020', padY: 1 }); Y.signText(g, 'ALARMED', ex + 4, 98, 40, 9, { face: 'condensed', col: '#c02020', padY: 1 });
       R(g, 'rgba(255,60,60,0.08)', ex - 20, 40, 90, BASE_Y - 40);
     }
     // ceiling over everything inside

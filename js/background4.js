@@ -291,15 +291,15 @@
   function festa(g, rnd, x0, x1) {
     R(g, '#6a6670', x0, 150, x1 - x0, BASE_Y - 150); // lot, seen over a low wall
     stoneTex(g, rnd, x0, 160, x1 - x0, BASE_Y - 160, '#a89a84'); R(g, '#c8bca4', x0, 159, x1 - x0, 2);
-    const tents = [['ZEPPOLE', '#c82828', '#f4f4f0'], ['SAUSAGE & PEPPERS', '#1e8a3a', '#f4f4f0'], ['BINGO', '#1e4a9a', '#f4e8c0']];
+    const tents = [['ZEPPOLE', '#c82828', '#f4f4f0'], ['SAUSAGE', '#1e8a3a', '#f4f4f0'], ['BINGO', '#1e4a9a', '#f4e8c0']];
     const tw = (x1 - x0 - 20) / tents.length;
     tents.forEach(([name, c1, c2], i) => {
       const tx = x0 + 10 + i * tw, ww = tw - 8;
       R(g, '#d8d8d8', tx, 108, 2, 52); R(g, '#d8d8d8', tx + ww - 2, 108, 2, 52);
       poly(g, c1, [tx - 3, 100, tx + ww + 3, 100, tx + ww / 2, 86]);
       for (let k = 0; k < ww + 6; k += 12) poly(g, c2, [tx + ww / 2, 86, tx - 3 + k, 100, tx - 3 + Math.min(ww + 6, k + 6), 100]);
-      R(g, c2, tx - 2, 106, ww + 4, 6); Y.signText(g, name, tx - 1, 106, ww + 2, 6, { face: 'small', col: c1, pad: 1, padY: 0 });
-      R(g, 'rgba(0,0,0,0.3)', tx + 2, 112, ww - 4, 4);
+      R(g, c2, tx - 2, 104, ww + 4, 9); Y.signText(g, name, tx - 2, 104, ww + 4, 9, { face: 'pixel', col: c1, pad: 2, padY: 1 });
+      R(g, 'rgba(0,0,0,0.3)', tx + 2, 113, ww - 4, 4);
       R(g, '#f4f0e0', tx + 2, 138, ww - 4, 4); R(g, c1, tx + 2, 142, ww - 4, 18); for (let k = tx + 4; k < tx + ww - 4; k += 6) R(g, Y.shade(c1, 0.8), k, 142, 3, 18);
       for (let k = 0; k < 3; k++) R(g, ['#f4e0b0', '#c89050', '#e8d8c0'][k], tx + 6 + k * 8, 134, 6, 4);
       glow(g, tx + ww / 2, 124, ww * 0.5, 'rgba(255,220,150,0.35)');
@@ -374,8 +374,8 @@
     // parish board on posts by the steps
     R(g, '#3a2a1a', x + 6, 128, 2, 34); R(g, '#3a2a1a', x + 44, 128, 2, 34);
     R(g, '#1e3a2a', x + 4, 120, 44, 24); R(g, '#c8a040', x + 4, 120, 44, 1);
-    Y.signText(g, 'FESTA SAT', x + 6, 122, 40, 9, { face: 'small', col: '#f4e8c0', pad: 1, padY: 0 });
-    Y.signText(g, 'ALL WELCOME', x + 6, 132, 40, 9, { face: 'small', col: '#f0c040', pad: 1, padY: 0 });
+    Y.signText(g, 'FESTA SAT', x + 4, 122, 44, 9, { face: 'condensed', col: '#f4e8c0', pad: 2, padY: 1 });
+    Y.signText(g, 'YINZ COME', x + 4, 132, 44, 9, { face: 'condensed', col: '#f0c040', pad: 2, padY: 1 });
     // the bell tower up top (mostly above the HUD line)
     stoneTex(g, rnd, x + 100, -30, 40, 64, Y.shade(col, 0.95));
     poly(g, Y.shade(col, 0.7), [x + 98, -30, x + 142, -30, x + 120, -80]);
@@ -468,8 +468,9 @@
   }
   function crossStreet(g, rnd, x, w, name) {
     R(g, 'rgba(20,10,30,0.3)', x, 40, w, BASE_Y - 40);
-    R(g, '#1e6a3a', x + w / 2 - 22, 76, 44, 8); Y.text(g, name, x + w / 2, 77, '#ffffff', 1, 'center', null);
+    const sw = Y.signMeasure(name, 'pixel').w + 8; // street sign sized to its name
     R(g, '#4a4a52', x + w / 2, 84, 2, BASE_Y - 84);
+    R(g, '#1e6a3a', Math.round(x + w / 2 - sw / 2), 84, sw, 10); Y.signText(g, name, Math.round(x + w / 2 - sw / 2), 84, sw, 10, { face: 'pixel', col: '#ffffff', pad: 4, padY: 1 }); // below the bunting
   }
   function vespa(g, x, col) { // parked scooter by the curb
     const y = BASE_Y + 18;
@@ -516,7 +517,7 @@
     bocceCourt(g, rnd, COURT_X - 80, w);
     // neon in the windows, hung just under the awning
     for (const [x, t, col, gc] of [[30, 'PIZZA', '#ff5040', 'rgba(255,80,60,0.6)'], [700, 'ESPRESSO', '#ffd080', 'rgba(255,200,120,0.6)'], [1470, 'OPEN', '#ff5040', 'rgba(255,80,60,0.6)'], [3896, 'HOAGIES', '#40ff80', 'rgba(64,255,128,0.6)']]) {
-      const nw = Y.textWidth(t, 1) + 8; R(g, '#0a0a10', x - 1, 131, nw + 2, 12); Y.text(g, t, x + 4, 134, col, 1, 'left', null); glow(g, x + nw / 2, 137, nw * 0.7, gc, 0.7);
+      const nw = Y.signMeasure(t, 'pixel').w + 8; R(g, '#0a0a10', x - 1, 131, nw + 2, 12); Y.signText(g, t, x, 132, nw, 10, { face: 'pixel', col, pad: 4, padY: 1 }); glow(g, x + nw / 2, 137, nw * 0.7, gc, 0.7);
       neon.push({ x: x - 1, y: 131, w: nw + 2, h: 12 });
     }
     // sidewalk cafe tables and planters along the shop row (right against the wall)
@@ -560,7 +561,7 @@
     for (const [x, col] of [[480, '#e8e4d8'], [1560, '#9ad0c0'], [3300, '#c02424']]) vespa(g, x, col);
     // flags + bunting across the shop row
     for (let x = 30; x < 2000; x += 260) bunting(g, x, x + 220, 70, TRI, 3);
-    for (const x of [60, 200, 330, 450, 610, 740, 900, 1010, 1210, 1290, 1380, 1520, 1660, 1820, 2700, 2790, 2960, 3040, 3100, 3760, 3820, 3910])
+    for (const x of [112, 254, 330, 450, 610, 770, 900, 1010, 1350, 1290, 1380, 1520, 1712, 1820, 2725, 2790, 2960, 3040, 3100, 3760, 3820, 3960])
       shopper(g, rnd, x, BASE_Y + 4 + Math.floor(rnd() * 3), { fade: 0.82 });
     return c;
   }

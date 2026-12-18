@@ -171,6 +171,7 @@
   // faded spray colours: sun and rain have taken the shine off all of it
   const SPRAY = ['#a87e7a', '#6e8c88', '#a8955e', '#7c8c6c', '#6c7a92', '#c4c0b6', '#7c6c84', '#9a604e', '#46423e', '#8a7a5a'];
   const WORDS = ['YINZ', 'RUST', 'MON', "N'AT", 'IRON', 'SLAG', 'DAHN', 'ORE', 'KWIK', 'ZEKE', 'MILL', 'RANKIN'];
+  const lum = (c) => { const n = parseInt(c.slice(1), 16); return 0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255); };
   function graffitiWall(g, rnd, x, w) {
     const top = 84, h = BASE_Y - top, CON = '#8c8880';
     R(g, CON, x, top, w, h); R(g, '#9e9a92', x, top, w, 3); R(g, '#76726c', x, top + 3, w, 1);
@@ -180,15 +181,19 @@
     for (let k = x + 6; k < x + w - 40; k += 70 + Math.floor(rnd() * 50)) {
       const pw = Math.min(90 + rnd() * 50, x + w - k - 6);
       // oldest layer: a big piece, mostly gone
+      // (the word sits in the upper band, the later throw-up in the lower one, so lettering never stacks)
       g.globalAlpha = 0.62;
-      R(g, pick(), k, top + 18 + rnd() * 8, pw, 40 + rnd() * 16);
-      Y.signText(g, WORDS[Math.floor(rnd() * WORDS.length)], k, top + 16, pw, 50, { face: 'black', col: pick(), outline: '#4a4642', pad: 2, max: 18 });
+      const bg = pick();
+      R(g, bg, k, top + 18 + rnd() * 8, pw, 40 + rnd() * 16);
+      const word = WORDS[Math.floor(rnd() * WORDS.length)];
+      let wc = pick(); if (Math.abs(lum(wc) - lum(bg)) < 40) wc = lum(bg) > 120 ? '#46423e' : '#c4c0b6'; // faded, but still readable
+      Y.signText(g, word, k, top + 16, pw, 26, { face: 'black', col: wc, outline: '#4a4642', pad: 2, max: 18 });
       g.globalAlpha = 1;
-      // buffed over by the owners in grey that never quite matched
-      for (let j = 0; j < 2; j++) if (rnd() < 0.7) R(g, rnd() < 0.5 ? '#827e76' : '#96928a', k + rnd() * pw * 0.6, top + 10 + rnd() * 40, 20 + rnd() * 40, 14 + rnd() * 26);
+      // buffed over by the owners in grey that never quite matched (below the word, not across it)
+      for (let j = 0; j < 2; j++) if (rnd() < 0.7) R(g, rnd() < 0.5 ? '#827e76' : '#96928a', k + rnd() * pw * 0.6, top + 40 + rnd() * 28, 20 + rnd() * 40, 6 + rnd() * 12);
       // a later throw-up on top
       if (rnd() < 0.7) {
-        const tx = k + rnd() * (pw - 50), ty = top + 36 + rnd() * 24, a = pick();
+        const tx = k + rnd() * (pw - 50), ty = top + 44 + rnd() * 20, a = pick();
         g.globalAlpha = 0.85; g.fillStyle = a; g.beginPath(); g.ellipse(tx + 25, ty + 10, 26, 11, 0, 0, 7); g.fill();
         Y.signText(g, WORDS[Math.floor(rnd() * WORDS.length)], tx, ty, 50, 20, { face: rnd() < 0.5 ? 'black' : 'bold', col: '#c8c4ba', outline: '#3e3a36', pad: 1, max: 14 });
         g.globalAlpha = 1;
@@ -259,7 +264,7 @@
     Y.BGU.brickTex(g, rnd, x, T, w, BASE_Y - T, '#745e56');
     poly(g, '#5e504a', [x - 6, T, x + w / 2, T - 18, x + w + 6, T]); R(g, '#a8a296', x - 4, T - 2, w + 8, 3);
     hole(g, x + w * 0.62, T - 12, 18, 6); hole(g, x + w * 0.3, T - 8, 10, 5); // roof slates gone
-    R(g, '#b0aaa0', x + w / 2 - 50, T + 3, 100, 8); Y.signText(g, 'ENGINE HOUSE', x + w / 2 - 50, T + 3, 100, 8, { face: 'serif', col: '#6a5a50', pad: 2, padY: 0 });
+    R(g, '#b0aaa0', x + w / 2 - 50, T + 2, 100, 10); Y.signText(g, 'ENGINE HOUSE', x + w / 2 - 50, T + 2, 100, 10, { face: 'serif', col: '#5a4a42', pad: 2, padY: 1 });
     for (let k = x + 20; k < x + w - 30; k += 46) {
       R(g, '#a8a296', k - 4, 150, 32, 3); // stone sill
       R(g, '#4a3c36', k - 2, 126, 28, 24); g.fillStyle = '#4a3c36'; g.beginPath(); g.arc(k + 12, 126, 14, Math.PI, 0); g.fill();
@@ -374,9 +379,10 @@
     for (let i = 0; i < 14; i++) puddle(g, rnd() * Z.cast, 204 + rnd() * 30, 12 + rnd() * 18);
     puddle(g, DRIP.x, DRIP.y1, 16);
     fence(g, 0, 1100);
-    R(g, '#d2d0c8', 300, BASE_Y - 40, 60, 22); R(g, '#a8a69e', 300, BASE_Y - 40, 60, 1); R(g, 'rgba(120,70,44,0.5)', 304, BASE_Y - 19, 1, 6);
-    Y.signText(g, 'NO TRESPASSING', 300, BASE_Y - 40, 60, 22, { face: 'sans', col: '#a03a30', wrap: true });
     weeds(g, rnd, 0, Z.cast);
+    // the sign goes up after the weeds, so no stalk crosses its lettering
+    R(g, '#d2d0c8', 300, BASE_Y - 44, 60, 22); R(g, '#a8a69e', 300, BASE_Y - 44, 60, 1); R(g, 'rgba(120,70,44,0.5)', 304, BASE_Y - 23, 1, 6);
+    Y.signText(g, 'NO TRESPASSING', 300, BASE_Y - 44, 60, 22, { face: 'sans', col: '#a03a30', wrap: true });
     for (const sx of [600, 1960, 2900]) sapling(g, rnd, sx, BASE_Y + 2, 40 + rnd() * 16);
     // scrap and I-beams lying about
     for (const sx of [1240, 1900, 2640]) { for (let k = 0; k < 3; k++) { R(g, RUST[k % 4], sx + k * 6, BASE_Y - 8 - k * 6, 90, 6); R(g, RUST[3], sx + k * 6, BASE_Y - 8 - k * 6, 90, 1); } tufts(g, rnd, sx, sx + 100, BASE_Y, 12); }
@@ -384,7 +390,7 @@
     for (let x = Z.stoves + 80; x < Z.cast - 40; x += 300) { R(g, '#4e4440', x, 0, 22, BASE_Y); R(g, '#6e5e52', x + 3, 0, 5, BASE_Y); R(g, '#4e4440', x - 8, BASE_Y - 8, 38, 8); for (let y = 10; y < BASE_Y; y += 18) R(g, '#7a6a5e', x + 10, y, 2, 2); streaks(g, rnd, x, 20, 22, BASE_Y - 30, 4); }
     R(g, '#4e4440', Z.stoves + 60, 30, Z.cast - Z.stoves - 100, 12); R(g, '#6e5e52', Z.stoves + 60, 30, Z.cast - Z.stoves - 100, 2); // a pipe bridge overhead
     R(g, '#3e3634', DRIP.x - 2, 42, 5, 3); // the leaky flange
-    for (let x = Z.stoves + 120; x < Z.cast - 60; x += 240) { R(g, '#4e4440', x, 42, 4, 16); R(g, '#b4a464', x - 10, 58, 24, 10); Y.signText(g, 'DANGER', x - 10, 58, 24, 10, { face: 'small', col: '#3a3632', pad: 1, padY: 0 }); }
+    for (let x = Z.stoves + 120; x < Z.cast - 60; x += 240) { R(g, '#4e4440', x, 42, 4, 16); R(g, '#b4a464', x - 12, 58, 28, 10); Y.signText(g, 'DANGER', x - 12, 58, 28, 10, { face: 'small', col: '#3a3632', pad: 2, padY: 0 }); }
     // ---- the cast house floor: steel plate, cinder and sand
     const fg = g.createLinearGradient(0, BASE_Y, 0, H); fg.addColorStop(0, '#66605a'); fg.addColorStop(1, '#5a5450');
     g.fillStyle = fg; g.fillRect(Z.cast, BASE_Y, w - Z.cast, H - BASE_Y);

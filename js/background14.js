@@ -48,7 +48,7 @@
     // niches: emergency phone, fire cabinet, cross-passage door; distance plaques
     for (let x = x0 + 60, i = 0; x < x1 - 60; x += 210, i++) {
       const k = i % 3;
-      if (k === 0) { R(g, '#3a3428', x - 2, 64, 34, 52); R(g, '#e8e4d8', x, 66, 30, 48); R(g, '#1a4a9a', x + 2, 68, 26, 10); Y.signText(g, 'EMERGENCY', x + 2, 68, 26, 10, { face: 'small', col: '#ffffff', pad: 1, padY: 0 }); R(g, '#e8c040', x + 9, 84, 12, 18); R(g, '#1a1a1a', x + 12, 87, 6, 8); glow(g, x + 15, 62, 14, 'rgba(80,140,255,0.5)'); R(g, '#4080ff', x + 13, 60, 4, 3); }
+      if (k === 0) { R(g, '#3a3428', x - 2, 64, 34, 52); R(g, '#e8e4d8', x, 66, 30, 48); R(g, '#1a4a9a', x + 2, 68, 26, 10); Y.signText(g, 'SOS', x + 2, 68, 26, 10, { face: 'bold', col: '#ffffff', pad: 1, padY: 1 }); R(g, '#e8c040', x + 9, 84, 12, 18); R(g, '#1a1a1a', x + 12, 87, 6, 8); glow(g, x + 15, 62, 14, 'rgba(80,140,255,0.5)'); R(g, '#4080ff', x + 13, 60, 4, 3); }
       else if (k === 1) { R(g, '#3a3428', x - 2, 70, 30, 44); R(g, '#c02020', x, 72, 26, 40); R(g, '#e8e4d8', x + 3, 75, 20, 8); Y.signText(g, 'FIRE', x + 3, 75, 20, 8, { face: 'small', col: '#c02020', pad: 0, padY: 0 }); R(g, '#8a1010', x + 3, 86, 20, 22); R(g, '#e8e4d8', x + 20, 96, 2, 4); }
       else { R(g, '#2a2a28', x - 3, 68, 40, 77); R(g, '#7a8a6a', x, 71, 34, 74); R(g, '#5a6a4a', x + 16, 71, 2, 74); R(g, '#c8ccd2', x + 26, 104, 4, 3); R(g, '#1a6a2a', x - 2, 58, 38, 9); Y.signText(g, 'EXIT >', x - 2, 58, 38, 9, { face: 'mono', col: '#ffffff', pad: 1, padY: 0 }); }
       if (i % 4 === 2) { R(g, '#1a1a1a', x + 90, 106, 30, 12); Y.signText(g, (i * 100 + 300) + ' FT', x + 90, 106, 30, 12, { face: 'mono', col: '#ffffff', pad: 1, padY: 1 }); }
@@ -84,7 +84,7 @@
     if (kind === 'bus') {
       R(g, '#1a1a1e', x, base - h, w, h - 4); R(g, col, x + 1, base - h + 1, w - 2, h - 8); R(g, d, x + 1, base - 22, w - 2, 14);
       for (let k = x + 20; k < x + w - 30; k += 26) { R(g, '#2a3440', k, base - h + 10, 22, 22); head(g, k + 11, base - h + 24, rnd); R(g, 'rgba(255,255,255,0.12)', k + 2, base - h + 11, 3, 20); }
-      R(g, '#2a3440', x + w - 22, base - h + 8, 18, 40); R(g, '#ffd040', x + 6, base - h + 4, 60, 4); R(g, '#1a1a1a', x + w - 70, base - h + 2, 60, 7); Y.signText(g, 'EXPRESS', x + w - 70, base - h + 2, 60, 7, { face: 'mono', col: '#ffb040', pad: 1, padY: 0 });
+      R(g, '#2a3440', x + w - 22, base - h + 8, 18, 40); R(g, '#ffd040', x + 6, base - h + 4, 60, 4); R(g, '#1a1a1a', x + w - 70, base - h + 1, 60, 9); Y.signText(g, 'EXPRESS', x + w - 70, base - h + 1, 60, 9, { face: 'mono', col: '#ffb040', pad: 1, padY: 1 });
       wheel(g, x + 36, by, wr); wheel(g, x + w - 44, by, wr);
       R(g, '#ff2020', x, base - 30, 3, 8); R(g, '#fff0c0', x + w - 3, base - 20, 3, 5);
       return { w, tail: base - 26, headY: base - 18 };
@@ -142,12 +142,20 @@
     const sg = g.createLinearGradient(ex, 0, ex + 22, 0); sg.addColorStop(flip ? 1 : 0, 'rgba(10,8,6,0)'); sg.addColorStop(flip ? 0 : 1, 'rgba(10,8,6,0.85)');
     g.fillStyle = sg; g.fillRect(ex, 0, 22, BASE_Y);
     R(g, '#4a4640', x, 30, w, 34); R(g, '#7a766e', x, 30, w, 2);
-    Y.signText(g, 'SQUIRREL HILL TUNNEL', x + 6, 34, w - 12, 26, { face: 'serif', col: '#e8e4d8', wrap: true, max: 14 });
+    const NAME = 'SQUIRREL HILL TUNNEL';
+    if (Y.signMeasure(NAME, 'serif').w <= w - 16) Y.signText(g, NAME, x + 6, 34, w - 12, 26, { face: 'serif', col: '#e8e4d8', max: 14 });
+    else { // a narrow headwall: two lines, set by hand so they don't crowd each other
+      Y.signText(g, 'SQUIRREL', x + 6, 38, w - 12, 7, { face: 'serif', col: '#e8e4d8', padY: 0 });
+      Y.signText(g, 'HILL TUNNEL', x + 6, 48, w - 12, 7, { face: 'serif', col: '#e8e4d8', padY: 0 });
+    }
   }
   function signGantry(g, x, txt) { // a black sign on the ceiling slab, hung over the lanes
     R(g, '#3a3a38', x + 10, 30, 2, 14); R(g, '#3a3a38', x + 58, 30, 2, 14);
-    R(g, '#0c0c0e', x, 44, 70, 22); R(g, '#f4f4f0', x + 1, 45, 68, 20); R(g, '#141418', x + 2, 46, 66, 18);
-    Y.signText(g, txt, x + 2, 46, 66, 18, { face: 'sans', col: '#f4f4f0', wrap: true, pad: 2, padY: 1 });
+    R(g, '#0c0c0e', x, 44, 70, 24); R(g, '#f4f4f0', x + 1, 45, 68, 22); R(g, '#141418', x + 2, 46, 66, 20);
+    if (txt === 'SPEED LIMIT 45') { // two lines: on one line the 45 runs into the frame
+      Y.signText(g, 'SPEED LIMIT', x + 2, 48, 66, 7, { face: 'sans', col: '#f4f4f0', pad: 2, padY: 0 });
+      Y.signText(g, '45', x + 2, 57, 66, 7, { face: 'bold', col: '#f4f4f0', pad: 2, padY: 0 });
+    } else Y.signText(g, txt, x + 2, 47, 66, 18, { face: 'sans', col: '#f4f4f0', wrap: true, pad: 2, padY: 1 });
   }
   function laneSignals(g, x) { // lane-control signals: green arrow over our lane, red X over the jammed one
     R(g, '#3a3a38', x + 14, 30, 2, 16); R(g, '#0c0c0e', x, 46, 30, 16); R(g, '#0c0c0e', x + 40, 46, 30, 16);

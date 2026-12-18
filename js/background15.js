@@ -287,12 +287,13 @@
     // study tables down the hall
     for (const [x, w] of [[110, 100], [256, 92], [472, 108], [624, 100], [1196, 104], [1350, 96], [1560, 66]]) studyTable(g, rnd, x, w);
     // QUIET PLEASE placards on two tables, and a stand by the entrance
-    for (const x of [300, 1240]) { R(g, BRASS_DK, x, 145, 26, 13); R(g, '#e8e0c8', x + 1, 146, 24, 11); Y.signText(g, 'QUIET', x + 1, 146, 24, 5, { face: 'small', col: '#2a2420', padY: 0, pad: 0 }); Y.signText(g, 'PLEASE', x + 1, 152, 24, 5, { face: 'small', col: '#2a2420', padY: 0, pad: 0 }); }
+    for (const x of [300, 1240]) { R(g, BRASS_DK, x, 143, 28, 15); R(g, '#e8e0c8', x + 1, 144, 26, 13); Y.signText(g, 'QUIET', x + 1, 145, 26, 5, { face: 'small', col: '#2a2420', padY: 0, pad: 0 }); Y.signText(g, 'PLEASE', x + 1, 151, 26, 5, { face: 'small', col: '#2a2420', padY: 0, pad: 0 });
+      for (let i = SCREENS.length - 1; i >= 0; i--) if (SCREENS[i].x > x - 4 && SCREENS[i].x < x + 32) SCREENS.splice(i, 1); } // a laptop hidden behind the placard can't light up over it
     R(g, BRASS_DK, 36, 132, 2, 46); R(g, BRASS_DK, 30, 176, 14, 2);
-    R(g, '#2a1e14', 6, 102, 56, 32); R(g, BRASS, 7, 103, 54, 30); R(g, '#1e2a24', 9, 105, 50, 26);
-    Y.signText(g, 'COMMONS', 9, 106, 50, 11, { face: 'tall', col: BRASS_LT });
-    Y.signText(g, 'ROOM', 9, 117, 50, 7, { face: 'pixel', col: BRASS_LT });
-    Y.signText(g, 'QUIET PLEASE', 9, 125, 50, 5, { face: 'small', col: '#c8d0c0', padY: 0, pad: 0 });
+    R(g, '#2a1e14', 6, 100, 56, 36); R(g, BRASS, 7, 101, 54, 34); R(g, '#1e2a24', 9, 103, 50, 30);
+    Y.signText(g, 'COMMONS', 9, 104, 50, 11, { face: 'tall', col: BRASS_LT });
+    Y.signText(g, 'ROOM', 9, 116, 50, 8, { face: 'pixel', col: BRASS_LT, padY: 0 });
+    Y.signText(g, 'QUIET PLEASE', 9, 126, 50, 5, { face: 'small', col: '#c8d0c0', padY: 0, pad: 0 });
     // hanging lanterns, one in each bay
     for (const [xl, xr] of bays) {
       const x = Math.round((xl + xr) / 2); if (Math.abs(x - FIRE_X) < 80 || xr - xl < 150) continue;
@@ -337,9 +338,9 @@
     R(g, 'rgba(0,0,0,0.25)', x + 14, y, 2, h); // a fold
   }
   function plaque(g, x, y) {
-    R(g, '#2a2216', x, y, 46, 14); R(g, '#6a5428', x + 1, y + 1, 44, 12);
-    Y.signText(g, 'NATIONALITY', x + 1, y + 1, 44, 6, { face: 'small', col: '#f0dc98', padY: 0, pad: 0 });
-    Y.signText(g, 'ROOM', x + 1, y + 7, 44, 6, { face: 'small', col: '#f0dc98', padY: 0, pad: 0 });
+    R(g, '#2a2216', x - 1, y - 1, 48, 17); R(g, '#6a5428', x, y, 46, 15);
+    Y.signText(g, 'NATIONALITY', x, y + 1, 46, 6, { face: 'small', col: '#f0dc98', padY: 0, pad: 0 });
+    Y.signText(g, 'ROOM', x, y + 8, 46, 6, { face: 'small', col: '#f0dc98', padY: 0, pad: 0 });
   }
   function displayCase(g, rnd, x, y) { // a glass case on legs, with folk things inside
     R(g, OAK_DK, x, y, 40, 30); R(g, OAK, x + 1, y + 24, 38, 6);
@@ -521,8 +522,8 @@
     R(g, OAK, STAIR_X - 18, 96, 36, BASE_Y - 96); R(g, OAK_LT, STAIR_X - 18, 96, 36, 1);
     R(g, '#2a3440', STAIR_X - 10, 104, 20, 22); for (let k = 0; k < 20; k += 4) { R(g, 'rgba(180,190,200,0.35)', STAIR_X - 10 + k, 104, 1, 22); R(g, 'rgba(180,190,200,0.35)', STAIR_X - 10, 104 + k, 20, 1); }
     R(g, '#c8ccd0', STAIR_X - 16, 136, 32, 3);
-    R(g, '#1a1a1a', STAIR_X + 26, 112, 22, 10); R(g, '#f0f0e8', STAIR_X + 27, 113, 20, 8);
-    Y.signText(g, 'STAIR', STAIR_X + 27, 113, 20, 8, { face: 'small', col: '#1a1a1a', pad: 0 });
+    R(g, '#1a1a1a', STAIR_X + 26, 112, 27, 10); R(g, '#f0f0e8', STAIR_X + 27, 113, 25, 8);
+    Y.signText(g, 'STAIR', STAIR_X + 27, 113, 25, 8, { face: 'small', col: '#1a1a1a', pad: 1 });
     R(g, '#1a1a1a', STAIR_X - 14, 72, 28, 12); EXITS.push({ x: STAIR_X - 13, y: 73, w: 26, h: 10 });
     // the office hallway: cream plaster over dark oak wainscot
     R(g, '#a0927a', 4000, 0, 460, BASE_Y); vgrad(g, 4000, 0, 460, 60, 'rgba(14,10,10,0.7)', 'rgba(14,10,10,0)');
@@ -533,7 +534,8 @@
       R(g, '#2a1a0e', x - 20, 92, 40, BASE_Y - 92); R(g, OAK, x - 17, 95, 34, BASE_Y - 95);
       R(g, lit ? '#e8d8a8' : '#5a6070', x - 13, 100, 26, 30); if (lit) glow(g, x, 115, 30, 'rgba(255,220,150,0.4)', 0.5);
       R(g, '#2a1a0e', x - 1, 100, 2, 30);
-      Y.signText(g, num, x - 13, 102, 26, 8, { face: 'small', col: lit ? '#3a3020' : '#2a2c34' });
+      R(g, lit ? '#e8d8a8' : '#5a6070', x - 10, 102, 20, 8); // the number is lettered on the glass, across the muntin
+      Y.signText(g, num, x - 10, 102, 20, 8, { face: 'small', col: lit ? '#3a3020' : '#1e2028' });
       R(g, BRASS_LT, x + 11, 140, 3, 3);
     }
     R(g, '#5a3a20', 4100, 88, 36, 26); R(g, '#a87a4a', 4102, 90, 32, 22); // a bulletin board with flyers
@@ -595,11 +597,11 @@
     g.strokeStyle = '#1a1a1a'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 18, y - 46); g.quadraticCurveTo(x + 30, y - 20, x + 40, y - 2); g.stroke(); // the cord
   }
   function wetSign(g, x, y) { // a yellow A-frame CAUTION WET FLOOR sign
-    poly(g, '#a88a10', [x - 16, y, x - 14, y - 32, x + 14, y - 32, x + 16, y]);
-    poly(g, '#f0d020', [x - 15, y, x - 13, y - 31, x + 13, y - 31, x + 15, y]);
-    R(g, '#1a1a1a', x - 13, y - 29, 28, 7); Y.signText(g, 'CAUTION', x - 13, y - 29, 28, 7, { face: 'small', col: '#f0d020', pad: 0, padY: 1 });
-    Y.signText(g, 'WET', x - 13, y - 21, 28, 6, { face: 'small', col: '#1a1a1a', pad: 0, padY: 0 });
-    Y.signText(g, 'FLOOR', x - 13, y - 15, 28, 6, { face: 'small', col: '#1a1a1a', pad: 0, padY: 0 });
+    poly(g, '#a88a10', [x - 19, y, x - 17, y - 33, x + 17, y - 33, x + 19, y]);
+    poly(g, '#f0d020', [x - 18, y, x - 16, y - 32, x + 16, y - 32, x + 18, y]);
+    R(g, '#1a1a1a', x - 16, y - 31, 32, 7); Y.signText(g, 'CAUTION', x - 16, y - 31, 32, 7, { face: 'small', col: '#f0d020', pad: 1, padY: 1 });
+    Y.signText(g, 'WET', x - 16, y - 22, 32, 5, { face: 'small', col: '#1a1a1a', pad: 0, padY: 0 });
+    Y.signText(g, 'FLOOR', x - 16, y - 15, 32, 5, { face: 'small', col: '#1a1a1a', pad: 0, padY: 0 });
     poly(g, '#1a1a1a', [x - 4, y - 2, x + 4, y - 2, x, y - 8]); R(g, '#f0d020', x, y - 6, 1, 2);
   }
   function cityLayer() { // the city at night far below, seen through the windows

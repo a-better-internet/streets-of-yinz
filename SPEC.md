@@ -4,8 +4,8 @@ The living spec. Read it before work; update it after. Each decision records its
 feature has acceptance criteria that the `reviewer` agent checks against.
 
 Status: rounds 1-9 are built. The spec was written after the fact from rounds 1-7; the user
-approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was approved and built. Round 10 (D29-D36) is specified and awaiting the user's
-approval.
+approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was approved and built. Round 10 (D29-D38) is specified and awaiting the user's
+approval. Sign lettering (D37, D38) comes first: the user found many signs unreadable or sloppy.
 
 ## Goals
 
@@ -34,7 +34,7 @@ approval.
 | D3 | Stages are data objects; backgrounds are themes built on a shared parallax kit | Adding a stage is mostly data plus one background file |
 | D4 | Stage order follows the story chain below | The user set it (Round 7: Highland Park right after Sharpsburg; Round 9: Carrie before the tunnel, the Cathedral of Learning after it) |
 | D5 | Stage 1 gentle, difficulty rises per stage (`difficulty` multipliers from dmg 0.65 / 1 attacker at a time in stage 1, 1.22 / 1.24 / 1.26 at stages 8-10 (D33), 1.30 at Carrie (13), 1.32 in the tunnel (14), 1.34 at the Cathedral (15), 3-4 attackers) | The user found the first version too hard (Round 2) |
-| D6 | Sign text always goes through `Y.signText` with font variety and size caps | The user asked for varied fonts that fit their boxes and are not oversized (Round 5) |
+| D6 | Sign text always goes through `Y.signText` with font variety and size caps (faces revised by D37) | The user asked for varied fonts that fit their boxes and are not oversized (Round 5) |
 | D7 | Some stretches are angled streets (`slope`) with the camera following up and down | The user asked for levels that aren't only side-scrolling (Round 5) |
 | D8 | Long weapons swing two-handed with wind-up and follow-through | The user asked for more realistic swings (Round 5) |
 | D9 | Indoor stages are entered through a door transition (fade + caption) from an outdoor area | Belvedere's side door (Round 3) and Jerry's "COME ON UP" stairs (Round 7) |
@@ -65,6 +65,8 @@ approval.
 | D34 | Loose weapons on the floor that nobody placed there (dropped or thrown) blink after 12 s and vanish at 15 s; at most 6 loose weapons, the oldest goes first. Weapons a stage places stay until picked up | Inside a locked section dropped weapons piled up (9 on the floor at 50 s in stage 10) and cluttered the fight. The user's pick (Round 10) |
 | D35 | Continuing after GAME OVER keeps the score; the HUD shows the number of continues used | The user's pick (Round 10); wiping the score punished the player for wanting to keep playing |
 | D36 | Parallel builds this round: the lead owns the shared files (D28) and also does the kit fix, D33 and D34 itself; one builder per art stage (9, 10) in its own worktree; one gameplay builder owns `input.js`, `main.js`, `index.html` and `css/style.css` for D31 and D32, and sends the lead the few `game.js` lines it needs (pause-menu SOUND item, continue count) | The user approved parallel builders (Round 10); keeps each file with one owner |
+| D37 | Sign lettering is bitmap only. The browser-font faces (serif, italic, sans, black, mono) are replaced by hand-made pixel faces with the same names, so every call keeps working: a 5x7 serif, a slanted italic made by whole-pixel row shifts, a heavy block face, a 4-wide condensed face for long names, plus the existing pixel, small, tall and bold. Larger signs use whole-number scales (2x, 3x) when the box and `max` allow. Text is never scaled by a fraction: if it doesn't fit, `signText` tries the condensed face, then two lines when the box is tall enough, then the 3x5 small face; if nothing fits, the audit flags it and the sign's wording or box is changed | The user found many signs unreadable or sloppy (Round 10). Browser fonts drawn 6-7 px tall and snapped to pixels come out ragged, and fractional squeezing drops pixel columns at random; every bitmap-face sign read fine |
+| D38 | `tools/signaudit.js` checks every sign in every stage before anything ships: it builds each background, records each `signText` call, flags fractional squeezing, browser-font faces, lettering under 5 px, lettering outside its box and lettering on top of other lettering, and writes a contact sheet of every sign at 3x. Builders run it and look at the sheet for each stage they touch; the reviewer looks at the sheets; speccheck fails if it flags anything | The user asked that these problems be found and fixed in advance. The first run flagged 362 of 850 signs, including every bad sign in the user's screenshots |
 
 ## Story and stage order
 
@@ -172,6 +174,15 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 
 ### Round 10
 
+- S1. `node tools/signaudit.js` flags nothing in any stage (no squeeze, browser font, lettering under 5 px,
+  spill or overlap), and speccheck runs it.
+- S2. On each stage's contact sheet every sign can be read at a glance at 1x, letters are evenly
+  spaced, and no two lines of lettering touch. The reviewer looks at all 15 sheets.
+- S3. The signs in the user's screenshots read cleanly: STEEL CITY OFFICE, CHIPPED HAM DELI and the
+  blue sign in Dahntahn; SAMMY'S FISH MARKET, STRIP COFFEE ROASTERS, the FARM FRESH awning (no
+  second line drawn over it), the chalkboards and the black sign at the right edge in the Strip.
+- S4. Shops still look different from each other: at least five faces are used across the game,
+  and neighbouring shops don't share a face and color.
 - K1. On every slope stage, at a camera position that spans a slope join, a half-transparent test
   fill gives identical pixels on both sides of every join (Playwright check in `tools/`). Slope art
   that shears (D7) is unchanged otherwise; A7 still holds.

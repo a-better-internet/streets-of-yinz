@@ -245,6 +245,7 @@ window.Y = window.Y || {};
       else put(oc, 1, 1);
     }
     put(c, 0, 0);
+    if (Y.signAudit) Y.signAudit.push({ s, face, asked: o.face || 'pixel', box: [x, y, w, h], out: [dx, dy, Math.round(dw), Math.round(dh)], sx, sy, gh: c.height, cv: g.canvas, outline: o.outline || o.shadow || null, col });
     return { x: dx, y: dy, w: dw, h: dh };
   };
   const recolorCache = new WeakMap();

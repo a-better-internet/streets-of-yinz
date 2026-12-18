@@ -68,11 +68,13 @@ user before going parallel**.
   `fillRect` and polygons; no anti-aliased text.
 - **Layout constants:** `BASE_Y` 170 (building base), `CURB_Y` 196; fighters walk on y 180-262. The
   HUD covers y 0-30, so nothing important goes up there.
-- **Text:** all sign lettering goes through `Y.signText(g, str, x, y, w, h, opts)`, which always fits
-  the box. Vary `face` (pixel, small, tall, bold, serif, italic, sans, black, mono) to suit the
-  business. Keep `max` (size cap, default 10) small; only hero signs get big. Two-line signs are two
-  calls, not `wrap`, when the box is short. Check signs in screenshots: no overlapping lines, nothing
-  spilling over.
+- **Text:** all sign lettering goes through `Y.signText(g, str, x, y, w, h, opts)`. Every face is a
+  bitmap pixel face (D37); text is never squeezed by a fraction. Vary `face` (pixel, small, tall,
+  bold, serif, italic, sans, black, mono) to suit the business. Keep `max` (size cap, default 10)
+  small; only hero signs get big. Two-line signs are two calls, not `wrap`, when the box is short.
+  Size boxes for the words: if the audit flags a sign, shorten the wording or enlarge the box.
+  **Run `node tools/signaudit.js <outDir> <stages>` for every stage you touch, fix every flag, and
+  look at its contact sheet** before reporting.
 - **Color:** each stage has its own time of day and palette, finished with a `grade` overlay. Lit
   windows, neon and fire use `glow`. Keep backgrounds lower in contrast than the fighters, so
   fighters and items read clearly.
@@ -109,6 +111,8 @@ user before going parallel**.
 Run from the repo root. Stage numbers in URLs are 1-based; tool arguments are 0-based.
 
 - Syntax: `for f in js/*.js; do node --check $f || break; done`
+- `node tools/signaudit.js /tmp/signs 1,2`: every sign in those stages (1-based), flags unreadable
+  lettering and writes a 3x contact sheet per stage. Must flag 0.
 - `node tools/speccheck.js`: checks the testable SPEC.md criteria (sign text, no "vault", no team
   names, stage/boss/README consistency). Must report 0 failed. Add a check when you add a criterion
   that can be tested by reading code or data.

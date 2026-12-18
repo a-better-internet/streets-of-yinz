@@ -157,7 +157,8 @@
       else if (f === 'fountain') { R(g, '#6a6e76', x + 80, BASE_Y - 30, 10, 30); R(g, '#8a8e96', x + 76, BASE_Y - 34, 18, 5); R(g, '#c8ccd2', x + 84, BASE_Y - 38, 3, 4); R(g, '#e8e0c8', x + 100, BASE_Y - 30, 30, 9); Y.signText(g, 'DRINK', x + 100, BASE_Y - 30, 30, 9, { face: 'small', col: '#2a4a6a' }); }
     }
     R(g, '#2a3a2a', x0 + 900, 104, 96, 16); R(g, '#e8e0c8', x0 + 901, 105, 94, 1); Y.text(g, 'RESERVOIR NO. 1', x0 + 948, 109, '#e8e0c8', 1, 'center', null); R(g, '#2a2a2e', x0 + 947, 120, 2, 40);
-    R(g, '#e8e0c8', x0 + 1700, 100, 106, 20); Y.signText(g, 'NO SWIMMING', x0 + 1700, 100, 106, 10, { face: 'tall', col: '#8a1a1a' }); Y.signText(g, 'NO FISHING', x0 + 1700, 110, 106, 10, { face: 'small', col: '#2a2a2a' }); R(g, '#2a2a2e', x0 + 1752, 120, 2, 40);
+    // clear of the lamp at RES0 + 1780
+    R(g, '#2a2a2e', x0 + 1689, 97, 84, 25); R(g, '#e8e0c8', x0 + 1690, 98, 82, 23); Y.signText(g, 'NO SWIMMING', x0 + 1690, 99, 82, 10, { face: 'black', col: '#8a1a1a' }); Y.signText(g, 'NO FISHING', x0 + 1690, 109, 82, 10, { face: 'sans', col: '#2a2a2a' }); R(g, '#2a2a2e', x0 + 1730, 122, 2, 38);
   }
   function gatehouse(g, rnd, x) { // the old beaux-arts gatehouse at the reservoir's end
     stoneTex(g, rnd, x, 36, 360, BASE_Y - 36, '#c8bca8'); grime(g, x, 36, 360, BASE_Y - 36, 0.2);

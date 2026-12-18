@@ -38,6 +38,12 @@
     o = o || {};
     const bg = o.bg || '#f6f4ee';
     R(g, 'rgba(0,0,0,0.25)', x + 1, y + 1, w, h); R(g, bg, x, y, w, h); R(g, Y.shade(bg, 0.85), x, y + h - 1, w, 1);
+    if (o.lines) { // stacked lines, each its own call: [text, face, color], laid out with a 2 px gap
+      const hs = o.lines.map(([, f]) => (f === 'small' ? 5 : f === 'tall' ? 10 : 7)), tot = hs.reduce((a, b) => a + b, 0) + 2 * (hs.length - 1);
+      let ly = y + Math.floor((h - tot) / 2);
+      o.lines.forEach(([t, f, c], i) => { Y.signText(g, t, x, ly, w, hs[i], { face: f, col: c || o.col || '#141418', pad: 2, padY: 0, wrap: false }); ly += hs[i] + 2; });
+      return;
+    }
     Y.signText(g, txt, x, y, w, h, Object.assign({ face: 'tall', col: '#141418', pad: 2, padY: 1, wrap: true }, o));
   }
 
@@ -154,9 +160,9 @@
     }
     // the far rows of bins, cards sticking up
     for (let x = x0; x < w - 60;) {
-      const bw = 120 + Math.floor(rnd() * 120);
+      const bw = Math.min(120 + Math.floor(rnd() * 120), w - 4 - x);
       const cards = []; for (let k = 10; k < bw - 30; k += 50 + rnd() * 40) cards.push([k, GENRES_FAR[Math.floor(rnd() * GENRES_FAR.length)], rnd() < 0.15 ? { bg: '#3aa0a8', col: '#f4f4f0' } : rnd() < 0.15 ? { bg: '#141418', col: '#f4f4f0' } : {}]);
-      smallBin(g, rnd, x, bw, 164, cards);
+      smallBin(g, rnd, x, bw, 164, cards.filter(([k, t]) => k + Math.max(18, t.length * 4 + 6) <= bw));
       x += bw + 26 + Math.floor(rnd() * 30);
     }
     return c;
@@ -190,13 +196,13 @@
     R(g, '#8a7656', x0, mid, x1 - x0, 2); R(g, '#7a6a4a', x0, BASE_Y - 6, x1 - x0, 6);
     for (let i = 0; i < 40; i++) R(g, 'rgba(90,70,40,0.18)', x0 + rnd() * (x1 - x0), mid + 10 + rnd() * 70, 1, 4 + rnd() * 10); // streaks
     // the big hand-painted sign
-    const sx = 322, sy = 92, sw = 330, sh = 46;
+    const sx = 322, sy = 92, sw = 330, sh = 49;
     R(g, '#6a5a44', sx - 2, sy - 2, sw + 4, sh + 4); R(g, '#f6f4ec', sx, sy, sw, sh);
     for (let i = 0; i < 60; i++) R(g, 'rgba(160,150,130,0.12)', sx + rnd() * sw, sy + rnd() * sh, 3, 1);
-    Y.signText(g, "JERRY'S", sx + 8, sy + 3, 128, 22, { face: 'black', col: '#c81e1a', pad: 0, padY: 0, max: 28 });
-    Y.signText(g, 'FINE USED', sx + 8, sy + 26, 128, 10, { face: 'tall', col: '#c81e1a', pad: 0, padY: 0, max: 14 });
-    Y.signText(g, 'BUY  SELL  TRADE', sx + 8, sy + 37, 128, 8, { face: 'sans', col: '#c81e1a', pad: 0, padY: 0, max: 12 });
-    Y.signText(g, 'RECORDS', sx + 146, sy + 18, 176, 25, { face: 'black', col: '#c81e1a', pad: 0, padY: 0, max: 30 });
+    Y.signText(g, "JERRY'S", sx + 8, sy + 3, 128, 21, { face: 'black', col: '#c81e1a', pad: 0, padY: 0, max: 21 });
+    Y.signText(g, 'FINE USED', sx + 8, sy + 28, 128, 7, { face: 'bold', col: '#c81e1a', pad: 0, padY: 0, max: 7 });
+    Y.signText(g, 'BUY  SELL  TRADE', sx + 8, sy + 39, 128, 7, { face: 'sans', col: '#c81e1a', pad: 0, padY: 0, max: 7 });
+    Y.signText(g, 'RECORDS', sx + 146, sy + 17, 176, 30, { face: 'black', col: '#c81e1a', pad: 0, padY: 0, max: 21 });
     // a music staff with notes across the top right of the sign
     for (let k = 0; k < 5; k++) R(g, '#c81e1a', sx + 146, sy + 4 + k * 2.6, 176, 1);
     for (const [nx, ny] of [[160, 11], [184, 7], [208, 13], [232, 9], [256, 5], [282, 12], [304, 8]]) { g.fillStyle = '#c81e1a'; g.beginPath(); g.ellipse(sx + nx, sy + ny, 2.6, 1.8, -0.4, 0, 7); g.fill(); R(g, '#c81e1a', sx + nx + 2, sy + ny - 9, 1, 9); }
@@ -207,13 +213,13 @@
     shirt(g, rnd, wx + ww - 30, wy - 4, '#e8e0d0');
     R(g, 'rgba(200,220,240,0.25)', wx + 4, wy + 2, 30, wh - 4); R(g, 'rgba(255,255,255,0.35)', wx + 8, wy + 2, 3, wh - 4);
     // WE PAY $ CASH $ FOR RECORDS
-    const px = 478, py = 144;
-    R(g, '#2a2a2a', px - 1, py - 1, 60, 22); R(g, '#f6f4ec', px, py, 58, 20);
-    Y.signText(g, 'WE PAY $ CASH $', px, py + 1, 58, 7, { face: 'small', col: '#c81e1a', pad: 1, padY: 0 });
-    Y.signText(g, 'FOR RECORDS', px, py + 7, 58, 6, { face: 'small', col: '#141418', pad: 1, padY: 0 });
-    Y.signText(g, "33'S 45'S 78'S", px, py + 13, 58, 6, { face: 'small', col: '#c81e1a', pad: 1, padY: 0 });
+    const px = 474, py = 145;
+    R(g, '#2a2a2a', px - 1, py - 1, 66, 25); R(g, '#f6f4ec', px, py, 64, 23);
+    Y.signText(g, 'WE PAY $ CASH $', px, py + 2, 64, 5, { face: 'small', col: '#c81e1a', pad: 2, padY: 0 });
+    Y.signText(g, 'FOR RECORDS', px, py + 9, 64, 5, { face: 'small', col: '#141418', pad: 2, padY: 0 });
+    Y.signText(g, "33'S 45'S 78'S", px, py + 16, 64, 5, { face: 'small', col: '#c81e1a', pad: 2, padY: 0 });
     // store hours, taped up
-    R(g, '#f4f4f0', 548, 146, 26, 18); Y.signText(g, 'HOURS', 548, 146, 26, 6, { face: 'small', col: '#141418', pad: 1, padY: 0 }); for (let k = 0; k < 4; k++) R(g, '#5a5a5a', 551, 154 + k * 2.4, 20, 1);
+    R(g, '#f4f4f0', 548, 146, 26, 18); Y.signText(g, 'HOURS', 548, 147, 26, 5, { face: 'small', col: '#141418', pad: 1, padY: 0 }); for (let k = 0; k < 4; k++) R(g, '#5a5a5a', 551, 155 + k * 2, 20, 1);
     // COME ON UP! with its red arrows
     const cx = DOOR_X - 38, cy = 84;
     R(g, '#2a2a2a', cx - 1, cy - 1, 78, 28); R(g, '#f6f4ec', cx, cy, 76, 26);
@@ -243,11 +249,12 @@
     R(g, '#c8c8c4', 0, CURB_Y, EXT_END + 40, 2); R(g, '#2a2a2e', 0, CURB_Y + 2, EXT_END + 40, 2);
     for (let x = 10; x < EXT_END + 40; x += 60) R(g, '#e8d040', x, 236, 30, 2); // the centre line
     Y.BGU.streetDetail(g, rnd, 0, EXT_END + 40, CURB_Y + 4, H);
-    Y.BGU.lampPost(g, 250); Y.BGU.lampPost(g, 880); Y.BGU.meter(g, 150); Y.BGU.meter(g, 540); Y.BGU.hydrant(g, 312);
+    Y.BGU.lampPost(g, 297); Y.BGU.lampPost(g, 816); Y.BGU.meter(g, 150); Y.BGU.meter(g, 540); Y.BGU.hydrant(g, 312); // lamps at the party walls, clear of the shop signs
     // a bike rack with one bike, a sidewalk sign
     R(g, '#3a3a40', 600, BASE_Y + 4, 2, 14); R(g, '#3a3a40', 616, BASE_Y + 4, 2, 14); R(g, '#3a3a40', 600, BASE_Y + 4, 18, 2);
     g.strokeStyle = '#2a8a5a'; g.lineWidth = 2; for (const bx of [596, 624]) { g.beginPath(); g.arc(bx, BASE_Y + 14, 7, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(596, BASE_Y + 14); g.lineTo(606, BASE_Y + 4); g.lineTo(618, BASE_Y + 4); g.lineTo(624, BASE_Y + 14); g.stroke();
-    poly(g, '#2a2a2e', [520, BASE_Y + 22, 528, BASE_Y - 8, 536, BASE_Y + 22]); R(g, '#f4f4f0', 523, BASE_Y - 2, 10, 14); Y.signText(g, 'RECORDS UPSTAIRS', 523, BASE_Y - 2, 10, 14, { face: 'small', col: '#c81e1a', pad: 0, padY: 0 });
+    poly(g, '#2a2a2e', [547, BASE_Y + 24, 566, BASE_Y - 6, 585, BASE_Y + 24]); R(g, '#2a2a2e', 546, BASE_Y - 3, 40, 20); R(g, '#f4f4f0', 547, BASE_Y - 2, 38, 18);
+    Y.signText(g, 'RECORDS', 547, BASE_Y, 38, 5, { face: 'small', col: '#c81e1a', pad: 2, padY: 0 }); Y.signText(g, 'UPSTAIRS', 547, BASE_Y + 7, 38, 5, { face: 'small', col: '#141418', pad: 2, padY: 0 }); poly(g, '#c81e1a', [563, BASE_Y + 13, 569, BASE_Y + 13, 566, BASE_Y + 16]);
   }
 
   // -------- upstairs
@@ -280,7 +287,8 @@
   }
   function letters(a, b) { const out = []; for (let c = a.charCodeAt(0); c <= b.charCodeAt(0); c++) out.push(String.fromCharCode(c)); return out; }
   function binRun(g, rnd, x, w, labels, style, big) { // alphabet tabs evenly along a bin, plus a big section card or two
-    const cards = labels.map((t, i) => [6 + i * Math.max(20, (w - 30) / Math.max(1, labels.length)), t, { face: 'tall', w: 12, h: 10, pad: 1 }]);
+    const span = big && big.length ? Math.min(...big.map((b) => b[0])) - 10 : w - 30; // tabs stop short of the big card
+    const cards = labels.map((t, i) => [6 + Math.round(i * Math.min(20, (span - 12) / Math.max(1, labels.length - 1))), t, { face: 'tall', w: 12, h: 10, pad: 1 }]);
     bin(g, rnd, x, w, cards.concat(big || []), style);
   }
   function stairs(g, rnd, x) { // the top of the stairs: banister and balusters around the stairwell
@@ -365,17 +373,17 @@
     // classical, then the back corner
     const TEAL = { bg: '#3aa6b0', col: '#f4f4f0' }, BIG = (t, o) => Object.assign({ face: 'black', w: 60, h: 18 }, o);
     const RUN = [
-      ['bin', 220, ['A', 'B', 'C', 'D', 'E', 'F', 'G'], 0, [[90, 'ROCK', BIG()]]], 20,
-      ['bin', 240, ['H', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'S'], 2, [[100, 'ROCK', BIG()]]], 20,
+      ['bin', 220, ['A', 'B', 'C', 'D', 'E', 'F', 'G'], 0, [[150, 'ROCK', BIG()]]], 20,
+      ['bin', 240, ['H', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'S'], 2, [[182, 'ROCK', BIG({ w: 54 })]]], 20,
       ['bin', 150, null, 0, [[20, 'HEAVY METAL', { bg: '#141418', col: '#f4f4f0', face: 'black', w: 70, h: 18 }]]], 20,
-      ['bin', 170, null, 2, [[10, 'ALTERNATIVE / PUNK  NEW ARRIVALS BEHIND THIS BROWSER', { w: 80, h: 26, face: 'small' }], [110, 'T-Z', { face: 'tall', w: 22, h: 12 }]]], 36,
+      ['bin', 170, null, 2, [[8, 'ALTERNATIVE / PUNK  NEW ARRIVALS BEHIND THIS BROWSER', { w: 92, h: 25, lines: [['ALTERNATIVE / PUNK', 'condensed', '#141418'], ['NEW ARRIVALS', 'small', '#c81e1a'], ['BEHIND THIS BROWSER', 'small', '#141418']] }], [110, 'T-Z', { face: 'tall', w: 22, h: 12 }]]], 36,
       ['bin', 180, null, 1, [[50, 'SOUL', BIG({ col: '#c81e1a', w: 64, h: 20 })]]], 20,
       ['bin', 200, null, 0, [[14, 'BLUES + R&B', { w: 76, h: 16, face: 'serif' }], [130, 'FUNK', { w: 36 }]]], 20,
       ['bin', 210, null, 1, [[20, 'NEW', { face: 'italic', col: '#c81e1a', w: 30, h: 12 }], [54, 'JAZZ', { face: 'serif', w: 48, h: 18 }], [140, 'VOCALS', { w: 40 }]]], 36,
       ['bin', 200, null, 0, [[14, 'vinyl  GOOD  NEW ARRIVALS', Object.assign({ w: 60, h: 24 }, TEAL)], [120, 'vinyl  GOOD  NEW ARRIVALS', Object.assign({ w: 60, h: 24 }, TEAL)]]], 20,
-      ['bin', 170, null, 2, [[24, 'SEALED  GOOD STUFF', { w: 64, h: 22, col: '#c81e1a' }]]], 20,
+      ['bin', 170, null, 2, [[24, 'SEALED  GOOD STUFF', { w: 64, h: 22, col: '#c81e1a', lines: [['SEALED', 'black'], ['GOOD STUFF', 'pixel']] }]]], 20,
       ['bin', 190, null, 0, [[16, 'IMPORTS', BIG({ w: 56, h: 16 })], [110, 'vinyl  GOOD  NEW ARRIVALS', Object.assign({ w: 60, h: 24 }, TEAL)]]], 36,
-      ['bin', 190, null, 1, [[14, 'SOUND TRACKS', BIG()], [100, 'NEW SOUNDTRACKS', { w: 58, h: 18 }]]], 16,
+      ['bin', 190, null, 1, [[14, 'SOUND TRACKS', BIG()], [100, 'NEW SOUNDTRACKS', { w: 60, h: 20, lines: [['NEW', 'pixel', '#c81e1a'], ['SOUNDTRACKS', 'condensed']] }]]], 16,
       ['shelf', 130], 8, ['ladder', 30], 12,
       ['bin', 200, null, 0, [[14, 'CLASSICAL', { face: 'serif', w: 64, h: 16 }], [120, 'FOLK', { w: 36 }]]], 20,
       ['bin', 140, null, 1, [[14, 'POLKA', BIG({ col: '#2a7a3a', w: 50, h: 16 })], [76, "PGH n'at", { face: 'italic', w: 44, lower: true }]]], 36,
@@ -392,7 +400,7 @@
       else if (kind === 'ladder') ladder(g, cx);
       else if (kind === '45s') fortyFives(g, rnd, cx);
       else if (kind === 'standee') standee(g, cx + 16);
-      else if (kind === 'boxes') for (let k = 0; k < 5; k++) { const bx = cx + k * 34, n = 2 + (k % 3); for (let j = 0; j < n; j++) { R(g, '#5a3e22', bx, BASE_Y - 22 - j * 22, 30, 22); R(g, '#c8a068', bx + 1, BASE_Y - 21 - j * 22, 28, 20); R(g, '#d8c8a0', bx + 13, BASE_Y - 21 - j * 22, 4, 20); if ((j + k) % 3 === 0) { R(g, '#f4f4f0', bx + 4, BASE_Y - 16 - j * 22, 22, 8); Y.signText(g, ['UNPRICED', 'ESTATE', '78s', 'JAZZ?'][(j + k) % 4], bx + 4, BASE_Y - 16 - j * 22, 22, 8, { face: 'small', col: '#141418', pad: 0, padY: 0 }); } } }
+      else if (kind === 'boxes') for (let k = 0; k < 5; k++) { const bx = cx + k * 34, n = 2 + (k % 3); for (let j = 0; j < n; j++) { R(g, '#5a3e22', bx, BASE_Y - 22 - j * 22, 30, 22); R(g, '#c8a068', bx + 1, BASE_Y - 21 - j * 22, 28, 20); R(g, '#d8c8a0', bx + 13, BASE_Y - 21 - j * 22, 4, 20); if ((j + k) % 3 === 0) { R(g, '#f4f4f0', bx + 2, BASE_Y - 16 - j * 22, 26, 8); Y.signText(g, ['AS IS', 'ESTATE', "78's", 'JAZZ?'][(j + k) % 4], bx + 2, BASE_Y - 16 - j * 22, 26, 8, { face: 'small', col: '#141418', pad: 1 }); } } }
       else if (kind === 'door') { R(g, '#f6f4ee', cx, 96, 60, BASE_Y - 96); R(g, '#c8c4bc', cx + 2, 98, 56, BASE_Y - 98); R(g, '#9a9690', cx + 48, 130, 3, 8); card(g, cx + 6, 106, 48, 16, 'EMPLOYEES ONLY', { face: 'small', col: '#c81e1a' }); }
       cx += iw;
     }

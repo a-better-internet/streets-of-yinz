@@ -2,7 +2,7 @@
 //   node tools/signaudit.js [outDir] [stages]     e.g.  node tools/signaudit.js /tmp/signs 1,2
 // Builds every stage's background with Y.signAudit on, records every Y.signText call, and flags:
 //   SQUEEZE  text scaled by a fraction (drops or doubles pixel columns)
-//   VECTOR   a browser-font face (rasterized small, it comes out ragged)
+//   OVERFLOW nothing fit, so the 3x5 face was drawn clipped to the box (shorten the words or grow the box)
 //   TINY     lettering under 5 px tall
 //   SPILL    lettering outside its box
 //   OVERLAP  two signs' lettering on top of each other in the same layer
@@ -26,7 +26,6 @@ fs.mkdirSync(outDir, { recursive: true });
   for (let si = 0; si < n; si++) {
     if (only && !only.includes(si + 1)) continue;
     const r = await p.evaluate((si) => {
-      const VEC = ['serif', 'italic', 'sans', 'black', 'mono'];
       const S = Y.STAGE_LIST()[si], recs = [];
       const crop = (cv, a) => {
         const [x, y, w, h] = a.out, pad = 3;
@@ -60,9 +59,8 @@ fs.mkdirSync(outDir, { recursive: true });
       const flagged = [];
       for (const a of recs) {
         const f = [];
-        const squeeze = VEC.includes(a.face) ? (a.sx < ({ serif: 0.92, italic: 0.95, sans: 0.8, black: 0.78, mono: 0.86 }[a.face]) - 1e-9) : a.sx < 1 - 1e-9;
-        if (squeeze || a.sy < 1 - 1e-9) f.push('SQUEEZE x' + a.sx.toFixed(2) + (a.sy < 1 ? ' y' + a.sy.toFixed(2) : ''));
-        if (VEC.includes(a.face)) f.push('VECTOR ' + a.face);
+        if (a.sx !== 1 || a.sy !== 1) f.push('SQUEEZE x' + a.sx.toFixed(2) + ' y' + a.sy.toFixed(2));
+        if (a.over) f.push('OVERFLOW');
         if (a.out[3] < 5) f.push('TINY ' + a.out[3] + 'px');
         const [bx, by, bw, bh] = a.box, [ox, oy, ow, oh] = a.out;
         if (ox < bx - 1 || oy < by - 1 || ox + ow > bx + bw + 1 || oy + oh > by + bh + 1) f.push('SPILL');
@@ -93,7 +91,7 @@ fs.mkdirSync(outDir, { recursive: true });
       }
       return {
         name: S.name, n: recs.length, png: sheet.toDataURL('image/png'),
-        flags: recs.filter((a) => a.flags.length).map((a) => `"${a.s}" [${a.asked}->${a.face}] box ${a.box.map(Math.round).join(',')} ${a.where}: ${a.flags.join('; ')}`),
+        flags: recs.filter((a) => a.flags.length).map((a) => `"${a.s}" [${a.asked}->${a.face}${a.k > 1 ? ' x' + a.k : ''}${a.lines > 1 ? ' 2 lines' : ''}] box ${a.box.map(Math.round).join(',')} ${a.where}: ${a.flags.join('; ')}`),
       };
     }, si);
     fs.writeFileSync(path.join(outDir, `signs-${si + 1}.png`), Buffer.from(r.png.split(',')[1], 'base64'));

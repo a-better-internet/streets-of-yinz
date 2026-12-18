@@ -70,7 +70,8 @@ user before going parallel**.
   HUD covers y 0-30, so nothing important goes up there.
 - **Text:** all sign lettering goes through `Y.signText(g, str, x, y, w, h, opts)`. Every face is a
   bitmap pixel face (D37); text is never squeezed by a fraction. Vary `face` (pixel, small, tall,
-  bold, serif, italic, sans, black, mono) to suit the business. Keep `max` (size cap, default 10)
+  bold, serif, italic, sans, black, mono, condensed) to suit the business; `node tools/fontsheet.js
+  out.png 4` shows them all. `max` is the lettering height cap: 2x needs `max` >= 14. Keep `max` (size cap, default 10)
   small; only hero signs get big. Two-line signs are two calls, not `wrap`, when the box is short.
   Size boxes for the words: if the audit flags a sign, shorten the wording or enlarge the box.
   **Run `node tools/signaudit.js <outDir> <stages>` for every stage you touch, fix every flag, and

@@ -457,6 +457,13 @@ T ##### #.#.# ..#.. ..#.. ..#.. ..#.. .###.
     const al = o.align || 'center';
     const dy = Math.round(y + (h - dh) / 2);
     let bx = Infinity;
+    // audit only: snapshot the box before drawing (device pixels), to find the ink and judge contrast/cover later
+    let snap = null;
+    if (Y.signAudit && g.getImageData) {
+      const T = g.getTransform(), sx0 = Math.floor(T.a * x + T.c * y + T.e) - 2, sy0 = Math.floor(T.b * x + T.d * y + T.f) - 2;
+      const sw = Math.ceil(w * Math.abs(T.a)) + 4, sh = Math.ceil(h * Math.abs(T.d)) + 4;
+      snap = { x: sx0, y: sy0, w: sw, h: sh, T: [T.a, T.b, T.c, T.d], before: g.getImageData(sx0, sy0, sw, sh) };
+    }
     if (over) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); }
     const px = p.tight ? 0 : pad;
     cs.forEach((c, i) => {
@@ -470,7 +477,8 @@ T ##### #.#.# ..#.. ..#.. ..#.. ..#.. .###.
       g.drawImage(c, dx, ly);
     });
     if (over) g.restore();
-    if (Y.signAudit) Y.signAudit.push({ s, face: p.face, asked, k, lines: cs.length, over, box: [x, y, w, h], out: [bx, dy, dw, dh], sx: 1, sy: 1, gh: lh, cv: g.canvas, outline: o.outline || o.shadow || null, col });
+    if (snap) snap.after = g.getImageData(snap.x, snap.y, snap.w, snap.h);
+    if (Y.signAudit) Y.signAudit.push({ s, face: p.face, asked, k, lines: cs.length, over, tight: !!p.tight, snap, box: [x, y, w, h], out: [bx, dy, dw, dh], sx: 1, sy: 1, gh: lh, cv: g.canvas, outline: o.outline || o.shadow || null, col });
     return { x: bx, y: dy, w: dw, h: dh };
   };
 

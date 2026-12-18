@@ -6,6 +6,13 @@
 //   TINY     lettering under 5 px tall
 //   SPILL    lettering outside its box
 //   OVERLAP  two signs' lettering on top of each other in the same layer
+//   COVERED  other art drawn later paints over part of the lettering (awning, pole, lamp, another sign)
+//   FAINT    lettering too close in brightness to the board behind it, when drawn or in the finished
+//            picture (a wash or fade drawn later counts); "barely drawn" = almost no visible ink
+//   TIGHT    nothing fit with padding, so the letters touch the box edge
+//   TRANSFORM the lettering was drawn under a scale or skew (it would come out uneven)
+// Pixel checks compare snapshots that signText takes of its box (only while auditing).
+// ALL=1 lists every sign with its contrast, flagged or not.
 // It also walks the camera through each stage so signs drawn every frame (anim/near/fore) are seen.
 // Writes <outDir>/signs-<stage>.png: every sign cropped from what is drawn, at 3x, flagged ones in red.
 // Prints one line per flag and a total; exit code 1 if anything is flagged. Stage numbers are 1-based.
@@ -22,6 +29,7 @@ fs.mkdirSync(outDir, { recursive: true });
   await p.goto('file://' + path.resolve(__dirname, '../index.html'));
   await p.waitForTimeout(400);
   const n = await p.evaluate(() => Y.STAGE_LIST().length);
+  if (process.env.ALL) await p.evaluate(() => { window.__ALL = true; }); // ALL=1 lists every sign with its contrast
   let total = 0;
   for (let si = 0; si < n; si++) {
     if (only && !only.includes(si + 1)) continue;
@@ -37,7 +45,7 @@ fs.mkdirSync(outDir, { recursive: true });
       Y.signAudit = [];
       Y.makeBackground(S.theme);
       const stat = Y.signAudit; Y.signAudit = null;
-      stat.forEach((a) => { a.where = 'layer'; recs.push(a); });
+      stat.forEach((a) => { a.where = 'layer'; if (a.snap) a.snap.fin = a.cv.getContext('2d').getImageData(a.snap.x, a.snap.y, a.snap.w, a.snap.h); recs.push(a); });
       const crops = new Map(stat.map((a) => [a, crop(a.cv, a)]));
       // 2) per-frame signs: walk the camera, draw a frame, crop from the screen
       const g = Y.game; g.warpTo(si, -1, true);
@@ -52,7 +60,7 @@ fs.mkdirSync(outDir, { recursive: true });
           if (a.cv === stat[0]?.cv) continue;
           const key = a.s + '|' + Math.round(a.box[0] + x) + '|' + Math.round(a.box[1]);
           if (seen.has(key) || a.out[0] < 0 || a.out[0] + a.out[2] > 480) continue;
-          seen.add(key); a.where = 'frame@' + x; recs.push(a); crops.set(a, crop(a.cv, a));
+          seen.add(key); a.where = 'frame@' + x; if (a.snap) a.snap.fin = a.cv.getContext('2d').getImageData(a.snap.x, a.snap.y, a.snap.w, a.snap.h); recs.push(a); crops.set(a, crop(a.cv, a));
         }
       }
       // checks
@@ -64,6 +72,36 @@ fs.mkdirSync(outDir, { recursive: true });
         if (a.out[3] < 5) f.push('TINY ' + a.out[3] + 'px');
         const [bx, by, bw, bh] = a.box, [ox, oy, ow, oh] = a.out;
         if (ox < bx - 1 || oy < by - 1 || ox + ow > bx + bw + 1 || oy + oh > by + bh + 1) f.push('SPILL');
+        // pixel checks: ink = pixels the lettering changed; COVERED = ink later painted over by other
+        // art; FAINT = lettering too close in brightness to the board right behind it
+        const P = a.snap;
+        if (P && P.fin) {
+          const B = P.before.data, A = P.after.data, Fn = P.fin.data, N = B.length / 4;
+          const d = (X, Z2, i) => Math.abs(X[i] - Z2[i]) + Math.abs(X[i + 1] - Z2[i + 1]) + Math.abs(X[i + 2] - Z2[i + 2]);
+          const L = (X, i) => 0.299 * X[i] + 0.587 * X[i + 1] + 0.114 * X[i + 2];
+          const ink = [], rest = [];
+          for (let q = 0; q < N; q++) { const i = q * 4; (d(A, B, i) > 6 ? ink : rest).push(i); }
+          const area = Math.max(1, a.out[2] * a.out[3]);
+          if (ink.length < Math.max(4, area * 0.08)) f.push('FAINT (barely drawn)');
+          else {
+            const med = (arr) => { const v = arr.slice().sort((m, n) => m - n); return v.length ? v[v.length >> 1] : 0; };
+            const drift = med(rest.map((i) => d(Fn, A, i))); // whole-scene change (color grade, glow) to ignore
+            const cov = ink.filter((i) => d(Fn, A, i) - drift > 60 && d(Fn, A, i) > 0.5 * d(A, B, i)).length / ink.length;
+            if (cov > 0.06) f.push('COVERED ' + Math.round(cov * 100) + '%');
+            // contrast when drawn, and again in the finished picture (a wash or fade drawn later can sink it)
+            const con0 = Math.abs(med(ink.map((i) => L(A, i))) - med(ink.map((i) => L(B, i))));
+            // board = unpainted pixels between the letters (inside the lettering's own rect)
+            const inOut = (i) => { const q = i / 4, xx = q % P.w + P.x, yy = Math.floor(q / P.w) + P.y; const dx0 = P.x + 2 + (a.out[0] - a.box[0]), dy0 = P.y + 2 + (a.out[1] - a.box[1]); return xx >= dx0 && xx < dx0 + a.out[2] && yy >= dy0 && yy < dy0 + a.out[3]; };
+            const board = rest.filter(inOut);
+            const con1 = board.length > 6 ? Math.abs(med(ink.map((i) => L(Fn, i))) - med(board.map((i) => L(Fn, i)))) : con0;
+            const con = Math.min(con0, con1);
+            a.contrast = Math.round(con);
+            if (con < 45) f.push('FAINT ' + Math.round(con));
+          }
+          const [ta, tb, tc, td] = P.T;
+          if (tb || tc || Math.abs(Math.abs(ta) - 1) > 1e-6 || Math.abs(Math.abs(td) - 1) > 1e-6) f.push('TRANSFORM ' + P.T.map((v) => +v.toFixed(2)).join(','));
+        }
+        if (a.tight) f.push('TIGHT');
         a.flags = f;
       }
       for (let i = 0; i < recs.length; i++) for (let j = i + 1; j < recs.length; j++) {
@@ -77,21 +115,21 @@ fs.mkdirSync(outDir, { recursive: true });
       const Z = 3, colW = 480, rows = [];
       let x = 6, y = 18, rowH = 0;
       const placed = recs.map((a) => {
-        const c = crops.get(a), w = c.width * Z, h = c.height * Z + 10;
+        const c = crops.get(a), z = c.width * Z <= colW - 12 ? Z : c.width * 2 <= colW - 12 ? 2 : 1, w = c.width * z, h = c.height * z + 10;
         if (x + Math.min(w, colW - 12) > colW - 6) { x = 6; y += rowH + 6; rowH = 0; }
-        const pos = { a, c, x, y, w: Math.min(w, colW - 12), h }; x += pos.w + 8; rowH = Math.max(rowH, h); return pos;
+        const pos = { a, c, z, x, y, w: Math.min(w, colW - 12), h }; x += pos.w + 8; rowH = Math.max(rowH, h); return pos;
       });
       const sheet = Y.mkCanvas(colW, y + rowH + 8), sg = sheet.getContext('2d');
       sg.imageSmoothingEnabled = false; sg.fillStyle = '#202024'; sg.fillRect(0, 0, sheet.width, sheet.height);
       Y.text(sg, 'STAGE ' + (si + 1) + ' ' + S.name + '  SIGNS ' + recs.length + '  FLAGGED ' + recs.filter((a) => a.flags.length).length, 6, 5, '#ffffff', 1);
       for (const q of placed) {
-        sg.drawImage(q.c, 0, 0, q.c.width, q.c.height, q.x, q.y, q.c.width * Z, q.c.height * Z);
-        if (q.a.flags.length) { sg.strokeStyle = '#ff3030'; sg.lineWidth = 2; sg.strokeRect(q.x - 1, q.y - 1, Math.min(q.c.width * Z, q.w) + 2, q.c.height * Z + 2); }
-        Y.signText(sg, (q.a.flags.length ? '! ' : '') + q.a.s.slice(0, 40), q.x, q.y + q.c.height * Z + 1, q.w, 8, { face: 'small', col: q.a.flags.length ? '#ff8080' : '#9a9aa8', align: 'left', pad: 0, padY: 0 });
+        sg.drawImage(q.c, 0, 0, q.c.width, q.c.height, q.x, q.y, q.c.width * q.z, q.c.height * q.z);
+        if (q.a.flags.length) { sg.strokeStyle = '#ff3030'; sg.lineWidth = 2; sg.strokeRect(q.x - 1, q.y - 1, Math.min(q.c.width * q.z, q.w) + 2, q.c.height * q.z + 2); }
+        Y.signText(sg, (q.a.flags.length ? '! ' : '') + q.a.s.slice(0, 40), q.x, q.y + q.c.height * q.z + 1, q.w, 8, { face: 'small', col: q.a.flags.length ? '#ff8080' : '#9a9aa8', align: 'left', pad: 0, padY: 0 });
       }
       return {
         name: S.name, n: recs.length, png: sheet.toDataURL('image/png'),
-        flags: recs.filter((a) => a.flags.length).map((a) => `"${a.s}" [${a.asked}->${a.face}${a.k > 1 ? ' x' + a.k : ''}${a.lines > 1 ? ' 2 lines' : ''}] box ${a.box.map(Math.round).join(',')} ${a.where}: ${a.flags.join('; ')}`),
+        flags: recs.filter((a) => a.flags.length || window.__ALL).map((a) => `"${a.s}" [${a.asked}->${a.face}${a.k > 1 ? ' x' + a.k : ''}${a.lines > 1 ? ' 2 lines' : ''}] box ${a.box.map(Math.round).join(',')} ${a.where}: ${a.flags.join('; ')}${a.contrast != null ? ' (contrast ' + a.contrast + ')' : ''}`),
       };
     }, si);
     fs.writeFileSync(path.join(outDir, `signs-${si + 1}.png`), Buffer.from(r.png.split(',')[1], 'base64'));

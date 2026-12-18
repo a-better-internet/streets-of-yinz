@@ -131,7 +131,7 @@
     const doorLeft = rnd() < 0.5, dw = 11, dx = doorLeft ? x + 9 : x + w - 9 - dw, dy = porchY - 26;
     R(g, trim, dx - 2, dy - 3, dw + 4, 29); R(g, ['#4a2a1a', '#2a3a5a', '#6a1a1a', '#f0ece0'][Math.floor(rnd() * 4)], dx, dy, dw, 26);
     R(g, LIT[1], dx + 2, dy + 3, dw - 4, 6); R(g, '#d8b060', dx + dw - 3, dy + 14, 2, 2);
-    R(g, '#e8e0c8', dx - 2, dy - 10, dw + 4, 7); Y.signText(g, String(4000 + Math.floor(rnd() * 900)), dx - 2, dy - 10, dw + 4, 7, { face: 'small', col: '#2a2a2a', pad: 0, padY: 0 });
+    const hnum = String(4000 + Math.floor(rnd() * 900)); // house number: drawn on the porch roof front below, where the awning can't cover it
     R(g, '#2a2a2a', doorLeft ? dx + dw + 3 : dx - 7, dy + 6, 5, 7); // mailbox
     const px = doorLeft ? x + w - 34 : x + 10;
     sash(g, rnd, px, porchY - 24, 22, 18, kind === 'brick' ? '#e8e0d0' : trim, {});
@@ -156,6 +156,7 @@
       R(g, trim, x - 2, awnY + 4, w + 4, 3);
       for (const k of [x + 2, x + w / 2 - 1, x + w - 5]) R(g, trim, k, awnY + 7, 3, porchY - awnY - 7);
     }
+    { const nx = dx + dw / 2 - 10; R(g, '#2a2a2a', nx - 1, awnY - 4, 22, 10); R(g, '#e8e0c8', nx, awnY - 3, 20, 8); Y.signText(g, hnum, nx, awnY - 3, 20, 8, { face: 'small', col: '#2a2a2a', pad: 1, padY: 1 }); }
     // porch light by the door, already on; sometimes a hanging fern
     { const lx = doorLeft ? dx - 6 : dx + dw + 3; R(g, '#2a2a2a', lx, dy + 1, 3, 2); R(g, '#fff0c0', lx, dy + 3, 3, 4); glow(g, lx + 1.5, dy + 5, 14, 'rgba(255,220,150,0.5)'); }
     if (rnd() < 0.4) { const fx = doorLeft ? x + w - 18 : x + 14; R(g, '#3a3a3a', fx, awnY + 6, 1, 6); R(g, '#8a5a3a', fx - 4, awnY + 12, 9, 4); for (let k = 0; k < 5; k++) R(g, k % 2 ? '#4a8a3a' : '#3a7a2a', fx - 6 + k * 3, awnY + 13 + (k % 2) * 2, 2, 5 + (k % 3)); }

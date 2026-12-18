@@ -111,6 +111,14 @@ check('A1', !missingTags.length, 'every js/ file has a script tag' + (missingTag
   check('A1', !errs.length, 'no errors during the escape scene' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();
 
+  // S1: the sign audit flags nothing in any stage (runs tools/signaudit.js; contact sheets go to a temp dir)
+  {
+    const os = require('os'), { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(__dirname, 'signaudit.js'), path.join(os.tmpdir(), 'speccheck-signs')], { encoding: 'utf8', timeout: 600000 });
+    const last = (r.stdout || '').trim().split('\n').pop() || '';
+    const bad = (r.stdout || '').split('\n').filter((l) => l.startsWith('  ')).slice(0, 5).map((l) => l.trim());
+    check('S1', r.status === 0, 'sign audit: ' + last + (bad.length ? ' (' + bad.join(' | ') + ')' : ''));
+  }
   let fail = 0;
   for (const r of results) { if (!r.ok) fail++; console.log((r.ok ? 'ok   ' : 'FAIL ') + r.id.padEnd(4) + ' ' + r.msg); }
   console.log(`\n${results.length - fail} passed, ${fail} failed`);

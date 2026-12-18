@@ -1616,7 +1616,7 @@
         case 'news':
           R('#2a5ab0', -8, -24, 16, 24); R('#1a3a80', -8, -6, 16, 2); R('#c8d8f0', -6, -20, 12, 8); R('#202020', -5, -19, 10, 1); R('#202020', -5, -16, 7, 1);
           R('#f2f2f8', -8, -25, 16, 1);
-          ctx.save(); ctx.translate(x, y); Y.text(ctx, 'NEWS', 0, -10, this.flash ? '#ffffff' : '#ffffff', 1, 'center', null); ctx.restore();
+          R('#1a3a80', -8, -11, 16, 7); Y.signText(ctx, 'NEWS', x - 8, y - 11, 16, 7, { face: 'small', col: '#ffffff', pad: 0, padY: 1 });
           break;
         case 'crate':
           R('#8a5a28', -11, -20, 22, 20); R('#a8743a', -10, -19, 20, 4); R('#a8743a', -10, -12, 20, 4); R('#a8743a', -10, -5, 20, 4);

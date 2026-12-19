@@ -151,6 +151,7 @@
     // shirts and jerseys strung up under the deck
     for (let x = x0 + 40; x < w - 40; x += 120 + Math.floor(rnd() * 80)) {
       const n = 3 + Math.floor(rnd() * 3), y = 52 + Math.floor(rnd() * 8);
+      if (x + n * 28 + 8 > w) break; // the whole string fits on the layer (no shirt cut off at its end)
       g.strokeStyle = '#5a5a5a'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 6, 42); g.quadraticCurveTo(x + n * 14, y + 6, x + n * 28 + 6, 42); g.stroke();
       for (let k = 0; k < n; k++) {
         const jersey = rnd() < 0.3, col = jersey ? ['#141418', '#e8c040', '#f4f4f0'][Math.floor(rnd() * 3)] : ['#141418', '#e8e0d0', '#2a5aa0', '#c03020', '#3a3a3a', '#e8c040', '#3a8a3a', '#8a3aa0'][Math.floor(rnd() * 8)];
@@ -214,15 +215,15 @@
     R(g, 'rgba(200,220,240,0.25)', wx + 4, wy + 2, 30, wh - 4); R(g, 'rgba(255,255,255,0.35)', wx + 8, wy + 2, 3, wh - 4);
     // WE PAY $ CASH $ FOR RECORDS
     const px = 474, py = 145;
-    R(g, '#2a2a2a', px - 1, py - 1, 66, 25); R(g, '#f6f4ec', px, py, 64, 23);
-    Y.signText(g, 'WE PAY $ CASH $', px, py + 2, 64, 5, { face: 'small', col: '#c81e1a', pad: 2, padY: 0 });
-    Y.signText(g, 'FOR RECORDS', px, py + 9, 64, 5, { face: 'small', col: '#141418', pad: 2, padY: 0 });
-    Y.signText(g, "33'S 45'S 78'S", px, py + 16, 64, 5, { face: 'small', col: '#c81e1a', pad: 2, padY: 0 });
+    R(g, '#2a2a2a', px - 1, py - 1, 72, 27); R(g, '#f6f4ec', px, py, 70, 25); // room round the words
+    Y.signText(g, 'WE PAY $ CASH $', px, py + 3, 70, 5, { face: 'small', col: '#c81e1a', pad: 2, padY: 0 });
+    Y.signText(g, 'FOR RECORDS', px, py + 10, 70, 5, { face: 'small', col: '#141418', pad: 2, padY: 0 });
+    Y.signText(g, "33'S 45'S 78'S", px, py + 17, 70, 5, { face: 'small', col: '#c81e1a', pad: 2, padY: 0 });
     // store hours, taped up
     R(g, '#f4f4f0', 548, 146, 26, 18); Y.signText(g, 'HOURS', 548, 147, 26, 5, { face: 'small', col: '#141418', pad: 1, padY: 0 }); for (let k = 0; k < 4; k++) R(g, '#5a5a5a', 551, 155 + k * 2, 20, 1);
     // COME ON UP! with its red arrows
     const cx = DOOR_X - 38, cy = 84;
-    R(g, '#2a2a2a', cx - 1, cy - 1, 78, 28); R(g, '#f6f4ec', cx, cy, 76, 26);
+    R(g, '#2a2a2a', cx - 5, cy - 1, 86, 30); R(g, '#f6f4ec', cx - 4, cy, 84, 28); // a margin round the lettering
     Y.signText(g, 'COME ON UP!', cx + 2, cy + 14, 72, 11, { face: 'black', col: '#c81e1a', pad: 0, padY: 0, max: 14 });
     for (const ax of [cx + 14, cx + 38, cx + 62]) { poly(g, '#c81e1a', [ax - 6, cy + 8, ax, cy + 2, ax + 6, cy + 8]); R(g, '#c81e1a', ax - 2, cy + 8, 4, 5); }
     // the glass door to the stairs: you can see the steps going up
@@ -313,7 +314,7 @@
     for (let k = 0; k < 4; k++) cover(g, rnd, x + 100 + k * 1, BASE_Y - 70 + k * 4, 18, 4);
     for (let j = 0; j < 3; j++) for (let k = 0; k < 18; k += 2) R(g, sp(rnd), x + 220 + j * 22 + k / 2, BASE_Y - 62, 1, 12);
     R(g, '#b88a50', x + 268, BASE_Y - 64, 26, 14); R(g, '#d8c8a0', x + 279, BASE_Y - 64, 4, 14);
-    R(g, '#f4f0e0', x + 228, BASE_Y - 76, 40, 10); Y.signText(g, 'CASH ONLY?', x + 228, BASE_Y - 76, 40, 10, { face: 'small', col: '#141418' });
+    R(g, '#f4f0e0', x + 225, BASE_Y - 76, 46, 10); Y.signText(g, 'CASH ONLY?', x + 225, BASE_Y - 76, 46, 10, { face: 'small', col: '#141418' });
   }
   function standee(g, x) { // a cardboard cut-out rocker holding up a record (original, nobody in particular)
     const b = BASE_Y;

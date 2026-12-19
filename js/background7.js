@@ -146,8 +146,8 @@
     const sx = x + 5, sw = w - 10;
     if (o.neon) {
       R(g, '#141418', sx, 98, sw, 14); R(g, '#2a2a30', sx, 98, sw, 1);
+      glow(g, x + w / 2, 105, w * 0.45, o.neon, 0.45); // the glow first, so the tubes stay crisp on top
       Y.signText(g, o.sign, sx, 98, sw, 14, { face: o.face, col: o.signFg, max: 11, shadow: Y.shade(o.signFg, 0.4) });
-      glow(g, x + w / 2, 105, w * 0.45, o.neon, 0.45);
       if (o.neonList) o.neonList.push({ x: sx, y: 98, w: sw, h: 14 });
     } else {
       R(g, Y.shade(o.signBg, 0.6), sx - 1, 97, sw + 2, 16); R(g, o.signBg, sx, 98, sw, 14); R(g, Y.shade(o.signBg, 1.4), sx, 98, sw, 1);
@@ -171,7 +171,9 @@
     if (lit) { gr.addColorStop(0, Y.shade(lit, 0.55)); gr.addColorStop(1, lit); } else { gr.addColorStop(0, '#141a28'); gr.addColorStop(1, '#222c40'); }
     g.fillStyle = gr; g.fillRect(gx0, gy, gx1 - gx0, gh);
     if (lit && o.display) o.display(g, gx0, gy, gx1 - gx0, gh, rnd);
-    for (let k = 1; k < 3; k++) R(g, '#3a2a20', gx0 + k * (gx1 - gx0) / 3, gy, 1, gh);
+    // a transom bar under the window lettering; the mullions start below it, clear of the letters
+    if (o.glass) R(g, '#3a2a20', gx0, gy + 12, gx1 - gx0, 1);
+    for (let k = 1; k < 3; k++) R(g, '#3a2a20', gx0 + k * (gx1 - gx0) / 3, o.glass ? gy + 12 : gy, 1, o.glass ? gh - 12 : gh);
     g.globalAlpha = 0.16; poly(g, '#ffffff', [gx0 + 6, gy, gx0 + 16, gy, gx0 + 6, gy + gh, gx0 - 4, gy + gh]); g.globalAlpha = 1;
     if (o.glass) Y.signText(g, o.glass, gx0 + 4, gy + 3, gx1 - gx0 - 8, 8, { face: 'small', col: lit ? '#fff8e0' : '#c8b878', pad: 1 });
     R(g, '#1a1410', dx - 1, gy - 4, dw + 2, gh + 12); R(g, lit ? Y.shade(lit, 0.7) : '#1a2236', dx + 2, gy, dw - 4, 7); // transom
@@ -188,7 +190,7 @@
   }
   const DISPLAY = {
     bikes(g, x, y, w, h) { for (let k = 0; k < 2; k++) { const bx = x + 8 + k * 30, by = y + h - 8; g.strokeStyle = '#2a2a30'; g.lineWidth = 1; for (const d of [0, 16]) { g.beginPath(); g.arc(bx + d, by, 5, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + 7, by - 7); g.lineTo(bx + 16, by); g.moveTo(bx + 7, by - 7); g.lineTo(bx + 14, by - 8); g.stroke(); } },
-    pierogi(g, x, y, w, h) { for (let i = 0; i < 4; i++) { g.fillStyle = '#f4e4b0'; g.beginPath(); g.arc(x + 8 + i * 9, y + h - 6, 4, Math.PI, 0); g.fill(); } R(g, '#ffffff', x + 3, y + h - 6, w - 6, 2); R(g, '#8a1e1e', x + 4, y + 8, w - 8, 1); },
+    pierogi(g, x, y, w, h) { for (let i = 0; i < 4; i++) { g.fillStyle = '#f4e4b0'; g.beginPath(); g.arc(x + 8 + i * 9, y + h - 6, 4, Math.PI, 0); g.fill(); } R(g, '#ffffff', x + 3, y + h - 6, w - 6, 2); R(g, '#8a1e1e', x + 4, y + 15, w - 8, 1); }, // a shelf rail below the window lettering
     tattoo(g, x, y, w, h) { for (let k = 0; k < 6; k++) R(g, ['#ff4060', '#40c0ff', '#f0d060'][k % 3], x + 4 + (k % 3) * 12, y + 12 + Math.floor(k / 3) * 10, 8, 7); },
     records(g, x, y, w, h) { for (let k = 0; k < Math.floor(w / 13); k++) { R(g, ['#c84030', '#3060a0', '#e0c040', '#40a060'][k % 4], x + 3 + k * 13, y + 12, 11, 11); g.fillStyle = '#141414'; g.beginPath(); g.arc(x + 8 + k * 13, y + 17, 3, 0, 7); g.fill(); } },
     cafe(g, x, y, w, h) { for (let k = 0; k < 3; k++) { R(g, '#3a2a1a', x + 6 + k * 16, y + h - 12, 10, 2); R(g, '#2a1e1a', x + 8 + k * 16, y + h - 22, 5, 9); g.fillStyle = '#2a1e1a'; g.beginPath(); g.arc(x + 10.5 + k * 16, y + h - 24, 3, 0, 7); g.fill(); } },
@@ -346,19 +348,22 @@
     }
     for (let x = x0; x < x1; x += 46) { if (x > A1 - 10 && x < A1 + 10) continue; R(g, 'rgba(70,30,20,0.5)', x, 30, 5, BASE_Y - 34); } // pilasters
     // brewhouse windows: two rows of arches; lit ones show the copper kettles
-    for (let x = x0 + 16, k = 0; x < A1 - 30; x += 46, k++) for (const y of [44, 92]) {
-      const r = rnd(), lit = r < 0.55, bricked = !lit && r > 0.85;
-      R(g, '#3a1e14', x - 2, y - 2, 26, 36); g.fillStyle = '#3a1e14'; g.beginPath(); g.arc(x + 11, y + 1, 13, Math.PI, 0); g.fill();
-      if (bricked) { brickTex(g, rnd, x, y - 8, 22, 40, '#64321f'); continue; }
+    for (let x = x0 + 16, k = 0; x < A1 - 30; x += 46, k++) for (const y of [51, 92]) {
+      const r = rnd(), lit = r < 0.55, bricked = !lit && r > 0.85, wh = y < 80 ? 26 : 32; // upper row shorter, clear of the painted name
+      R(g, '#3a1e14', x - 2, y - 2, 26, wh + 4); g.fillStyle = '#3a1e14'; g.beginPath(); g.arc(x + 11, y + 1, 13, Math.PI, 0); g.fill();
+      if (bricked) { brickTex(g, rnd, x, y - 8, 22, wh + 8, '#64321f'); continue; }
       const wc = lit ? '#ffc870' : '#1e1a24';
-      R(g, wc, x, y, 22, 32); g.fillStyle = wc; g.beginPath(); g.arc(x + 11, y + 1, 11, Math.PI, 0); g.fill();
+      R(g, wc, x, y, 22, wh); g.fillStyle = wc; g.beginPath(); g.arc(x + 11, y + 1, 11, Math.PI, 0); g.fill();
       if (lit && y > 80 && k % 2 === 0) { g.fillStyle = '#b8682a'; g.beginPath(); g.arc(x + 11, y + 26, 10, Math.PI, 0); g.fill(); R(g, '#8a4a1a', x + 1, y + 26, 20, 6); R(g, '#d88a3a', x + 6, y + 18, 3, 2); }
-      R(g, '#3a1e14', x + 10, y - 10, 2, 42); R(g, '#3a1e14', x, y + 14, 22, 2); R(g, '#8a8478', x - 3, y + 32, 28, 2); R(g, WET, x - 3, y + 32, 28, 1);
+      R(g, '#3a1e14', x + 10, y - 10, 2, wh + 10); R(g, '#3a1e14', x, y + 14, 22, 2); R(g, '#8a8478', x - 3, y + wh, 28, 2); R(g, WET, x - 3, y + wh, 28, 1);
       if (lit) L.push({ x: x + 11, w: 16, col: '#ffc870', a: 0.6 });
     }
     // the painted name, faded, across the top of the brewhouse, and the year on a roundel
-    R(g, 'rgba(232,224,200,0.42)', x0 + 40, 26, 320, 14); Y.signText(g, 'RIVERTOWN BREWING CO.', x0 + 40, 26, 320, 14, { face: 'serif', col: '#4a1e12', max: 11 });
-    g.fillStyle = '#8a8478'; g.beginPath(); g.arc(x0 + 200, 80, 9, 0, 7); g.fill(); Y.signText(g, '1888', x0 + 191, 76, 18, 8, { face: 'small', col: '#3a1e12', pad: 0 });
+    // (a faded cream band on the brick between the corbels and the upper arches, dark lettering)
+    { const nw = Y.signMeasure('RIVERTOWN BREWING CO.', 'serif').w + 16, nx = x0 + 200 - nw / 2;
+      R(g, 'rgba(214,200,168,0.82)', nx, 29, nw, 9); R(g, 'rgba(120,70,50,0.35)', nx, 37, nw, 1);
+      Y.signText(g, 'RIVERTOWN BREWING CO.', nx, 29, nw, 9, { face: 'serif', col: '#3a140c', max: 9 }); }
+    g.fillStyle = '#8a8478'; g.beginPath(); g.arc(x0 + 188, 80, 9, 0, 7); g.fill(); Y.signText(g, '1888', x0 + 179, 76, 18, 8, { face: 'small', col: '#2a140c', pad: 0 }); // the roundel sits in the pier between windows
     // the taproom door at the brewhouse's end
     const tx = A1 - 86;
     R(g, '#2a1a10', tx - 2, 126, 60, BASE_Y - 126); R(g, '#1a1a1e', tx - 6, 120, 68, 5); R(g, '#3a3a42', tx - 6, 120, 68, 1);
@@ -370,7 +375,7 @@
     L.push({ x: tx + 11, w: 16, col: '#ffd890' }); L.push({ x: tx + 45, w: 16, col: '#ffd890' });
     // stock house: high strip windows, a second ghost sign, loading docks and kegs
     for (let x = A1 + 14; x < B1 - 20; x += 34) { const lit = rnd() < 0.35; R(g, '#3a1e14', x - 1, 69, 22, 12); R(g, lit ? '#ffd890' : '#1e1a24', x, 70, 20, 10); R(g, '#3a1e14', x + 9, 70, 1, 10); R(g, WET, x - 1, 81, 22, 1); }
-    R(g, 'rgba(220,210,180,0.3)', A1 + 40, 86, 300, 18); Y.signText(g, 'LAGER  -  ALE  -  PORTER', A1 + 40, 86, 300, 18, { face: 'black', col: 'rgba(60,24,16,0.85)', max: 12 });
+    R(g, 'rgba(214,200,168,0.62)', A1 + 40, 86, 300, 18); Y.signText(g, 'LAGER  -  ALE  -  PORTER', A1 + 40, 86, 300, 18, { face: 'black', col: '#3a140c', max: 12 });
     for (let k = 0; k < 3; k++) {
       const dx = A1 + 30 + k * 120; R(g, '#5a5a62', dx, 122, 80, BASE_Y - 122); for (let y = 124; y < BASE_Y; y += 5) R(g, '#4a4a52', dx, y, 80, 1);
       R(g, '#ffc020', dx, 118, 80, 4); for (let s = 0; s < 80; s += 10) R(g, '#1a1a1a', dx + s, 118, 5, 4);

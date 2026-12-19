@@ -456,7 +456,8 @@
     R(g, '#0a0a10', DOOR.tx - 4, dy - 20, DOOR.w + 8, 12); Y.signText(g, 'ENTER', DOOR.tx - 4, dy - 20, DOOR.w + 8, 12, { face: 'pixel', col: '#ff70c0', pad: 2, padY: 2 });
     R(g, '#2a2a2a', DOOR.tx + DOOR.w + 8, dy - 6, 6, 6); R(g, '#fff0c0', DOOR.tx + DOOR.w + 9, dy - 4, 4, 3);
     // stickers + flyers + a tag
-    R(g, '#ff40a0', 88, dy + 4, 18, 22); Y.signText(g, '80S', 88, dy + 6, 18, 8, { face: 'small', col: '#141414', pad: 1, padY: 1 }); Y.signText(g, 'NITE', 88, dy + 15, 18, 8, { face: 'small', col: '#141414', pad: 1, padY: 1 });
+    // flyers carry print-like bars, not letters: this wall is sheared on screen, which breaks 3x5 lettering (the 80S NITE poster inside says it)
+    R(g, '#ff40a0', 88, dy + 4, 18, 22); R(g, '#141414', 90, dy + 7, 14, 3); R(g, '#141414', 91, dy + 13, 12, 2); R(g, '#141414', 90, dy + 18, 14, 1); R(g, '#141414', 92, dy + 21, 10, 1);
     R(g, '#e8e0d0', 18, dy + 18, 10, 12); R(g, '#ffd040', 30, dy + 30, 8, 8); R(g, '#40e0ff', 8, dy + 6, 8, 10);
     // electric meter, drainpipe at the front corner
     R(g, '#5a6068', 22, TH - 52, 12, 14); R(g, '#c8d0d8', 25, TH - 48, 6, 4);
@@ -679,28 +680,7 @@
     for (let x = STAGE_X + 60; x < PLAT0 - 20; x += 90) booth(g, x, 60);
     dancePoster(g, PLAT0 - 50, 60, 'KEY', 'TAR', '#ffe040');
     stage(g, rnd, PLAT0, PLAT1);
-    // past the stage: the back hallway — restrooms, a payphone, the cigarette machine, chairs stacked up, the fire exit
-    { const hx = PLAT1 + 20;
-      R(g, '#241a2e', hx, 40, w - hx, BASE_Y - 40); for (let x = hx; x < w; x += 12) R(g, '#1e1626', x, 40, 1, BASE_Y - 40);
-      R(g, '#3a2232', hx, 118, w - hx, 52); R(g, '#4a2e40', hx, 116, w - hx, 3); // wainscot
-      const door = (dx, label, col) => { R(g, '#120c16', dx - 2, 72, 40, BASE_Y - 72); R(g, '#3a2a1e', dx, 74, 36, BASE_Y - 74); R(g, '#4a3626', dx + 3, 78, 30, 40); R(g, '#4a3626', dx + 3, 124, 30, 40); R(g, '#c8a040', dx + 30, 124, 3, 3); R(g, col, dx + 6, 84, 24, 12); Y.signText(g, label, dx + 6, 84, 24, 12, { face: 'bold', col: '#ffffff' }); };
-      door(hx + 30, 'GUYS', '#2a5aa8'); door(hx + 90, 'GALS', '#c02a6a');
-      neon.push(neonSign(g, hx + 30, 50, 'RESTROOMS', '#40ff80', 'rgba(64,255,128,0.5)'));
-      // payphone
-      const px = hx + 160; R(g, '#8a8e96', px, 86, 26, 50); R(g, '#5a5e66', px + 3, 90, 20, 12); R(g, '#c8ccd2', px + 4, 106, 18, 16); for (let k = 0; k < 9; k++) R(g, '#3a3a40', px + 6 + (k % 3) * 5, 108 + Math.floor(k / 3) * 4, 3, 2); R(g, '#1a1a1a', px - 4, 98, 4, 18); g.strokeStyle = '#1a1a1a'; g.lineWidth = 1; g.beginPath(); g.moveTo(px - 2, 116); g.quadraticCurveTo(px + 4, 140, px + 12, 128); g.stroke();
-      for (let k = 0; k < 6; k++) R(g, ['#ffe080', '#f4f4f0', '#a0e0ff'][k % 3], px - 30 + (k % 3) * 9, 70 + Math.floor(k / 3) * 12, 7, 9); // numbers scrawled, flyers
-      // cigarette machine, lit
-      const cx = hx + 206; R(g, '#5a1a1a', cx, 92, 34, BASE_Y - 92); R(g, '#fff0d0', cx + 3, 96, 28, 30); for (let k = 0; k < 4; k++) for (let j = 0; j < 3; j++) R(g, ['#c02020', '#f4f4f0', '#2a5aa8', '#e8c040'][(k + j) % 4], cx + 5 + j * 9, 99 + k * 7, 7, 5); for (let k = 0; k < 6; k++) R(g, '#c8ccd2', cx + 4 + k * 5, 130, 3, 6); glow(g, cx + 17, 110, 30, 'rgba(255,240,200,0.3)');
-      // stacked chairs and a mop bucket
-      for (let k = 0; k < 5; k++) { const sy = BASE_Y - 26 - k * 4; R(g, '#8a1a2a', hx + 252, sy, 22, 3); R(g, '#8a8e96', hx + 253, sy + 3, 1, 26 - 0); R(g, '#8a8e96', hx + 272, sy + 3, 1, 4); }
-      R(g, '#8a1a2a', hx + 270, BASE_Y - 50, 4, 26);
-      R(g, '#e0c020', hx + 284, BASE_Y - 14, 16, 12); R(g, '#8a6a3a', hx + 292, BASE_Y - 40, 2, 28);
-      // the fire exit
-      const ex = hx + 320; R(g, '#120c16', ex - 2, 70, 52, BASE_Y - 70); R(g, '#5a5e66', ex, 72, 48, BASE_Y - 72); R(g, '#8a8e96', ex + 4, 124, 40, 4); R(g, '#3a3e44', ex + 24, 72, 1, BASE_Y - 72);
-      R(g, '#3a0a0a', ex + 8, 56, 32, 12); Y.signText(g, 'EXIT', ex + 8, 56, 32, 12, { face: 'mono', col: '#ff4040' }); glow(g, ex + 24, 62, 26, 'rgba(255,60,60,0.35)');
-      R(g, '#f4f0e0', ex + 4, 88, 40, 20); Y.signText(g, 'DOOR', ex + 4, 89, 40, 9, { face: 'condensed', col: '#c02020', padY: 1 }); Y.signText(g, 'ALARMED', ex + 4, 98, 40, 9, { face: 'condensed', col: '#c02020', padY: 1 });
-      R(g, 'rgba(255,60,60,0.08)', ex - 20, 40, 90, BASE_Y - 40);
-    }
+    // (no back hallway: everything past PLAT1 is beyond the camera's reach, LEN 4700)
     // ceiling over everything inside
     tinCeiling(g, ix, w);
 

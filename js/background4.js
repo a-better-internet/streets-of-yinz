@@ -207,14 +207,15 @@
     const sb = o.signBg || '#1e5a30', ss = o.signStyle || 'board', face = o.font || Y.faceFor(o.sign, ['italic', 'serif', 'tall', 'sans', 'bold', 'black']);
     if (ss === 'letters') { // raised letters straight on a stone band
       R(g, '#d8d0bc', x + 2, 98, w - 4, 15); R(g, '#efe8d8', x + 2, 98, w - 4, 1); R(g, '#a8a090', x + 2, 112, w - 4, 1);
+      if (o.neon) glow(g, x + w / 2, 105, w * 0.4, o.neon, 0.5);
       Y.signText(g, o.sign, x + 4, 99, w - 8, 13, { face, col: o.signFg || '#3a2a1a', shadow: '#8a8270', max: 11, lower: o.lower });
     } else {
       R(g, Y.shade(sb, 0.5), x + 3, 97, w - 6, 16); R(g, sb, x + 4, 98, w - 8, 14);
       R(g, Y.shade(sb, 1.5), x + 4, 98, w - 8, 1); R(g, Y.shade(sb, 0.6), x + 4, 111, w - 8, 1);
       if (ss === 'neon') { g.strokeStyle = o.signFg; g.lineWidth = 1; g.strokeRect(x + 6.5, 99.5, w - 13, 11); }
+      if (o.neon) glow(g, x + w / 2, 105, w * 0.4, o.neon, 0.5); // glow before the letters, so it never washes over them
       Y.signText(g, o.sign, x + 5, 98, w - 10, 14, { face, col: o.signFg || '#f4e8c0', max: 11, lower: o.lower, shadow: o.signShadow });
     }
-    if (o.neon) glow(g, x + w / 2, 105, w * 0.4, o.neon, 0.5);
     // awning (scalloped canvas, its shadow on the glass)
     const ac = o.awning || [TRI[0], TRI[1], TRI[2]];
     for (let i = 0; i < w - 8; i += 6) poly(g, ac[(i / 6) % ac.length], [x + 4 + i, 114, x + 10 + i, 114, x + 11 + i, 124, x + 3 + i, 124]);
@@ -230,7 +231,10 @@
     if (o.display) o.display(g, wx0, gy + 1, wx1 - wx0, gh, rnd);
     g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(wx0, gy + 1, wx1 - wx0, 4); // awning shade
     g.globalAlpha = 0.16; poly(g, '#ffffff', [wx0 + 6, gy + 1, wx0 + 14, gy + 1, wx0 + 4, gy + gh, wx0 + 1, gy + gh]); g.globalAlpha = 1;
-    if (o.glass) Y.signText(g, o.glass, wx0 + 4, gy + 5, wx1 - wx0 - 8, 11, { face: 'italic', col: '#f4d060', outline: '#4a2a08', max: 9, lower: true });
+    if (o.glass) { // gilt lettering on a dark valance across the top of the glass, so it reads against the lit window
+      g.globalAlpha = 0.85; R(g, '#2a1a10', wx0, gy + 5, wx1 - wx0, 11); g.globalAlpha = 1;
+      Y.signText(g, o.glass, wx0 + 4, gy + 5, wx1 - wx0 - 8, 11, { face: 'italic', col: '#f4d060', max: 9, lower: true });
+    }
     // kickplate under the glass
     R(g, o.kick || '#5a3a28', x + 4, gy + gh + 1, w - 8, BASE_Y - gy - gh - 1); R(g, Y.lighten(o.kick || '#5a3a28', 0.15), x + 4, gy + gh + 1, w - 8, 1);
     for (let k = wx0 + 3; k < wx1 - 8; k += 14) R(g, Y.shade(o.kick || '#5a3a28', 0.75), k, gy + gh + 4, 10, 5);
@@ -394,10 +398,10 @@
       R(g, lit ? lc : '#3a3050', wx, 58, 14, 24); g.fillStyle = lit ? lc : '#3a3050'; g.beginPath(); g.arc(wx + 7, 58, 7, Math.PI, 0); g.fill();
       winDetail(g, rnd, wx, 58, 14, 24, lit ? lc : null); R(g, '#e0d4bc', wx + 6.5, 50, 1, 32);
     }
+    glow(g, x0 + cw / 2, 100, 160, 'rgba(255,220,150,0.18)'); // the lamps' wash first, the sign over it
     R(g, '#1e5a30', x0 + 20, 92, cw - 40, 18); R(g, '#c8a040', x0 + 20, 92, cw - 40, 1); R(g, '#c8a040', x0 + 20, 109, cw - 40, 1);
     Y.signText(g, 'BLOOMFIELD BOCCE CLUB', x0 + 24, 93, cw - 48, 16, { face: 'serif', col: '#f4e8c0', shadow: '#0a2a14', max: 13 });
     for (let k = 0; k < 3; k++) R(g, TRI[k], x0 + 20 + k * (cw - 40) / 3, 111, (cw - 40) / 3, 3);
-    glow(g, x0 + cw / 2, 100, 160, 'rgba(255,220,150,0.18)');
     // ground floor: big windows with cafe curtains, the door, MEMBERS & GUESTS
     for (const wx of [x0 + 20, x0 + 110, x0 + 250]) {
       R(g, '#3a2a20', wx - 2, 122, 74, 38); R(g, '#ffd8a0', wx, 124, 70, 34);
@@ -407,7 +411,7 @@
     }
     const dx = x0 + 196;
     R(g, '#2a1a10', dx - 2, 118, 36, BASE_Y - 118); R(g, LIT[0], dx, 120, 32, 6); R(g, '#5a2a1a', dx, 128, 32, BASE_Y - 128); R(g, '#ffe0a8', dx + 4, 132, 10, 16); R(g, '#ffe0a8', dx + 18, 132, 10, 16); R(g, '#2a1a10', dx + 15.5, 128, 1, BASE_Y - 128);
-    R(g, '#f4f0e0', dx + 2, 150, 28, 8); Y.signText(g, 'MEMBERS', dx + 2, 150, 28, 8, { face: 'small', col: '#1e5a30', pad: 1, padY: 0 });
+    R(g, '#f4f0e0', dx, 150, 32, 8); Y.signText(g, 'MEMBERS', dx, 150, 32, 8, { face: 'small', col: '#1e5a30', pad: 2, padY: 1 });
     glow(g, dx + 16, 122, 30, 'rgba(255,220,150,0.4)');
     // the courts' back wall: low stucco with an arbor of grapes over it
     const wx0 = x0 + cw;
@@ -425,7 +429,7 @@
         R(g, '#f0e4c8', ax - 2, 116, aw + 4, 42); R(g, '#5a9ad0', ax, 118, aw, 38);
         poly(g, '#3a8a3a', [ax + 30, 120, ax + 46, 122, ax + 50, 130, ax + 60, 138, ax + 70, 142, ax + 76, 148, ax + 72, 150, ax + 66, 146, ax + 62, 150, ax + 56, 144, ax + 46, 136, ax + 38, 128, ax + 30, 126]);
         poly(g, '#3a8a3a', [ax + 54, 152, ax + 66, 152, ax + 60, 156]); poly(g, '#3a8a3a', [ax + 22, 134, ax + 28, 134, ax + 28, 144, ax + 22, 144]);
-        Y.signText(g, 'ITALIA', ax + 2, 119, 26, 8, { face: 'italic', col: '#f4f4f0', max: 8 });
+        Y.signText(g, 'ITALIA', ax + 2, 146, 40, 9, { face: 'italic', col: '#f4f4f0', max: 8, padY: 1 }); // bottom left, clear of the boot
       } else if (k === 1) { // the scoreboard
         R(g, '#5a3a20', ax + 6, 114, aw - 12, 40); R(g, '#1e2a22', ax + 8, 116, aw - 16, 36);
         Y.signText(g, 'ROSSI', ax + 10, 118, (aw - 20) / 2, 9, { face: 'small', col: '#ff9080', pad: 0, padY: 0 }); Y.signText(g, 'VERDI', ax + 10 + (aw - 20) / 2, 118, (aw - 20) / 2, 9, { face: 'small', col: '#90e090', pad: 0, padY: 0 });
@@ -497,8 +501,8 @@
     crossStreet(g, rnd, 1100, 80, 'PEARL ST');
     const B = [
       [1180, 140, { color: '#7a4a3a', sign: 'GROCERIA ROMA', font: 'sans', signBg: '#1e5a30', display: DISPLAY.salumi, upper: 'tri', cornice: 'corbel', glass: 'Imported Foods', hang: 'pig' }],
-      [1320, 130, { color: '#b89a7a', stone: true, sign: 'BLOOMFIELD BAKERY', font: 'tall', signStyle: 'letters', signFg: '#7a3a18', awning: ['#e8c890', '#f4f0e0'], display: DISPLAY.bakery, upper: 'arch', cornice: 'parapet', hang: 'cake', doorLeft: true }],
-      [1450, 150, { color: '#9a5a44', sign: "SAL'S PIZZERIA", font: 'italic', signBg: '#c82828', signFg: '#ffffff', signShadow: '#6a1010', display: DISPLAY.pizza, neon: 'rgba(255,90,60,0.5)', upper: 'bay', bayC: '#7a5a4a', cornice: 'bracket', year: '1926', hang: 'slice' }],
+      [1320, 130, { color: '#b89a7a', stone: true, sign: 'BLOOMFIELD BAKERY', font: 'tall', signStyle: 'letters', signFg: '#4a1c08', awning: ['#e8c890', '#f4f0e0'], display: DISPLAY.bakery, upper: 'arch', cornice: 'parapet', hang: 'cake', doorLeft: true }],
+      [1450, 150, { color: '#9a5a44', sign: "SAL'S PIZZERIA", font: 'bold', signBg: '#c82828', signFg: '#ffffff', signShadow: '#6a1010', display: DISPLAY.pizza, neon: 'rgba(255,90,60,0.5)', upper: 'bay', bayC: '#7a5a4a', cornice: 'bracket', year: '1926', hang: 'slice' }],
       [1600, 130, { color: '#6a4a40', paint: '#c8b8d0', sign: "ROSA'S TAILORING", font: 'serif', signBg: '#4a1a2a', signFg: '#f4d8a0', awning: ['#4a1a2a', '#c8a070'], display: DISPLAY2.tailor, upper: 'grid', cornice: 'corbel', glass: 'Alterations', hang: 'scissors' }],
       [1730, 160, { color: '#8a5a4a', sign: 'VETERANS HALL', font: 'black', signBg: '#1e3a7a', signFg: '#f4f4f0', display: DISPLAY2.glassblock, top: 30, upper: 'tri', cornice: 'bracket', cc: '#2a2a3a', year: '1946', kick: '#5a5a62', doorC: '#1e3a7a' }],
     ];

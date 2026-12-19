@@ -134,9 +134,11 @@
     if (o.blade) { // a neon blade sign sticking out over the sidewalk
       const bx = o.bladeX != null ? o.bladeX : x + w - 8, t = o.blade, bh = t.length * 8 + 5;
       R(g, '#1a1a1a', bx - 2, 52, 1, bh + 4); R(g, '#1a1a1a', bx - 2, 54, 6, 1); R(g, '#1a1a1a', bx - 2, 52 + bh, 6, 1);
-      R(g, '#0c0a14', bx + 3, 50, 12, bh); g.strokeStyle = o.bladeCol; g.lineWidth = 1; g.strokeRect(bx + 3.5, 50.5, 11, bh - 1);
-      for (let i = 0; i < t.length; i++) Y.signText(g, t[i], bx + 4, 53 + i * 8, 10, 7, { face: 'pixel', col: o.bladeCol, pad: 0, padY: 0 }); // a row between letters
-      glow(g, bx + 9, 50 + bh / 2, bh * 0.7, o.bladeGlow, 0.7);
+      glow(g, bx + 9, 50 + bh / 2, bh * 0.7, o.bladeGlow, 0.7); // glow first, so it never washes over the letters
+      const trim = Y.shade(o.bladeCol, 0.55);
+      R(g, '#0c0a14', bx + 2, 49, 14, bh + 2); R(g, '#16101e', bx + 3, 50, 12, bh);
+      R(g, trim, bx + 4, 51, 10, 1); R(g, trim, bx + 4, 48 + bh, 10, 1); R(g, trim, bx + 4, 51, 1, bh - 2); R(g, trim, bx + 13, 51, 1, bh - 2);
+      for (let i = 0; i < t.length; i++) Y.signText(g, t[i], bx + 3, 52 + i * 8, 12, 8, { face: 'bold', col: o.bladeCol, pad: 0, padY: 0 });
     }
   }
   function butlerLamp(g, x) { // acorn street lamp with neighbourhood banners
@@ -159,7 +161,7 @@
   }
   const SHOW = {
     vintage(g, x, y, w, h) { for (let i = 4; i < w - 8; i += 12) { R(g, ['#c04080', '#40a0c0', '#e0c040'][(i / 12) % 3 | 0], x + i, y + 8, 9, 16); R(g, '#e8d8c0', x + i + 3, y + 4, 3, 4); } },
-    tattoo(g, x, y, w, h) { for (let i = 0; i < 6; i++) R(g, '#f4f0e8', x + 4 + (i % 3) * 14, y + 4 + Math.floor(i / 3) * 14, 10, 10); Y.signText(g, 'INK', x + w / 2 - 12, y + h - 11, 24, 9, { face: 'pixel', col: '#ff4060', pad: 2, padY: 1 }); glow(g, x + w / 2, y + h - 7, 14, 'rgba(255,60,90,0.6)'); },
+    tattoo(g, x, y, w, h) { for (let i = 0; i < 6; i++) R(g, '#f4f0e8', x + 4 + (i % 3) * 14, y + 4 + Math.floor(i / 3) * 14, 10, 10); const ix = Math.round(x + w * 3 / 4 - 12); glow(g, ix + 12, y + h - 7, 14, 'rgba(255,60,90,0.5)'); R(g, '#120a0e', ix, y + h - 11, 24, 9); Y.signText(g, 'INK', ix, y + h - 11, 24, 9, { face: 'pixel', col: '#ff5070', pad: 2, padY: 1 }) /* neon on a dark board, in the right pane, clear of the mullion and the tags */; },
     flowers(g, x, y, w, h) { for (let i = 4; i < w - 8; i += 10) { R(g, '#5a6068', x + i, y + h - 10, 8, 10); for (let k = 0; k < 5; k++) R(g, ['#e83a5a', '#f0d040', '#f4f4f0', '#c060c0', '#ff8a40'][(i / 10 + k) % 5 | 0], x + i + (k % 3) * 3, y + h - 16 - (k % 2) * 4, 3, 3); R(g, '#3a7a3a', x + i + 3, y + h - 12, 1, 3); } R(g, '#3a7a3a', x + 4, y + 4, w - 8, 2); for (let i = 6; i < w - 6; i += 7) R(g, '#5a9a4a', x + i, y + 6, 2, 5 + (i % 3)); },
     pizza(g, x, y, w, h) { for (let i = 4; i < w - 14; i += 16) { poly(g, '#e8b040', [x + i, y + h - 4, x + i + 14, y + h - 4, x + i + 7, y + h - 16]); R(g, '#c02020', x + i + 6, y + h - 9, 2, 2); } },
   };
@@ -439,7 +441,7 @@
     Y.signText(g, "Belvedere's", 10, 182, TW - 20, 24, { face: 'italic', lower: true, col: '#f0e2c0', shadow: '#000', max: 20 });
     Y.signText(g, 'COLD BEER', 10, 209, TW - 20, 10, { face: 'pixel', col: '#ffb612', padY: 1 });
     Y.signText(g, 'LIVE MUSIC', 10, 220, TW - 20, 10, { face: 'pixel', col: '#ffb612', padY: 1 });
-    for (let i = 0; i < 260; i++) { const x = 6 + rnd() * (TW - 12), y = 178 + rnd() * 58; R(g, Y.shade('#6a2e24', 0.8 + rnd() * 0.3), x, y, 1 + (rnd() < 0.3), 1); }
+    for (let i = 0; i < 260; i++) { const x = 6 + rnd() * (TW - 12), y = 178 + rnd() * 58, c = Y.shade('#6a2e24', 0.8 + rnd() * 0.3), w = 1 + (rnd() < 0.3); if (y < 181 || y > 231 || x < 9 || x > TW - 10) R(g, c, x, y, w, 1); } // wear only round the edges, so the lettering stays clean
     // little high windows, boarded
     for (const x of [16, 60, 104]) { R(g, '#2a1a14', x, 118, 22, 30); for (let k = 0; k < 4; k++) R(g, '#5a4430', x + 1, 121 + k * 7, 20, 5); }
     // the side door: steel, porthole, push bar
@@ -509,9 +511,9 @@
     R(g, '#2a2a30', 990, 36, 3, BASE_Y - 36); R(g, '#2a2a30', 972, 36, 20, 2); R(g, '#3a3a40', 970, 37, 8, 3); R(g, '#ffb860', 971, 40, 6, 1);
     glow(g, 974, 44, 60, 'rgba(255,170,80,0.35)');
     // sign on the fence
-    R(g, '#e8e4d8', 940, 118, 48, 24); R(g, '#c02020', 940, 118, 48, 4);
-    Y.signText(g, "BELVEDERE'S", 941, 123, 46, 9, { face: 'bold', col: '#141414', pad: 1, padY: 0 });
-    Y.signText(g, 'PATRONS ONLY', 941, 132, 46, 8, { face: 'small', col: '#c02020', pad: 1, padY: 0 });
+    R(g, '#e8e4d8', 937, 118, 52, 24); R(g, '#c02020', 937, 118, 52, 4);
+    Y.signText(g, "BELVEDERE'S", 938, 123, 50, 9, { face: 'bold', col: '#141414', pad: 1, padY: 0 });
+    Y.signText(g, 'PATRONS ONLY', 937, 132, 52, 8, { face: 'small', col: '#c02020', pad: 2, padY: 1 });
     // dumpster + pallets + a bouncer's stool by the wall
     R(g, '#1e4a2e', 880, 140, 58, BASE_Y + 6 - 140); R(g, '#2a5e3a', 880, 140, 58, 3); poly(g, '#16381f', [876, 140, 942, 140, 938, 132, 880, 132]);
     for (let x = 884; x < 934; x += 8) R(g, '#18402a', x, 146, 1, 26);

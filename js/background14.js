@@ -50,8 +50,8 @@
       const k = i % 3;
       if (k === 0) { R(g, '#3a3428', x - 2, 64, 34, 52); R(g, '#e8e4d8', x, 66, 30, 48); R(g, '#1a4a9a', x + 2, 68, 26, 10); Y.signText(g, 'SOS', x + 2, 68, 26, 10, { face: 'bold', col: '#ffffff', pad: 1, padY: 1 }); R(g, '#e8c040', x + 9, 84, 12, 18); R(g, '#1a1a1a', x + 12, 87, 6, 8); glow(g, x + 15, 62, 14, 'rgba(80,140,255,0.5)'); R(g, '#4080ff', x + 13, 60, 4, 3); }
       else if (k === 1) { R(g, '#3a3428', x - 2, 70, 30, 44); R(g, '#c02020', x, 72, 26, 40); R(g, '#e8e4d8', x + 3, 75, 20, 8); Y.signText(g, 'FIRE', x + 3, 75, 20, 8, { face: 'small', col: '#c02020', pad: 0, padY: 0 }); R(g, '#8a1010', x + 3, 86, 20, 22); R(g, '#e8e4d8', x + 20, 96, 2, 4); }
-      else { R(g, '#2a2a28', x - 3, 68, 40, 77); R(g, '#7a8a6a', x, 71, 34, 74); R(g, '#5a6a4a', x + 16, 71, 2, 74); R(g, '#c8ccd2', x + 26, 104, 4, 3); R(g, '#1a6a2a', x - 2, 58, 38, 9); Y.signText(g, 'EXIT >', x - 2, 58, 38, 9, { face: 'mono', col: '#ffffff', pad: 1, padY: 0 }); }
-      if (i % 4 === 2) { R(g, '#1a1a1a', x + 90, 106, 30, 12); Y.signText(g, (i * 100 + 300) + ' FT', x + 90, 106, 30, 12, { face: 'mono', col: '#ffffff', pad: 1, padY: 1 }); }
+      else { R(g, '#2a2a28', x - 3, 68, 40, 77); R(g, '#7a8a6a', x, 71, 34, 74); R(g, '#5a6a4a', x + 16, 71, 2, 74); R(g, '#c8ccd2', x + 26, 104, 4, 3); R(g, '#1a6a2a', x - 2, 73, 38, 9); Y.signText(g, 'EXIT >', x - 2, 73, 38, 9, { face: 'mono', col: '#ffffff', pad: 1, padY: 0 }); }
+      if (i % 4 === 2) { R(g, '#1a1a1a', x + 90, 82, 30, 12); Y.signText(g, (i * 100 + 300) + ' FT', x + 90, 82, 30, 12, { face: 'mono', col: '#ffffff', pad: 1, padY: 1 }); }
     }
     // catwalk: a raised ledge with a pipe railing
     R(g, '#8a8478', x0, 145, w, 7); R(g, '#a8a298', x0, 145, w, 1); R(g, '#5a564e', x0, 152, w, 18);

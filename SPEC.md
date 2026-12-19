@@ -176,8 +176,15 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 
 - S1. `node tools/signaudit.js` flags nothing in any stage (no squeeze, overflow, lettering under 5 px,
   spill or overlap), and speccheck runs it.
-- S1b. No other art (awnings, people, poles, props) covers a sign's lettering at its resting
-  camera positions; checked on the contact sheets, which crop from what is actually drawn.
+- S1b. No other art (awnings, people, poles, props, a nearer layer, the fore) hides a sign's
+  lettering on the finished screen: the audit renders the whole frame with each layer sign at 50%,
+  20% and 80% across, and the sign must be fully readable at one of them (HIDDEN). A layer sign the
+  camera never brings on screen is flagged too (OFFSCREEN); drop it or move it where it is seen.
+- S1c. Two-line signs keep the same top and bottom margin as one-line signs (no line touching the
+  box edge). Lettering is never drawn mirrored, scaled or at a half-pixel offset (TRANSFORM), except
+  background3's mirrored EXIT seen from behind the door glass.
+- S1d. Backgrounds, houses and stages letter every sign with `Y.signText`, so the audit sees it;
+  no `Y.text(` or `fillText` there apart from that one mirror helper (speccheck).
 - S2. On each stage's contact sheet every sign can be read at a glance at 1x, letters are evenly
   spaced, and no two lines of lettering touch. The reviewer looks at all 15 sheets.
 - S3. The signs in the user's screenshots read cleanly: STEEL CITY OFFICE, CHIPPED HAM DELI and the

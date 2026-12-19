@@ -460,7 +460,7 @@
     // fallen leaves
     for (let i = 0; i < 700; i++) R(g, LEAF[Math.floor(rnd() * 4)], INSIDE + rnd() * (w - INSIDE), BASE_Y + rnd() * (H - BASE_Y), 2, 1);
     // lane name posts at the junctions
-    for (const [px, nm] of [[INSIDE + 180, 'LAKE AVE'], [1680, 'SECTION 9'], [2560, 'SPRING PATH'], [3560, 'SECTION 14'], [4420, 'HILL RD']]) { const pw = nm.length > 8 ? 34 : 26, qx = px + 13 - pw / 2; R(g, '#3a3a40', qx, 176, pw, 18); R(g, '#8a8a90', qx, 176, pw, 2); R(g, '#8a8a90', qx + 1, 178, pw - 2, 14); Y.signText(g, nm, qx + 1, 179, pw - 2, 12, { face: 'small', col: '#22222a' }); R(g, '#2a2a30', px + 12, 194, 2, 2); }
+    for (const [px, nm] of [[INSIDE + 180, 'LAKE AVE'], [1680, 'SECTION 9'], [2560, 'SPRING PATH'], [3560, 'SECTION 14'], [4420, 'HILL RD']]) { const pw = nm.length > 8 ? 34 : 26, qx = px + 13 - pw / 2; R(g, '#3a3a40', qx, 176, pw, 18); R(g, '#8a8a90', qx, 176, pw, 2); R(g, '#8a8a90', qx + 1, 178, pw - 2, 14); Y.signText(g, nm, qx + 1, 178, pw - 2, 14, { face: 'small', col: '#22222a' }); R(g, '#2a2a30', px + 12, 194, 2, 2); }
     // Butler St sidewalk + street outside, feathered into the cemetery lane past the gate
     { const oc = Y.mkCanvas(INSIDE + 60, H), o = oc.getContext('2d');
       R(o, '#56565e', 0, BASE_Y, (INSIDE + 60), CURB_Y - BASE_Y);

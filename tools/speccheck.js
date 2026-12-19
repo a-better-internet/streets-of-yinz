@@ -22,6 +22,11 @@ need('J3', 'js/background12.js', ['HEAVY METAL', 'GOOD', 'NEW ARRIVALS', '45']);
 need('T1', 'js/background14.js', ['TURN ON', 'HEADLIGHTS', 'NO LANE CHANGE', 'SQUIRREL HILL TUNNEL']);
 // Round 9: Carrie without the festival look, nothing final, file numbers follow play order
 const carrie = read('js/background13.js');
+// S1d: background, house and stage art letters signs with Y.signText (seen by the audit); the one
+// exception is background3's mirText, a deliberate mirror image
+const artFiles = jsFiles.filter((f) => /^js\/(background\d*|houses|stage\d+)\.js$/.test(f));
+const rawText = artFiles.flatMap((f) => read(f).split('\n').map((l, i) => (/Y\.text\(|fillText/.test(l) && !/function mirText/.test(l) ? `${f}:${i + 1}` : null)).filter(Boolean));
+check('S1d', !rawText.length, 'backgrounds letter signs with Y.signText only' + (rawText.length ? ': ' + rawText.join(', ') : ''));
 check('C1', !/HOT METAL/.test(carrie), 'Carrie background has no HOT METAL sign');
 const neon = (carrie.match(/#(?:ff40a0|40e0ff|60ff80|ff60c0|a040ff)/gi) || []);
 check('C2', !neon.length, 'Carrie graffiti has no neon colors' + (neon.length ? ': ' + [...new Set(neon)].join(' ') : ''));

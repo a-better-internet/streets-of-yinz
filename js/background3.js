@@ -423,6 +423,7 @@
     return [].concat(wpt(x0, side, tx, ty), wpt(x0, side, tx + w, ty), wpt(x0, side, tx + w, ty + h), wpt(x0, side, tx, ty + h));
   }
   // text that reads the right way round after the mirror transform
+  // a deliberate mirror image (lettering seen from behind the glass); the one allowed Y.text in a background
   function mirText(g, s, x, y, col, sc) { g.save(); g.translate(x, 0); g.scale(-1, 1); Y.text(g, s, 0, y, col, sc, 'center', null); g.restore(); }
   const DOOR = { tx: 52, w: 30, h: 60 }; // the doorway on both angled walls
 
@@ -552,7 +553,7 @@
     R(g, '#2a3050', x - bw / 2, seatY - 3, bw, 6);
     R(g, sh, x - bw / 2, seatY - h, bw, h - 1); R(g, Y.shade(sh, 0.72), x - bw / 2, seatY - h, 2, h - 1); R(g, Y.shade(sh, 1.2), x + bw / 2 - 2, seatY - h + 2, 1, h - 4);
     R(g, sh, x - bw / 2 - 3, seatY - h + 2, 3, 9); R(g, sh, x + bw / 2, seatY - h + 2, 3, 9);
-    if (sh === '#141414' || sh === '#e8e8e8') { const n = String(10 + Math.floor(rnd() * 89)); Y.text(g, n, x, seatY - h + 5, '#ffb612', 1, 'center', null); }
+    if (sh === '#141414' || sh === '#e8e8e8') { const n = String(10 + Math.floor(rnd() * 89)); Y.signText(g, n, x - bw / 2, seatY - h + 4, bw, 9, { face: 'small', col: '#ffb612', pad: 0, padY: 1 }); }
     R(g, sk, x - 2, seatY - h - 3, 4, 3);
     g.fillStyle = hr; g.beginPath(); g.arc(x, seatY - h - 7, 5, 0, 7); g.fill();
     if (rnd() < 0.4) { R(g, rnd() < 0.5 ? '#141414' : '#ffb612', x - 5, seatY - h - 13, 10, 5); R(g, Y.shade(hr, 0.8), x - 5, seatY - h - 8, 10, 1); }
@@ -784,7 +785,7 @@
         const ph = (t % 160) / 160, bxp = sx + 2 + ph * 30;
         for (let k = 0; k < 6; k++) if (ph < 0.85 || k > 2) R(g, '#f4f4f0', sx + 34 + (k % 3) * 2, 38 + Math.floor(k / 3) * 4 + (k % 3) * 1, 1, 3);
         if (ph < 0.95) { g.fillStyle = '#2a2a6a'; g.beginPath(); g.arc(bxp, 43, 2.5, 0, 7); g.fill(); }
-        R(g, '#141414', sx, 48, 40, 6); if (ph > 0.9) Y.text(g, 'X', sx + 20, 49, '#ffd040', 1, 'center', null);
+        R(g, '#141414', sx, 48, 40, 6); if (ph > 0.9) Y.signText(g, 'X', sx + 16, 48, 8, 6, { face: 'small', col: '#ffd040', pad: 0, padY: 0 });
       } else {
         R(g, '#2a4a8a', sx, 28, 40, 26); poly(g, '#3a8a4a', [sx + 2, 54, sx + 6, 36, sx + 18, 32, sx + 30, 38, sx + 38, 34, sx + 40, 54]);
         const cxw = sx + 6 + ((t * 0.2) % 30); g.fillStyle = 'rgba(240,240,255,0.8)'; g.beginPath(); g.ellipse(cxw, 36, 7, 3, 0, 0, 7); g.fill();

@@ -446,7 +446,7 @@ T ##### #.#.# ..#.. ..#.. ..#.. ..#.. .###.
     s = o.lower ? String(s) : String(s).toUpperCase();
     const asked = FACES[o.face] ? o.face : 'pixel';
     const pad = o.pad == null ? 2 : o.pad, aw = Math.max(1, Math.floor(w - pad * 2));
-    const ah = Math.max(1, Math.floor(h - (o.padY == null ? 2 : o.padY * 2))), ah2 = Math.floor(o.padY == null ? h : h - o.padY * 2);
+    const ah = Math.max(1, Math.floor(h - (o.padY == null ? 2 : o.padY * 2))), ah2 = ah; // two lines keep the same top/bottom margin as one
     const max = o.max || (asked === 'small' ? 5 : 10);
     const col = o.col || '#ffffff';
     let p = plan(s, asked, aw, ah, ah2, max, o.wrap !== false, Math.floor(w), Math.floor(h)), over = false;
@@ -462,7 +462,7 @@ T ##### #.#.# ..#.. ..#.. ..#.. ..#.. .###.
     if (Y.signAudit && g.getImageData) {
       const T = g.getTransform(), sx0 = Math.floor(T.a * x + T.c * y + T.e) - 2, sy0 = Math.floor(T.b * x + T.d * y + T.f) - 2;
       const sw = Math.ceil(w * Math.abs(T.a)) + 4, sh = Math.ceil(h * Math.abs(T.d)) + 4;
-      snap = { x: sx0, y: sy0, w: sw, h: sh, T: [T.a, T.b, T.c, T.d], before: g.getImageData(sx0, sy0, sw, sh) };
+      snap = { x: sx0, y: sy0, w: sw, h: sh, T: [T.a, T.b, T.c, T.d, T.e, T.f], before: g.getImageData(sx0, sy0, sw, sh) };
     }
     if (over) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); }
     const px = p.tight ? 0 : pad;

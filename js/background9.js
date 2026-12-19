@@ -156,7 +156,7 @@
       } else if (f === 'urns') { for (let k = 0; k < 3; k++) { const ux = x + 40 + k * 70; stoneTex(g, rnd, ux - 8, 136, 16, BASE_Y - 136, '#b8b0a4'); R(g, '#d8d0c4', ux - 10, 133, 20, 3); poly(g, '#8a8478', [ux - 7, 133, ux + 7, 133, ux + 10, 120, ux - 10, 120]); R(g, '#9a9286', ux - 11, 118, 22, 3); for (let j = 0; j < 7; j++) R(g, ['#e84060', '#f0c040', '#ffffff', '#c040a0'][j % 4], ux - 10 + j * 3, 112 + (j % 2) * 3, 3, 3); R(g, '#3a7a3a', ux - 11, 116, 22, 3); } }
       else if (f === 'fountain') { R(g, '#6a6e76', x + 80, BASE_Y - 30, 10, 30); R(g, '#8a8e96', x + 76, BASE_Y - 34, 18, 5); R(g, '#c8ccd2', x + 84, BASE_Y - 38, 3, 4); R(g, '#e8e0c8', x + 100, BASE_Y - 30, 30, 9); Y.signText(g, 'DRINK', x + 100, BASE_Y - 30, 30, 9, { face: 'small', col: '#2a4a6a' }); }
     }
-    R(g, '#2a3a2a', x0 + 900, 104, 96, 16); R(g, '#e8e0c8', x0 + 901, 105, 94, 1); Y.text(g, 'RESERVOIR NO. 1', x0 + 948, 109, '#e8e0c8', 1, 'center', null); R(g, '#2a2a2e', x0 + 947, 120, 2, 40);
+    R(g, '#2a3a2a', x0 + 900, 104, 96, 16); R(g, '#e8e0c8', x0 + 901, 105, 94, 1); Y.signText(g, 'RESERVOIR NO. 1', x0 + 900, 106, 96, 14, { face: 'pixel', col: '#e8e0c8' }); R(g, '#2a2a2e', x0 + 947, 120, 2, 40);
     // clear of the lamp at RES0 + 1780
     R(g, '#2a2a2e', x0 + 1689, 97, 84, 25); R(g, '#e8e0c8', x0 + 1690, 98, 82, 23); Y.signText(g, 'NO SWIMMING', x0 + 1690, 99, 82, 10, { face: 'black', col: '#8a1a1a' }); Y.signText(g, 'NO FISHING', x0 + 1690, 109, 82, 10, { face: 'sans', col: '#2a2a2a' }); R(g, '#2a2a2e', x0 + 1730, 122, 2, 38);
   }

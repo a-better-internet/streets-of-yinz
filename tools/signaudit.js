@@ -10,7 +10,11 @@
 //   FAINT    lettering too close in brightness to the board behind it, when drawn or in the finished
 //            picture (a wash or fade drawn later counts); "barely drawn" = almost no visible ink
 //   TIGHT    nothing fit with padding, so the letters touch the box edge
-//   TRANSFORM the lettering was drawn under a scale or skew (it would come out uneven)
+//   HIDDEN   on the finished screen (all layers, fore and grade composited, sign centred) art from
+//            another layer hides the lettering, e.g. a nearer rack in front of a back-wall stencil
+//            (tried with the sign at 50%, 20% and 80% across; it must be fully readable at one)
+//   OFFSCREEN a layer sign the camera never brings fully on screen
+//   TRANSFORM the lettering was drawn under a scale, skew, mirror or half-pixel shift
 // Pixel checks compare snapshots that signText takes of its box (only while auditing).
 // ALL=1 lists every sign with its contrast, flagged or not.
 // It also walks the camera through each stage so signs drawn every frame (anim/near/fore) are seen.
@@ -43,7 +47,7 @@ fs.mkdirSync(outDir, { recursive: true });
       };
       // 1) static layers: build the background and crop from the finished layer canvases
       Y.signAudit = [];
-      Y.makeBackground(S.theme);
+      const bg1 = Y.makeBackground(S.theme);
       const stat = Y.signAudit; Y.signAudit = null;
       stat.forEach((a) => { a.where = 'layer'; if (a.snap) a.snap.fin = a.cv.getContext('2d').getImageData(a.snap.x, a.snap.y, a.snap.w, a.snap.h); recs.push(a); });
       const crops = new Map(stat.map((a) => [a, crop(a.cv, a)]));
@@ -63,6 +67,37 @@ fs.mkdirSync(outDir, { recursive: true });
           seen.add(key); a.where = 'frame@' + x; if (a.snap) a.snap.fin = a.cv.getContext('2d').getImageData(a.snap.x, a.snap.y, a.snap.w, a.snap.h); recs.push(a); crops.set(a, crop(a.cv, a));
         }
       }
+      // 3) what the player sees: with the sign at the middle, left or right of the screen, render the whole frame (every layer,
+      // near, anim, fore, grade, slope shear), then render it again with the sign's ink painted magenta in
+      // its layer. Ink pixels that do not change the screen are hidden by art in front (HIDDEN).
+      const layIdx = (cv) => (cv === bg1.near ? -1 : bg1.layers.findIndex((L) => L.c === cv));
+      const camTop = Math.max(0, ...(S.areas || [{ camMax: len - 480 }]).map((A) => A.camMax));
+      const sc = screen.getContext('2d'), same = g.bg.layers.length === bg1.layers.length;
+      const shot = () => { g.render(sc); return sc.getImageData(0, 0, 480, 270).data; };
+      if (same) for (const a of stat) {
+        const li = layIdx(a.cv); if (li < -1 || !a.snap || !a.snap.fin) continue;
+        const L = li < 0 ? { par: 1, y: 0, c: g.bg.near } : g.bg.layers[li], P = a.snap;
+        const [ox, , ow] = a.out, par = L.par || 0.0001;
+        const B = P.before.data, A = P.after.data, lg = L.c.getContext('2d');
+        const mask = []; for (let q = 0; q < B.length / 4; q++) { const i = q * 4; if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 6) mask.push(q); }
+        if (mask.length < 4) continue;
+        // try the sign at the left, middle and right of the screen; it must be fully readable at one of them
+        for (const fx of [0.5, 0.2, 0.8]) {
+          let cam = Math.round((ox + ow / 2 - 480 * fx) / par);
+          cam = Math.max(0, Math.min(camTop, cam));
+          const lx = Math.round(cam * L.par);
+          if (P.x - lx < 0 || P.x - lx + P.w > 480) continue;
+          g.camX = cam; g.lock = { x: cam };
+          const s0 = shot(), keep = lg.getImageData(P.x, P.y, P.w, P.h), mk = lg.getImageData(P.x, P.y, P.w, P.h);
+          for (const q of mask) { mk.data[q * 4] = 255; mk.data[q * 4 + 1] = 0; mk.data[q * 4 + 2] = 255; mk.data[q * 4 + 3] = 255; }
+          lg.putImageData(mk, P.x, P.y); const s1 = shot(); lg.putImageData(keep, P.x, P.y);
+          let ch = 0; for (let i = 0; i < s0.length; i += 4) if (Math.abs(s0[i] - s1[i]) + Math.abs(s0[i + 1] - s1[i + 1]) + Math.abs(s0[i + 2] - s1[i + 2]) > 40) ch++;
+          const hid = Math.max(0, 1 - ch / mask.length);
+          if (a.hid == null || hid < a.hid) { a.hid = hid; a.scrCam = cam; }
+          if (hid <= 0.1) break;
+        }
+        if (a.hid == null) a.offscreen = true;
+      }
       // checks
       const flagged = [];
       for (const a of recs) {
@@ -80,6 +115,7 @@ fs.mkdirSync(outDir, { recursive: true });
           const d = (X, Z2, i) => Math.abs(X[i] - Z2[i]) + Math.abs(X[i + 1] - Z2[i + 1]) + Math.abs(X[i + 2] - Z2[i + 2]);
           const L = (X, i) => 0.299 * X[i] + 0.587 * X[i + 1] + 0.114 * X[i + 2];
           const ink = [], rest = [];
+          const inOut2 = (i) => { const q = i / 4, xx = q % P.w + P.x, yy = Math.floor(q / P.w) + P.y; const dx0 = P.x + 2 + (a.out[0] - a.box[0]), dy0 = P.y + 2 + (a.out[1] - a.box[1]); return xx >= dx0 && xx < dx0 + a.out[2] && yy >= dy0 && yy < dy0 + a.out[3]; };
           for (let q = 0; q < N; q++) { const i = q * 4; (d(A, B, i) > 6 ? ink : rest).push(i); }
           const area = Math.max(1, a.out[2] * a.out[3]);
           if (ink.length < Math.max(4, area * 0.08)) f.push('FAINT (barely drawn)');
@@ -98,8 +134,10 @@ fs.mkdirSync(outDir, { recursive: true });
             a.contrast = Math.round(con);
             if (con < 45) f.push('FAINT ' + Math.round(con));
           }
-          const [ta, tb, tc, td] = P.T;
-          if (tb || tc || Math.abs(Math.abs(ta) - 1) > 1e-6 || Math.abs(Math.abs(td) - 1) > 1e-6) f.push('TRANSFORM ' + P.T.map((v) => +v.toFixed(2)).join(','));
+          if (a.offscreen) f.push('OFFSCREEN (the camera never brings it fully on screen)');
+          if (a.hid > 0.1) f.push('HIDDEN ' + Math.round(a.hid * 100) + '% on screen at camera ' + a.scrCam);
+          const [ta, tb, tc, td, te, tf] = P.T;
+          if (tb || tc || ta !== 1 || td !== 1 || te % 1 || tf % 1) f.push('TRANSFORM ' + P.T.map((v) => +v.toFixed(2)).join(','));
         }
         if (a.tight) f.push('TIGHT');
         a.flags = f;

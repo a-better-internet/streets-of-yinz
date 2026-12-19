@@ -338,8 +338,8 @@
     const dk = Y.shade(col, 0.55), lt = Y.shade(col, 1.25);
     if (style === 'parapet') {
       const pw = Math.min(54, w * 0.45), px = Math.round(x + w / 2 - pw / 2);
-      R(g, Y.shade(col, 0.95), px, top - 9, pw, 9); R(g, dk, px - 1, top - 10, pw + 2, 2); R(g, '#f2f2f8', px - 1, top - 12, pw + 2, 2);
-      R(g, Y.shade(col, 1.35), px + pw / 2 - 11, top - 7, 22, 7); Y.signText(g, date || '1911', px + pw / 2 - 11, top - 7, 22, 7, { face: 'small', col: Y.shade(col, 0.5), pad: 1, padY: 0 });
+      R(g, Y.shade(col, 0.95), px, top - 12, pw, 12); R(g, dk, px - 1, top - 13, pw + 2, 2); R(g, '#f2f2f8', px - 1, top - 15, pw + 2, 2);
+      if (date !== false) { R(g, Y.shade(col, 1.35), px + pw / 2 - 12, top - 11, 24, 8); Y.signText(g, date || '1911', px + pw / 2 - 12, top - 11, 24, 8, { face: 'small', col: Y.shade(col, 0.45), pad: 1, padY: 1 }); }
     } else if (style === 'pediment') {
       const pw = Math.min(70, w * 0.6), px = x + w / 2 - pw / 2;
       poly(g, '#f2f2f8', [px - 2, top - 1, px + pw + 2, top - 1, px + pw / 2, top - 13]);
@@ -355,11 +355,14 @@
   }
   // projecting vertical sign, one letter per cell
   function bladeSign(g, rnd, x, y, txt, bg, fg, neon) {
-    const h = txt.length * 8 + 4;
+    // a dark board with a tube border and bold letters; the glow goes on first so it never washes the letters
+    const bw = 12, h = txt.length * 8 + 5, trim = Y.shade(fg, 0.55);
+    if (neon) glow(g, x + bw / 2, y + h / 2, h * 0.7, neon, 0.35);
     R(g, '#1a1a1a', x - 4, y + 2, 5, 1); R(g, '#1a1a1a', x - 4, y + h - 4, 5, 1);
-    R(g, '#141414', x - 1, y - 1, 12, h + 2); R(g, bg, x, y, 10, h); R(g, Y.shade(bg, 1.5), x, y, 10, 1);
-    for (let i = 0; i < txt.length; i++) Y.signText(g, txt[i], x, y + 2 + i * 8, 10, 8, { face: 'pixel', col: fg, pad: 0, padY: 0 });
-    if (neon) { glow(g, x + 5, y + h / 2, h * 0.7, neon, 0.35); if (NEON) NEON.push({ x, y, w: 10, h, seed: rnd() * 1000 }); }
+    R(g, '#0c0c0e', x - 1, y - 1, bw + 2, h + 2); R(g, bg, x, y, bw, h);
+    R(g, trim, x + 1, y + 1, bw - 2, 1); R(g, trim, x + 1, y + h - 2, bw - 2, 1); R(g, trim, x + 1, y + 1, 1, h - 2); R(g, trim, x + bw - 2, y + 1, 1, h - 2);
+    for (let i = 0; i < txt.length; i++) Y.signText(g, txt[i], x, y + 2 + i * 8, bw, 8, { face: 'bold', col: fg, pad: 0, padY: 0 });
+    if (neon && NEON) NEON.push({ x, y, w: bw, h, seed: rnd() * 1000 });
   }
   function storefront(g, rnd, x, w, o) {
     const top = o.top != null ? o.top : 30 + rnd() * 30;
@@ -422,7 +425,8 @@
         R(g, '#3a2a1c', px + 5, gy + 3, pw - 10, gh + 3);
         R(g, lit ? Y.shade(lit, 0.75) : '#1a2236', px + 8, gy + 6, pw - 16, gh - 14);
         R(g, '#3a2a1c', px + 8, gy + 12, pw - 16, 1);
-        Y.signText(g, String(100 + Math.floor(rnd() * 800)), px + 8, gy + 6, pw - 16, 6, { face: 'small', col: '#e8c060', pad: 1, padY: 0 }); // gilt address on the door glass
+        R(g, '#1e1610', px + 8, gy + 6, pw - 16, 7); // dark transom plate behind the gilt numbers
+        Y.signText(g, String(100 + Math.floor(rnd() * 800)), px + 8, gy + 6, pw - 16, 7, { face: 'small', col: '#f0c860', pad: 1, padY: 1 }); // gilt address on the door glass
         R(g, '#d8b060', px + pw - 11, gy + gh / 2 + 2, 2, 3);
         if (lit) glow(g, px + pw / 2, gy + gh / 2, pw * 0.5, 'rgba(255,200,120,0.15)');
         continue;
@@ -457,7 +461,13 @@
     jerseys(g, x, y, w, h) { for (let i = 0; i < 2; i++) { R(g, '#141414', x + 4 + i * 14, y + 8, 10, 14); R(g, '#ffb612', x + 4 + i * 14, y + 14, 10, 2); } },
     xmas(g, x, y, w, h, rnd) { poly(g, '#1f6a3a', [x + w / 2, y + 4, x + w / 2 + 9, y + h - 6, x + w / 2 - 9, y + h - 6]); for (let i = 0; i < 6; i++) R(g, ['#ff3030', '#ffd040', '#40a0ff'][i % 3], x + w / 2 - 6 + rnd() * 12, y + 10 + rnd() * (h - 18), 2, 2); },
     tools(g, x, y, w, h) { R(g, '#888888', x + 4, y + 6, 2, h - 12); R(g, '#c83030', x + 10, y + 10, 8, 6); R(g, '#3060c0', x + 20, y + 14, 6, 10); },
-    neon(g, x, y, w, h) { Y.signText(g, 'OPEN', Math.round(x + w / 2 - 15), y + 5, 30, 9, { face: 'pixel', col: '#ff4060', pad: 3, padY: 1 }); glow(g, x + w / 2, y + 9, 16, 'rgba(255,60,90,0.6)'); },
+    neon(g, x, y, w, h) { // tubes on a dark backboard hung in the window, as real neon reads against a dark shop
+      const bx = Math.round(x + w / 2 - 16);
+      glow(g, x + w / 2, y + 10, 18, 'rgba(255,60,90,0.5)');
+      R(g, '#2a1a1e', bx - 1, y + 3, 34, 13); R(g, '#120a0e', bx, y + 4, 32, 11);
+      R(g, '#7a2034', bx + 1, y + 5, 30, 1); R(g, '#7a2034', bx + 1, y + 13, 30, 1);
+      Y.signText(g, 'OPEN', bx + 1, y + 5, 30, 9, { face: 'pixel', col: '#ff5a74', pad: 3, padY: 1 });
+    },
     food(g, x, y, w, h) { R(g, '#e8d090', x + 4, y + h - 12, 14, 5); R(g, '#d06030', x + 4, y + h - 9, 14, 2); R(g, '#ffe070', x + 6, y + h - 14, 2, 3); R(g, '#ffe070', x + 10, y + h - 15, 2, 4); },
     cookies(g, x, y, w, h, rnd) { // the cookie table: tiered plates piled high
       for (let t = 0; t < 2; t++) { const ty = y + h - 6 - t * 12, tw = w - 8 - t * 10; R(g, '#f4f0e8', x + 4 + t * 5, ty, tw, 2);
@@ -498,7 +508,7 @@
     R(g, '#b89a80', x + 32, y0 + 9, 1, 2); R(g, '#b89a80', x + 33, y0 + 7, 1, 2); R(g, '#b89a80', x + 35, y0 + 10, 1, 2); R(g, '#b89a80', x + 34, y0 + 8, 1, 2); R(g, '#c02020', x + 30, y0 + 23, 8, 2);
     glow(g, x + 34, y0 + 16, 16, 'rgba(255,230,180,0.4)');
     R(g, '#4a3a2a', x + 4, BASE_Y + 1, 20, 2); R(g, '#3a3a40', x + 6, BASE_Y + 3, 1, 5); R(g, '#3a3a40', x + 21, BASE_Y + 3, 1, 5);
-    R(g, '#5a6068', x - 8, 70, 2, BASE_Y + 14 - 70); R(g, '#1a3a8a', x - 14, 72, 14, 12); Y.signText(g, 'BUS', x - 14, 72, 14, 12, { face: 'small', col: '#ffffff', pad: 1 });
+    R(g, '#5a6068', x - 8, 113, 2, BASE_Y + 14 - 113); R(g, '#f4f4fa', x - 15, 112, 16, 1); R(g, '#1a3a8a', x - 15, 113, 16, 11); Y.signText(g, 'BUS', x - 15, 113, 16, 11, { face: 'small', col: '#ffffff', pad: 1 }); // short pole: keeps clear of the shop signs above
   }
   function bench(g, x) {
     R(g, '#2a3a30', x, BASE_Y - 4, 26, 2); R(g, '#2a3a30', x, BASE_Y - 9, 26, 2); R(g, '#f2f2f8', x, BASE_Y - 10, 26, 1);
@@ -514,7 +524,7 @@
   function sandwichBoard(g, x, t, bg, fg) {
     poly(g, '#3a2a1c', [x, BASE_Y + 9, x + 3, BASE_Y - 10, x + 19, BASE_Y - 10, x + 22, BASE_Y + 9]);
     R(g, bg, x + 3, BASE_Y - 8, 16, 14); R(g, '#f2f2f8', x + 3, BASE_Y - 11, 16, 1);
-    Y.signText(g, t, x + 3, BASE_Y - 7, 16, 12, { face: 'small', col: fg, pad: 1, padY: 0 });
+    Y.signText(g, t, x + 2, BASE_Y - 7, 18, 12, { face: 'small', col: fg, pad: 1, padY: 0 });
   }
   function bikeRack(g, x) { for (let i = 0; i < 3; i++) { R(g, '#5a6068', x + i * 7, BASE_Y + 1, 1, 7); R(g, '#5a6068', x + i * 7 + 5, BASE_Y + 1, 1, 7); R(g, '#5a6068', x + i * 7, BASE_Y, 6, 1); } }
   function streetSign(g, x, name) {
@@ -846,7 +856,7 @@
       [420, 150, { color: '#9a8a70', sign: 'STEEL CITY OFFICE', font: 'serif', signBg: '#2a2a2a', signFg: '#e8d8b0', dark: false, top: -10, front: 'canopy', win: 'tall', cornice: 'bracket', quoins: true, display: displays.books }],
       [570, 140, { color: '#6e2a22', brick: true, sign: 'CHIPPED HAM DELI', font: 'sans', signBg: '#e8e8e8', signFg: '#a01818', awning: ['#a01818', '#e8e8e8'], display: displays.food, fireEscape: true, win: 'grid', cornice: 'pediment' }],
       [710, 130, { color: '#4a4440', sign: 'JAGOFF PAWN', font: 'tall', signFg: '#40ff60', neon: 'rgba(64,255,96,0.7)', front: 'transom', top: 50, win: 'arch', cornice: 'parapet', date: '1923', display: displays.tools,
-        blade: { t: 'LOANS', bg: '#1a1a1a', fg: '#40ff60', neon: 'rgba(64,255,96,0.6)', y: 56 },
+        blade: { t: 'LOANS', bg: '#101410', fg: '#40ff60', neon: 'rgba(64,255,96,0.6)', y: 50 },
         extra(g, x, w) { for (let i = x + 8; i < x + w - 8; i += 4) if (i < this.door[0] || i > this.door[0] + this.door[1]) R(g, '#1a1a1a', i, 124, 1, 40); } }],
       [840, 140, { color: '#b8a888', sign: 'DAHNTAHN DINER', font: 'italic', signBg: '#20a0a0', signFg: '#ffffff', neon: 'rgba(60,220,220,0.6)', awning: ['#20a0a0', '#f4f4f4'], display: displays.food, win: 'bay', cornice: 'bracket' }],
     ];
@@ -857,7 +867,7 @@
       [1060, 170, { color: '#6a3028', brick: true, sign: 'BLACK N GOLD SPORTS', font: 'black', display: displays.jerseys, top: 20, win: 'pair', cornice: 'corbel' }],
       [1230, 140, { color: '#8a7058', sign: 'SAMMICH SHOP', font: 'mono', signBg: '#e8e8e8', signFg: '#2a6a2a', awning: ['#2a6a2a', '#e8e8e8'], display: displays.food, win: 'grid', cornice: 'pediment' }],
       [1370, 130, { color: '#5a4a5a', brick: true, sign: 'POP & HOAGIES', font: 'bold', signBg: '#a01818', signFg: '#ffffff', awning: ['#a01818', '#ffb612'], display: displays.food, top: 46, win: 'arch', cornice: 'bracket' }],
-      [1500, 180, { color: '#7a3a2a', brick: true, sign: '412 SPORTS BAR', font: 'tall', signFg: '#ffb612', neon: 'rgba(255,182,18,0.6)', display: displays.neon, display2: displays.jerseys, fireEscape: true, top: 4, win: 'tall', cornice: 'parapet', date: '1898' }],
+      [1500, 180, { color: '#7a3a2a', brick: true, sign: '412 SPORTS BAR', font: 'tall', signFg: '#ffb612', neon: 'rgba(255,182,18,0.6)', display: displays.neon, display2: displays.jerseys, fireEscape: true, top: 4, win: 'tall', cornice: 'parapet', date: false }],
     ];
     B.forEach(([x, ww, o]) => storefront(g, rnd, x, ww, o));
     bank(g, rnd, 1680, 280);
@@ -929,7 +939,7 @@
     [230, 1300, 2700, 3480].forEach((x) => hydrant(g, x));
     for (let x = 60; x < 950; x += 110) meter(g, x);
     for (let x = 3420; x < 3860; x += 110) meter(g, x);
-    busStop(g, 740);
+    busStop(g, 760);
     bench(g, 2880); bench(g, 4010);
     bikeRack(g, 470); bikeRack(g, 3740);
     planter(g, rnd, 2240, 22); planter(g, rnd, 2500, 22); planter(g, rnd, 2780, 22);

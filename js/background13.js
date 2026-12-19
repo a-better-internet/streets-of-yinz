@@ -168,44 +168,48 @@
   }
 
   // ---------------------------------------------------------------- mid: bin walls & graffiti, the deer, engine house, the cast house wall
-  // faded spray colours: sun and rain have taken the shine off all of it
-  const SPRAY = ['#a87e7a', '#6e8c88', '#a8955e', '#7c8c6c', '#6c7a92', '#c4c0b6', '#7c6c84', '#9a604e', '#46423e', '#8a7a5a'];
+  // dull spray colours: sun and rain have taken the shine off all of it
   const WORDS = ['YINZ', 'RUST', 'MON', "N'AT", 'IRON', 'SLAG', 'DAHN', 'ORE', 'KWIK', 'ZEKE', 'MILL', 'RANKIN'];
-  const lum = (c) => { const n = parseInt(c.slice(1), 16); return 0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255); };
+  const DARKS = ['#4a4e58', '#54443e', '#4a5246', '#4e4652', '#5a4a3a', '#3e4a4c'];
+  const PALES = ['#d2ccbe', '#c8b89a', '#b8c4bc', '#d4b8a8', '#c4c8d2'];
+  const USED = new Set(); // each big word only once along the yard
   function graffitiWall(g, rnd, x, w) {
     const top = 84, h = BASE_Y - top, CON = '#8c8880';
     R(g, CON, x, top, w, h); R(g, '#9e9a92', x, top, w, 3); R(g, '#76726c', x, top + 3, w, 1);
     for (let k = x; k < x + w; k += 60) R(g, '#6e6a64', k, top + 4, 1, h - 4); // panel joints
     for (let k = x + 15; k < x + w; k += 30) for (let y = top + 14; y < BASE_Y - 6; y += 24) R(g, '#76726a', k, y, 1, 1); // form ties
-    const pick = () => SPRAY[Math.floor(rnd() * SPRAY.length)];
-    for (let k = x + 6; k < x + w - 40; k += 70 + Math.floor(rnd() * 50)) {
-      const pw = Math.min(90 + rnd() * 50, x + w - k - 6);
-      // oldest layer: a big piece, mostly gone
-      // (the word sits in the upper band, the later throw-up in the lower one, so lettering never stacks)
-      g.globalAlpha = 0.62;
-      const bg = pick();
-      R(g, bg, k, top + 18 + rnd() * 8, pw, 40 + rnd() * 16);
-      const word = WORDS[Math.floor(rnd() * WORDS.length)];
-      let wc = pick(); if (Math.abs(lum(wc) - lum(bg)) < 40) wc = lum(bg) > 120 ? '#46423e' : '#c4c0b6'; // faded, but still readable
-      Y.signText(g, word, k, top + 16, pw, 26, { face: 'black', col: wc, outline: '#4a4642', pad: 2, max: 18 });
-      g.globalAlpha = 1;
-      // buffed over by the owners in grey that never quite matched (below the word, not across it)
-      for (let j = 0; j < 2; j++) if (rnd() < 0.7) R(g, rnd() < 0.5 ? '#827e76' : '#96928a', k + rnd() * pw * 0.6, top + 40 + rnd() * 28, 20 + rnd() * 40, 6 + rnd() * 12);
-      // a later throw-up on top
-      if (rnd() < 0.7) {
-        const tx = k + rnd() * (pw - 50), ty = top + 44 + rnd() * 20, a = pick();
-        g.globalAlpha = 0.85; g.fillStyle = a; g.beginPath(); g.ellipse(tx + 25, ty + 10, 26, 11, 0, 0, 7); g.fill();
-        Y.signText(g, WORDS[Math.floor(rnd() * WORDS.length)], tx, ty, 50, 20, { face: rnd() < 0.5 ? 'black' : 'bold', col: '#c8c4ba', outline: '#3e3a36', pad: 1, max: 14 });
-        g.globalAlpha = 1;
-      }
-      // tags scrawled over everything
-      g.strokeStyle = rnd() < 0.6 ? 'rgba(52,50,48,0.6)' : 'rgba(140,80,70,0.55)'; g.lineWidth = 1;
-      for (let j = 0; j < 2; j++) { let px = k + rnd() * pw, py = top + 60 + rnd() * 20; g.beginPath(); g.moveTo(px, py); for (let s = 0; s < 6; s++) { px += 2 + rnd() * 4; py += (rnd() - 0.5) * 8; g.lineTo(px, py); } g.stroke(); }
-      // peeling: bare concrete showing through the paint
-      for (let j = 0; j < 8; j++) { const px = k + rnd() * pw, py = top + 14 + rnd() * 60, s = 2 + rnd() * 5; R(g, CON, px, py, s, s * 0.7); R(g, '#a8a49c', px, py, s, 1); }
-    }
+    // weather first, so it sits under the paint (the pieces are newer than the rust runs)
     haze(g, x, top, w, h, 'rgba(206,202,194,0.12)'); // sun-bleached
     streaks(g, rnd, x, top, w, 30, w / 14, 'rgba(90,70,56,0.3)'); // rust and rain running down from the top
+    // A few bold pieces side by side, never stacked: each is a dark, sun-dulled fill panel with the
+    // word in faded pale paint and a dark outline (muted, no neon, but readable at 1x).
+    const pickD = () => DARKS[Math.floor(rnd() * DARKS.length)], pickL = () => PALES[Math.floor(rnd() * PALES.length)];
+    let last = '';
+    for (let k = x + 8; k < x + w - 70;) {
+      const pw = Math.min(100 + Math.floor(rnd() * 30), x + w - k - 8);
+      if (pw < 70) break;
+      let word; do word = WORDS[Math.floor(rnd() * WORDS.length)]; while (word === last || USED.has(word)); last = word; USED.add(word);
+      const by = top + 12 + Math.floor(rnd() * 4), fill = pickD();
+      R(g, fill, k - 2, by, pw + 4, 32); // the fill panel, edges chewed below
+      for (let j = 0; j < 5; j++) R(g, fill, k + rnd() * pw, by + 32, 1, 3 + rnd() * 8); // drips
+      for (let j = 0; j < pw; j += 6) if (rnd() < 0.5) R(g, CON, k - 2 + j, by + 30, 4 + rnd() * 4, 2);
+      Y.signText(g, word, k, by + 3, pw, 26, { face: 'black', col: pickL(), outline: '#2e2a28', pad: 2, max: 18 });
+      // buffed over by the owners in grey that never quite matched (below the word, not across it)
+      if (rnd() < 0.7) R(g, rnd() < 0.5 ? '#827e76' : '#96928a', k + rnd() * pw * 0.5, top + 52 + rnd() * 30, 20 + rnd() * 40, 6 + rnd() * 10);
+      // a later throw-up in the lower band, on its own dark bubble
+      if (rnd() < 0.6) {
+        const tx = k + 4 + rnd() * (pw - 58), ty = top + 51 + rnd() * 5;
+        g.fillStyle = pickD(); g.beginPath(); g.ellipse(tx + 25, ty + 10, 28, 12, 0, 0, 7); g.fill();
+        let tw; do tw = WORDS[Math.floor(rnd() * WORDS.length)]; while (tw === word || tw.length > 4);
+        Y.signText(g, tw, tx, ty, 50, 20, { face: 'bold', col: '#d2cec4', pad: 1, max: 14 });
+      }
+      // tags scrawled low, under the throw-ups' line
+      g.strokeStyle = rnd() < 0.6 ? 'rgba(52,50,48,0.6)' : 'rgba(140,80,70,0.55)'; g.lineWidth = 1;
+      for (let j = 0; j < 2; j++) { let px = k + rnd() * (pw - 30), py = top + 80 + rnd() * 3; g.beginPath(); g.moveTo(px, py); for (let s = 0; s < 6; s++) { px += 2 + rnd() * 4; py += (rnd() - 0.5) * 4; g.lineTo(px, py); } g.stroke(); }
+      // peeling: bare concrete showing through, around the edges of the panel, not through letters
+      for (let j = 0; j < 4; j++) { const px = k - 2 + rnd() * pw, py = by + (rnd() < 0.5 ? 0 : 29), s = 2 + rnd() * 3; R(g, CON, px, py, s, 2); }
+      k += pw + 16 + Math.floor(rnd() * 24);
+    }
     grime(g, x, top, w, h, 0.18);
   }
   function sapling(g, rnd, x, base, h) { // a birch sapling growing out of the cinders
@@ -300,7 +304,7 @@
   }
   function buildMid() {
     const w = Math.ceil(W + LEN * PAR.mid) + 4, c = Y.mkCanvas(w, H), g = c.getContext('2d'), rnd = Y.rng(1404);
-    graffitiWall(g, rnd, 0, 540);
+    USED.clear(); graffitiWall(g, rnd, 0, 540);
     deer(g, rnd, 715, 92);
     graffitiWall(g, rnd, 880, 320);
     hopper(g, rnd, 1220); hopper(g, rnd, 1345);

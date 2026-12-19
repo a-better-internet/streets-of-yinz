@@ -417,9 +417,9 @@
     // the entrance we came in by (a closed oak door) and the corridor's sign
     path(g, archOpen(2020, 2060, 118, 0.8, BASE_Y)); g.fillStyle = '#8e826c'; g.fill();
     doorLeaves(g, 2024, 2056, 120);
-    R(g, '#2a1a0e', 2008, 62, 92, 20); R(g, '#4a301a', 2009, 63, 90, 18); R(g, '#7a5a30', 2010, 64, 88, 1);
-    Y.signText(g, 'NATIONALITY ROOMS', 2010, 64, 88, 10, { face: 'serif', col: '#e8c878', max: 9 });
-    Y.signText(g, 'FIRST AND THIRD FLOORS', 2010, 74, 88, 7, { face: 'small', col: '#c8b088', padY: 0, pad: 0 });
+    R(g, '#2a1a0e', 2008, 61, 92, 23); R(g, '#4a301a', 2009, 62, 90, 21); R(g, '#7a5a30', 2010, 63, 88, 1);
+    Y.signText(g, 'NATIONALITY ROOMS', 2010, 65, 88, 10, { face: 'serif', col: '#e8c878', max: 9 });
+    Y.signText(g, 'FIRST AND THIRD FLOORS', 2010, 76, 88, 7, { face: 'small', col: '#c8b088', padY: 0, pad: 0 });
     R(g, '#1e1a14', 2068, 100, 34, 20); R(g, '#e8e0c8', 2069, 101, 32, 18);
     Y.signText(g, 'QUIET', 2069, 102, 32, 9, { face: 'pixel', col: '#2a2420', pad: 1 });
     Y.signText(g, 'PLEASE', 2069, 111, 32, 7, { face: 'small', col: '#6a2a20', pad: 0, padY: 0 });

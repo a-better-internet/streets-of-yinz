@@ -21,7 +21,7 @@
     return c;
   }
   function buildBack() {
-    const w = Math.ceil(W + LEN * PAR_BACK) + 4, c = Y.mkCanvas(w, H), g = c.getContext('2d'), rnd = Y.rng(901);
+    const w = Math.ceil(W + LEN * PAR_BACK) + 4, c = Y.mkCanvas(w, H), g = c.getContext('2d');
     // roof deck: corrugated steel ribs
     R(g, '#4a4e54', 0, 0, w, 30); for (let x = 0; x < w; x += 4) R(g, '#3e4248', x, 0, 2, 30);
     // skylights
@@ -48,18 +48,16 @@
     // spiral duct running under the roof deck, on hangers
     const dg = g.createLinearGradient(0, 14, 0, 26); dg.addColorStop(0, '#6a6e74'); dg.addColorStop(0.35, '#c8ccd2'); dg.addColorStop(1, '#5a5e64');
     g.fillStyle = dg; g.fillRect(0, 14, w, 12); for (let x = 0; x < w; x += 10) R(g, 'rgba(40,44,50,0.35)', x, 14, 1, 12); for (let x = 0; x < w; x += 120) { R(g, '#3a3e44', x, 0, 1, 14); R(g, '#3a3e44', x - 2, 12, 5, 2); }
-    // painted wall graphics and the usual warehouse fittings, spread down the wall
-    const SLOGANS = [['REUSE', '#2a5aa8'], ['SAVE IT FROM THE LANDFILL', '#3a6a4a'], ['NO RETURNS NO REFUNDS NO KIDDING', '#8a2a2a'], ['BUILDING MATERIALS FOR REUSE', '#2a5aa8'], ['DIG THROUGH IT', '#8a3a06']];
-    // keep lettering clear of the high windows (drawn last) and of the checkout banner at the start
-    const WIN = (a, b) => { for (let x = 260; x < w; x += 520) if (a < x + 84 && b > x - 4) return x + 86; return 0; };
-    for (let x = 440, i = 0; x < w; x += 410 + rnd() * 120, i++) { // stencilled straight onto the block, high up
-      const [txt, col] = SLOGANS[i % SLOGANS.length], face = i % 2 ? 'black' : 'tall', sw = Y.signMeasure(txt, face).w + 16; // sized to the words, a clear margin each end
-      const nx = WIN(x, x + sw); if (nx) x = nx;
-      if (x + sw > w - 4) break;
-      g.globalAlpha = 0.75; Y.signText(g, txt, x, 64, sw, 16, { face, col, max: 12 }); g.globalAlpha = 1;
+    // painted wall graphics and the usual warehouse fittings. The racks (near layer) hide most
+    // of the wall, so each is placed where a gap between racks shows it as the camera passes,
+    // clear of the high windows (drawn last). Positions are fixed, not seeded: the sign audit
+    // checks each one against the racks.
+    const STENCILS = [[970, 'DIG THROUGH IT', '#8a3a06', 'tall'], [1500, 'REUSE', '#2a5aa8', 'tall'], [3720, 'SAVE IT FROM THE LANDFILL', '#3a6a4a', 'black'], [4120, 'NO REFUNDS NO KIDDING', '#8a2a2a', 'black']];
+    for (const [x, txt, col, face] of STENCILS) { // stencilled straight onto the block, high up, sized to the words
+      g.globalAlpha = 0.75; Y.signText(g, txt, x, 64, Y.signMeasure(txt, face).w + 16, 16, { face, col, max: 12 }); g.globalAlpha = 1;
     }
-    for (let x = 440; x < w - 60; x += 300 + rnd() * 140) {
-      const k = Math.floor(rnd() * 4);
+    const FITTINGS = [[440, 0], [863, 0], [1261, 0], [1543, 2], [2001, 1], [2401, 2], [2742, 0], [3280, 2], [3470, 1], [3830, 3]];
+    for (const [x, k] of FITTINGS) {
       if (k === 0) { R(g, '#8a8e94', x, 126, 22, 30); R(g, '#6a6e74', x + 2, 128, 18, 26); R(g, '#e0c020', x + 7, 132, 8, 6); R(g, '#5a5e64', x + 10, 90, 2, 36); R(g, '#6a6e74', x + 7, 86, 8, 5); } // electrical panel, conduit to a junction box (under the stencils)
       else if (k === 1) { R(g, '#c02020', x, 140, 6, 16); R(g, '#1a1a1a', x + 1, 137, 4, 3); R(g, '#c02020', x - 7, 124, 20, 10); Y.signText(g, 'FIRE', x - 7, 124, 20, 10, { face: 'small', col: '#ffffff' }); }
       else if (k === 2) { R(g, '#1a3a1a', x, 90, 26, 10); Y.signText(g, 'EXIT', x, 90, 26, 10, { face: 'mono', col: '#60ff80' }); glow(g, x + 13, 95, 20, 'rgba(80,255,120,0.25)'); } // below the stencils and the high windows
@@ -366,7 +364,8 @@
         R(g, '#5a5e66', dx + 70, BASE_Y - 10, 20, 4); grime(g, dx, 62, 160, BASE_Y - 62, 0.3);
       }
       R(g, '#1a1a1a', dx - 6, BASE_Y - 26, 6, 26); R(g, '#1a1a1a', dx + 160, BASE_Y - 26, 6, 26); // dock bumpers
-      R(g, '#f4f0e0', dx + 60, 40, 40, 12); Y.signText(g, 'DOCK ' + (k + 1), dx + 60, 40, 40, 12, { face: 'mono', col: '#1a1a1a' });
+      const lx = k ? dx + 14 : dx + 60; // the second door's label hangs left, where the camera reaches it
+      R(g, '#f4f0e0', lx, 40, 40, 12); Y.signText(g, 'DOCK ' + (k + 1), lx, 40, 40, 12, { face: 'mono', col: '#1a1a1a' });
     }
     // pallets and a forklift between the doors
     const fx = x0 + 360;

@@ -55,7 +55,8 @@
     R(g, '#6a6a70', 0, 82, w, 10); R(g, '#7a7a80', 0, 82, w, 2); R(g, '#4a4a50', 0, 92, w, 3);
     R(g, '#8a8a90', 0, 76, w, 6); R(g, '#5a5a60', 0, 81, w, 1); // jersey barrier
     for (let x = 60; x < w; x += 200) { R(g, '#3a3a40', x, 46, 2, 30); R(g, '#3a3a40', x, 46, 12, 2); R(g, '#ffd890', x + 8, 48, 6, 2); glow(g, x + 11, 52, 20, 'rgba(255,200,120,0.3)'); }
-    for (let x = 400; x < w; x += 900) { R(g, '#1e6a3a', x, 54, 60, 18); R(g, '#e8f0e8', x + 1, 55, 58, 1); Y.signText(g, '28 NORTH', x, 55, 60, 16, { face: 'sans', col: '#ffffff' }); R(g, '#3a3a40', x + 28, 72, 3, 4); }
+    // the expressway's guide signs: only where the riverside park opens a view of the road (the shops hide the rest)
+    for (const x of [1480, 1820]) { R(g, '#1e6a3a', x, 54, 60, 18); R(g, '#e8f0e8', x + 1, 55, 58, 1); Y.signText(g, '28 NORTH', x, 55, 60, 16, { face: 'sans', col: '#ffffff' }); R(g, '#3a3a40', x + 28, 72, 3, 4); }
     return c;
   }
   function farAnim(g, lx, t) { // a towboat pushing barges upriver, slow as Sunday

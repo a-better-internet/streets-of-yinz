@@ -10,6 +10,7 @@
   const W = Y.W, H = Y.H, LEN = 5000;
   const { R, poly, glow, grime, makeGrade, BASE_Y, CURB_Y } = Y.BGU;
   const PAR_BACK = 0.86, PAR_MID = 0.93;
+  const MID_END = Math.round((LEN - W) * PAR_MID) + W; // the far right edge of the middle layer the camera ever shows
   const EXT_END = 960, INT_X = 1060, DOOR_X = 704; // the street; the store upstairs starts at INT_X
   const S = { counter: INT_X + 120, rock: 1560, soul: 2380, fresh: 3080, sound: 3720, back: 4380 };
   const SPINES = ['#141418', '#2a2a30', '#3a3a40', '#c03020', '#2a5aa0', '#e8c040', '#3a8a3a', '#e8e0d0', '#8a3aa0', '#e06020', '#40a0c0', '#5a3a2a', '#1e1e22', '#6a5a4a'];
@@ -128,40 +129,100 @@
     return c;
   }
 
+  // the aisles, laid out left to right: rock, soul & jazz, new arrivals, soundtracks &
+  // classical, then the back corner (boxes, the EMPLOYEES ONLY door), which has to end
+  // inside LEN: the camera stops at LEN - W, so anything past LEN is never seen
+  const TEAL = { bg: '#3aa6b0', col: '#f4f4f0' }, BIG = (t, o) => Object.assign({ face: 'black', w: 60, h: 18 }, o);
+  const RUN = [
+    ['bin', 220, ['A', 'B', 'C', 'D', 'E', 'F', 'G'], 0, [[150, 'ROCK', BIG()]]], 12,
+    ['bin', 240, ['H', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'S'], 2, [[182, 'ROCK', BIG({ w: 54 })]]], 12,
+    ['bin', 150, null, 0, [[20, 'HEAVY METAL', { bg: '#141418', col: '#f4f4f0', face: 'black', w: 70, h: 18 }]]], 12,
+    ['bin', 170, null, 2, [[8, 'ALTERNATIVE / PUNK  NEW ARRIVALS BEHIND THIS BROWSER', { w: 92, h: 25, lines: [['ALTERNATIVE / PUNK', 'condensed', '#141418'], ['NEW ARRIVALS', 'small', '#c81e1a'], ['BEHIND THIS BROWSER', 'small', '#141418']] }], [110, 'T-Z', { face: 'tall', w: 22, h: 12 }]]], 28,
+    ['bin', 180, null, 1, [[50, 'SOUL', BIG({ col: '#c81e1a', w: 64, h: 20 })]]], 12,
+    ['bin', 200, null, 0, [[14, 'BLUES + R&B', { w: 76, h: 16, face: 'serif' }], [130, 'FUNK', { w: 36 }]]], 12,
+    ['bin', 210, null, 1, [[20, 'NEW', { face: 'italic', col: '#c81e1a', w: 30, h: 12 }], [54, 'JAZZ', { face: 'serif', w: 48, h: 18 }], [140, 'VOCALS', { w: 40 }]]], 28,
+    ['bin', 200, null, 0, [[14, 'vinyl  GOOD  NEW ARRIVALS', Object.assign({ w: 60, h: 24 }, TEAL)], [120, 'vinyl  GOOD  NEW ARRIVALS', Object.assign({ w: 60, h: 24 }, TEAL)]]], 12,
+    ['bin', 170, null, 2, [[24, 'SEALED  GOOD STUFF', { w: 64, h: 22, col: '#c81e1a', lines: [['SEALED', 'black'], ['GOOD STUFF', 'pixel']] }]]], 12,
+    ['bin', 190, null, 0, [[16, 'IMPORTS', BIG({ w: 56, h: 16 })], [110, 'vinyl  GOOD  NEW ARRIVALS', Object.assign({ w: 60, h: 24 }, TEAL)]]], 28,
+    ['bin', 190, null, 1, [[14, 'SOUND TRACKS', BIG()], [100, 'NEW SOUNDTRACKS', { w: 60, h: 20, lines: [['NEW', 'pixel', '#c81e1a'], ['SOUNDTRACKS', 'condensed']] }]]], 12,
+    ['shelf', 130], 8, ['ladder', 30], 12,
+    ['bin', 200, null, 0, [[14, 'CLASSICAL', { face: 'serif', w: 64, h: 16 }], [120, 'FOLK', { w: 36 }]]], 12,
+    ['bin', 140, null, 1, [[14, 'POLKA', BIG({ col: '#2a7a3a', w: 50, h: 16 })], [76, "PGH n'at", { face: 'italic', w: 44, lower: true }]]], 28,
+    ['45s', 120], 20, ['standee', 40], 16,
+    ['bin', 180, null, 2, [[16, 'COUNTRY', { w: 50 }], [90, 'COMEDY', { w: 46 }]]], 16,
+    ['boxes', 170], 8, ['door', 60],
+  ];
+  function layout() { // where each RUN item starts on the near layer
+    const out = []; let x = S.counter + 330;
+    for (const it of RUN) { if (typeof it === 'number') x += it; else { out.push({ it, x }); x += it[1]; } }
+    return out;
+  }
+  // rough boxes {x0, x1, y0, y1} of tall near-layer art, which covers whatever the middle
+  // layer has behind it: the stairwell, the wall behind the counter, shelves, the standee, the door
+  function nearOccluders() {
+    const o = [[INT_X - 20, INT_X + 125, 96, H], [S.counter + 20, S.counter + 320, 46, 110], [S.counter + 6, S.counter + 306, BASE_Y - 76, H]];
+    for (const { it: [kind, iw], x } of layout()) {
+      if (kind === 'shelf') o.push([x, x + iw, 34, H]);
+      else if (kind === 'standee') o.push([x - 1, x + 44, BASE_Y - 94, H]);
+      else if (kind === 'door') o.push([x, x + iw, 96, H]);
+      else if (kind === 'bin') o.push([x, x + iw, BASE_Y - 52, H]);
+      else o.push([x, x + iw, BASE_Y - 82, H]);
+    }
+    return o;
+  }
+
   // ================================================================ middle layer: more rows of bins, shirts on strings
   function smallBin(g, rnd, x, w, base, cards) {
     const top = base - 22;
     for (let k = x + 2; k < x + w - 8; k += 9) { R(g, sp(rnd), k, top - 6, 1, 6); R(g, sp(rnd), k + 2, top - 5, 1, 5); cover(g, rnd, k + 3, top - 7, 7); }
     R(g, '#141416', x, top, w, 22); R(g, '#2a2a2e', x, top, w, 2); for (let k = x + 30; k < x + w; k += 30) R(g, '#0a0a0c', k, top + 3, 1, 19);
     for (let k = x + 4; k < x + w - 16; k += 18) { R(g, '#a87c48', k, top + 6, 14, 10); R(g, '#8a6038', k, top + 11, 14, 1); } // boxes under the bin
-    for (const [cx, t, o] of cards || []) card(g, x + cx, top - 20, Math.max(18, t.length * 4 + 6), 11, t, Object.assign({ face: 'small' }, o));
+    // the far divider cards: too far back to read, and the near bins stand in front of them,
+    // so they are plain colored cards with a smudge of marker, not lettering
+    for (const [cx, t, o] of cards || []) {
+      const cw = Math.max(18, t.length * 4 + 6), bg = (o && o.bg) || '#f6f4ee', cy = top - 20;
+      R(g, 'rgba(0,0,0,0.25)', x + cx + 1, cy + 1, cw, 11); R(g, bg, x + cx, cy, cw, 11); R(g, Y.shade(bg, 0.85), x + cx, cy + 10, cw, 1);
+      R(g, (o && o.col) ? 'rgba(244,244,240,0.45)' : 'rgba(20,20,24,0.3)', x + cx + 3, cy + 4, cw - 6, 2);
+    }
   }
   function shirt(g, rnd, x, y, col, o) { // a T-shirt or jersey pinned to a string
     o = o || {};
     const d = Y.shade(col, 0.8);
     poly(g, col, [x, y + 3, x + 7, y, x + 13, y, x + 20, y + 3, x + 23, y + 11, x + 18, y + 13, x + 18, y + 32, x + 2, y + 32, x + 2, y + 13, x - 3, y + 11]);
     R(g, d, x + 2, y + 30, 16, 2); R(g, Y.shade(col, 0.6), x + 7, y, 6, 2);
-    if (o.jersey) { R(g, o.trim, x - 3, y + 9, 5, 2); R(g, o.trim, x + 18, y + 9, 5, 2); g.fillStyle = o.trim; Y.signText(g, o.num, x + 3, y + 12, 14, 12, { face: 'black', col: o.trim, pad: 0, padY: 0 }); }
+    if (o.jersey) {
+      R(g, o.trim, x - 3, y + 9, 5, 2); R(g, o.trim, x + 18, y + 9, 5, 2);
+      if (o.num) Y.signText(g, o.num, x + 3, y + 12, 14, 12, { face: 'black', col: o.trim, pad: 0, padY: 0 });
+      else { R(g, o.trim, x + 2, y + 16, 16, 2); R(g, o.trim, x + 2, y + 20, 16, 2); } // a striped one where the number would never show
+    }
     else { g.fillStyle = col === '#e8e0d0' || col === '#e8c040' ? '#141418' : '#f4f0e0'; g.beginPath(); g.arc(x + 10, y + 15, 4, 0, 7); g.fill(); R(g, g.fillStyle, x + 5, y + 22, 10, 2); }
   }
   const GENRES_FAR = ['ROCK', 'JAZZ', 'SOUL', 'BLUES', 'COUNTRY', 'FOLK', 'POP', 'REGGAE', 'GOSPEL', 'LATIN', 'COMEDY', 'XMAS', 'DISCO', 'PUNK', 'METAL', 'IMPORTS', 'CLASSICAL', '$1', '$3'];
   function buildMid() {
     const w = Math.ceil(W + LEN * PAR_MID) + 4, c = Y.mkCanvas(w, H), g = c.getContext('2d'), rnd = Y.rng(1207);
-    const x0 = 970;
+    const x0 = 970, end = MID_END; // nothing past what the camera ever shows of this layer
+    const occ = nearOccluders();
+    // is a mid-layer box (x..x+bw, y0..y1) covered by near art at every audit camera
+    // position (the box at 50%, 20% and 80% across the screen)?
+    const hidden = (x, bw, y0, y1) => [0.5, 0.2, 0.8].every((p) => {
+      const cam = Math.max(INT_X, Math.min(LEN - W, (x + bw / 2 - p * W) / PAR_MID)), sx = x - Math.round(cam * PAR_MID) + cam;
+      return occ.some(([a, b, t, u]) => sx + bw > a && sx < b && y1 > t && y0 < u);
+    });
     // shirts and jerseys strung up under the deck
-    for (let x = x0 + 40; x < w - 40; x += 120 + Math.floor(rnd() * 80)) {
+    for (let x = x0 + 40; x < end - 40; x += 120 + Math.floor(rnd() * 80)) {
       const n = 3 + Math.floor(rnd() * 3), y = 52 + Math.floor(rnd() * 8);
-      if (x + n * 28 + 8 > w) break; // the whole string fits on the layer (no shirt cut off at its end)
+      if (x + n * 28 + 8 > end) break; // the whole string shows (no shirt cut off, none out of reach)
       g.strokeStyle = '#5a5a5a'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 6, 42); g.quadraticCurveTo(x + n * 14, y + 6, x + n * 28 + 6, 42); g.stroke();
       for (let k = 0; k < n; k++) {
         const jersey = rnd() < 0.3, col = jersey ? ['#141418', '#e8c040', '#f4f4f0'][Math.floor(rnd() * 3)] : ['#141418', '#e8e0d0', '#2a5aa0', '#c03020', '#3a3a3a', '#e8c040', '#3a8a3a', '#8a3aa0'][Math.floor(rnd() * 8)];
         const sx = x + k * 28, sy = y + Math.round(Math.sin((k + 0.5) / n * Math.PI) * 4) - 2;
-        shirt(g, rnd, sx, sy, col, jersey ? { jersey: true, trim: col === '#141418' ? '#e8c040' : '#141418', num: String(Math.floor(rnd() * 99) + 1) } : null);
+        const num = jersey ? String(Math.floor(rnd() * 99) + 1) : '';
+        shirt(g, rnd, sx, sy, col, jersey ? { jersey: true, trim: col === '#141418' ? '#e8c040' : '#141418', num: hidden(sx + 3, 14, sy + 12, sy + 24) ? '' : num } : null);
       }
     }
     // the far rows of bins, cards sticking up
-    for (let x = x0; x < w - 60;) {
-      const bw = Math.min(120 + Math.floor(rnd() * 120), w - 4 - x);
+    for (let x = x0; x < end - 60;) {
+      const bw = Math.min(120 + Math.floor(rnd() * 120), end - 4 - x);
       const cards = []; for (let k = 10; k < bw - 30; k += 50 + rnd() * 40) cards.push([k, GENRES_FAR[Math.floor(rnd() * GENRES_FAR.length)], rnd() < 0.15 ? { bg: '#3aa0a8', col: '#f4f4f0' } : rnd() < 0.15 ? { bg: '#141418', col: '#f4f4f0' } : {}]);
       smallBin(g, rnd, x, bw, 164, cards.filter(([k, t]) => k + Math.max(18, t.length * 4 + 6) <= bw));
       x += bw + 26 + Math.floor(rnd() * 30);
@@ -370,32 +431,10 @@
     // ---- the store
     stairs(g, rnd, INT_X - 20);
     counter(g, rnd, S.counter);
-    // the aisles, laid out left to right: rock, soul & jazz, new arrivals, soundtracks &
-    // classical, then the back corner
-    const TEAL = { bg: '#3aa6b0', col: '#f4f4f0' }, BIG = (t, o) => Object.assign({ face: 'black', w: 60, h: 18 }, o);
-    const RUN = [
-      ['bin', 220, ['A', 'B', 'C', 'D', 'E', 'F', 'G'], 0, [[150, 'ROCK', BIG()]]], 20,
-      ['bin', 240, ['H', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'S'], 2, [[182, 'ROCK', BIG({ w: 54 })]]], 20,
-      ['bin', 150, null, 0, [[20, 'HEAVY METAL', { bg: '#141418', col: '#f4f4f0', face: 'black', w: 70, h: 18 }]]], 20,
-      ['bin', 170, null, 2, [[8, 'ALTERNATIVE / PUNK  NEW ARRIVALS BEHIND THIS BROWSER', { w: 92, h: 25, lines: [['ALTERNATIVE / PUNK', 'condensed', '#141418'], ['NEW ARRIVALS', 'small', '#c81e1a'], ['BEHIND THIS BROWSER', 'small', '#141418']] }], [110, 'T-Z', { face: 'tall', w: 22, h: 12 }]]], 36,
-      ['bin', 180, null, 1, [[50, 'SOUL', BIG({ col: '#c81e1a', w: 64, h: 20 })]]], 20,
-      ['bin', 200, null, 0, [[14, 'BLUES + R&B', { w: 76, h: 16, face: 'serif' }], [130, 'FUNK', { w: 36 }]]], 20,
-      ['bin', 210, null, 1, [[20, 'NEW', { face: 'italic', col: '#c81e1a', w: 30, h: 12 }], [54, 'JAZZ', { face: 'serif', w: 48, h: 18 }], [140, 'VOCALS', { w: 40 }]]], 36,
-      ['bin', 200, null, 0, [[14, 'vinyl  GOOD  NEW ARRIVALS', Object.assign({ w: 60, h: 24 }, TEAL)], [120, 'vinyl  GOOD  NEW ARRIVALS', Object.assign({ w: 60, h: 24 }, TEAL)]]], 20,
-      ['bin', 170, null, 2, [[24, 'SEALED  GOOD STUFF', { w: 64, h: 22, col: '#c81e1a', lines: [['SEALED', 'black'], ['GOOD STUFF', 'pixel']] }]]], 20,
-      ['bin', 190, null, 0, [[16, 'IMPORTS', BIG({ w: 56, h: 16 })], [110, 'vinyl  GOOD  NEW ARRIVALS', Object.assign({ w: 60, h: 24 }, TEAL)]]], 36,
-      ['bin', 190, null, 1, [[14, 'SOUND TRACKS', BIG()], [100, 'NEW SOUNDTRACKS', { w: 60, h: 20, lines: [['NEW', 'pixel', '#c81e1a'], ['SOUNDTRACKS', 'condensed']] }]]], 16,
-      ['shelf', 130], 8, ['ladder', 30], 12,
-      ['bin', 200, null, 0, [[14, 'CLASSICAL', { face: 'serif', w: 64, h: 16 }], [120, 'FOLK', { w: 36 }]]], 20,
-      ['bin', 140, null, 1, [[14, 'POLKA', BIG({ col: '#2a7a3a', w: 50, h: 16 })], [76, "PGH n'at", { face: 'italic', w: 44, lower: true }]]], 36,
-      ['45s', 120], 30, ['standee', 40], 20, ['shelf', 150], 20,
-      ['bin', 180, null, 2, [[16, 'COUNTRY', { w: 50 }], [90, 'COMEDY', { w: 46 }]]], 20,
-      ['shelf', 130], 20, ['boxes', 170], 10, ['door', 60],
-    ];
-    let cx = S.counter + 330;
-    for (const it of RUN) {
-      if (typeof it === 'number') { cx += it; continue; }
-      const [kind, iw] = it;
+    // the aisles (RUN, above), left to right
+    let cx = 0;
+    for (const { it, x: ix } of layout()) {
+      const [kind, iw] = it; cx = ix;
       if (kind === 'bin') { if (it[2]) binRun(g, rnd, cx, iw, it[2], it[3], it[4]); else bin(g, rnd, cx, iw, it[4], it[3]); }
       else if (kind === 'shelf') bigShelf(g, rnd, cx, iw);
       else if (kind === 'ladder') ladder(g, cx);

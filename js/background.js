@@ -267,10 +267,11 @@
     R(g, '#3a2e3a', cx, 60, 26, 150); poly(g, '#3a2e3a', [cx - 2, 60, cx + 28, 60, cx + 13, 8]);
     R(g, '#f0c060', cx + 10, 80, 6, 12); poly(g, '#f0c060', [cx + 10, 80, cx + 16, 80, cx + 13, 76]);
     // rooftop billboards
-    billboard(g, 300, 64, 'PIEROGIES N\'AT', '#ffb612', '#141414', 'black');
-    billboard(g, 1300, 40, 'YINZ DESERVE BETTER', '#1a3a8a', '#ffffff', 'serif');
-    billboard(g, 1900, 42, 'ARN CITY - STEEL TOWN', '#8a1a1a', '#ffe0a0', 'tall');
-    billboard(g, 2500, 72, 'REDD UP DAHNTAHN', '#141414', '#ffb612', 'italic');
+    // placed where the near rooflines dip low enough to show them (the near towers hide this layer elsewhere)
+    billboard(g, 520, 34, 'PIEROGIES N\'AT', '#ffb612', '#141414', 'black');
+    billboard(g, 1080, 44, 'REDD UP DAHNTAHN', '#141414', '#ffb612', 'italic');
+    billboard(g, 1260, 38, 'YINZ DESERVE BETTER', '#1a3a8a', '#ffffff', 'serif');
+    billboard(g, 1450, 46, 'ARN CITY - STEEL TOWN', '#8a1a1a', '#ffe0a0', 'tall');
     return c;
   }
   function billboard(g, x, y, txt, bg, fg, face) {

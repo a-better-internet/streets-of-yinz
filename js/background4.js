@@ -449,7 +449,7 @@
         for (let t = 0; t < 4; t++) { R(g, '#6a4a2a', ax + 10 + t * 22, 120, 1, 36); for (let l = 0; l < 6; l++) R(g, l % 2 ? '#3a7a3a' : '#2a6a2a', ax + 7 + t * 22 + (l % 2) * 3, 124 + l * 5, 5, 3); R(g, '#c82828', ax + 12 + t * 22, 138, 3, 3); }
       }
     };
-    const SEQ = [0, -1, 1, -1, 2, 3, -1, 4];
+    const SEQ = [0, -1, 1, 2, -1, 3, -1, 4]; // the rules sit inside the camera's reach (x 5000)
     posts.forEach((px, k) => {
       if (px + P >= x1) return;
       const kind = SEQ[k % SEQ.length];

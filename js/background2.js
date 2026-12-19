@@ -102,16 +102,7 @@
     return c;
   }
 
-  // ---------------------------------------------------------------- mid: brick warehouses with ghost signs
-  function ghost(g, x, y, txt, col, bw) {
-    let face = Y.faceFor(txt, ['black', 'serif', 'sans', 'condensed']);
-    if (Y.signMeasure(txt, face).w + 8 > bw) face = 'condensed';
-    const w = Y.signMeasure(txt, face).w + 8;
-    if (w > bw) return false; // too long for this wall: leave it bare
-    g.globalAlpha = 0.85; R(g, '#d8ccb0', x - 2, y - 2, w, 11); g.globalAlpha = 0.8;
-    Y.signText(g, txt, x - 2, y - 2, w, 11, { face, col: col || '#6a3a2a', max: 7, pad: 4, wrap: false }); g.globalAlpha = 1;
-    return true;
-  }
+  // ---------------------------------------------------------------- mid: brick warehouses (only their tops show over the near shops)
   // a twin-towered brick church among the warehouses
   function church(g, rnd, x) {
     const col = '#8a4a36', base = 104;
@@ -135,8 +126,7 @@
     const w = Math.ceil(W + LEN * PAR.mid) + 4, c = Y.mkCanvas(w, H), g = c.getContext('2d');
     const rnd = Y.rng(233);
     const cols = ['#8a4a3a', '#7a4034', '#9a5a44', '#6a4a40', '#a86a4a'];
-    const signs = ['WHOLESALE PRODUCE', 'FRESH FISH DAILY', 'IMPORTS & GROCERIES', 'COFFEE ROASTED HERE', 'POULTRY - EGGS', 'BANANA CO.', 'CANDY & NUTS'];
-    let x = -20, si = 0;
+    let x = -20;
     while (x < w) {
       const bw = 70 + rnd() * 80, top = 50 + rnd() * 50, col = cols[Math.floor(rnd() * cols.length)];
       brickTex(g, rnd, x, top, bw, 200 - top, col);
@@ -148,7 +138,7 @@
         R(g, Y.shade(col, 0.55), xx + 3.5, yy, 1, 10);
         if (!lit) { g.globalAlpha = 0.25; poly(g, '#d8e8ff', [xx + 4, yy, xx + 8, yy, xx + 2, yy + 10, xx, yy + 10]); g.globalAlpha = 1; }
       }
-      if (rnd() < 0.55) { const gy = Math.round(top + 14 + rnd() * 20); if (ghost(g, x + 8, gy, signs[si % signs.length], null, Math.min(bw - 12, w - x - 14, x + 8 < 912 && x + bw > 806 ? 806 - x - 12 : 999))) si++; } // the church (820) stands in front
+      if (rnd() < 0.55) rnd(); // no ghost signs here: the near shops hide this layer below y 45 (the draws keep the rnd order)
       if (rnd() < 0.3) { // water tower
         const tx = x + bw * 0.6;
         R(g, '#5a4030', tx, top - 22, 16, 16); poly(g, '#4a3428', [tx - 2, top - 22, tx + 18, top - 22, tx + 8, top - 30]);
@@ -395,7 +385,7 @@
     }
     // painted company signs on the brick, one every few bays
     if (o.sign) {
-      for (let bx = x0 + bay, b = 0; bx + bay <= x1; bx += bay * 3, b++) {
+      for (let bx = x0 + bay, b = 0; bx + bay <= Math.min(x1, o.end || x1); bx += bay * 3, b++) { // o.end: the camera's reach
         const t = Array.isArray(o.sign) ? o.sign[b % o.sign.length] : o.sign, sw = bay - 16, sx = bx + 12, sy = Math.min(Math.max(top + 50, 90), 92);
         R(g, '#1a1a1a', sx - 1, sy - 1, sw + 2, 18); R(g, o.signBg || '#f0e8d0', sx, sy, sw, 16);
         Y.signText(g, t, sx, sy, sw, 16, { face: o.font || Y.faceFor(t, ['serif', 'black', 'sans', 'mono']), col: o.signFg || '#8a2a1a', max: 11, pad: 4 });
@@ -424,7 +414,7 @@
         R(g, '#5a6068', xx + 15, dockTop - 3, 6, 2); // handle
         if (rnd() < 0.15) graffiti(g, rnd, xx + 6, 126, 20);
       }
-      if (!(o.hide || []).some(([a, b]) => xx + 25 > a && xx + 11 < b)) { // plates behind parked trucks are left off
+      if (!(o.hide || []).some(([a, b]) => xx + 25 > a && xx + 11 < b) && xx + 25 <= (o.end || x1)) { // plates behind parked trucks are left off
         R(g, '#1a1a1a', xx + 11, 119, 14, 7);
         Y.signText(g, String(num), xx + 11, 119, 14, 7, { face: 'small', col: '#f0e8d0', pad: 1, padY: 1 });
       }
@@ -521,7 +511,7 @@
     warehouse(g, rnd, 2760, 3420, { color: '#9a5a44', sign: ['BUTCHER & SONS', 'MEATS - POULTRY'], signBg: '#f4f4f0', signFg: '#a01818', top: 40, num: 14, hide: [[2968, 3008], [3148, 3192]] });
     crossStreet(g, rnd, 3420, 80, '16TH ST');
     // ---- D: the produce terminal (boss arena)
-    warehouse(g, rnd, 3500, w, { color: '#9a4a36', sign: ['PRODUCE TERMINAL', 'STRIP MARKET HALL'], signBg: '#1a3a2a', signFg: '#f4e8c0', top: 46, num: 1, hide: [[3968, 4012]] });
+    warehouse(g, rnd, 3500, w, { color: '#9a4a36', sign: ['PRODUCE TERMINAL', 'STRIP MARKET HALL'], signBg: '#1a3a2a', signFg: '#f4e8c0', top: 46, num: 1, hide: [[3968, 4012]], end: LEN });
     // rooftop flagpoles on the terminal
     for (let x = 3560; x < w; x += 260) { R(g, '#d8d8d8', x, 0, 1, 46); poly(g, x % 520 < 260 ? '#ffb612' : '#1a3a8a', [x + 1, 2, x + 15, 5, x + 1, 9]); }
     // terminal clock tower

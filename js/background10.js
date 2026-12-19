@@ -49,14 +49,14 @@
     const dg = g.createLinearGradient(0, 14, 0, 26); dg.addColorStop(0, '#6a6e74'); dg.addColorStop(0.35, '#c8ccd2'); dg.addColorStop(1, '#5a5e64');
     g.fillStyle = dg; g.fillRect(0, 14, w, 12); for (let x = 0; x < w; x += 10) R(g, 'rgba(40,44,50,0.35)', x, 14, 1, 12); for (let x = 0; x < w; x += 120) { R(g, '#3a3e44', x, 0, 1, 14); R(g, '#3a3e44', x - 2, 12, 5, 2); }
     // painted wall graphics and the usual warehouse fittings, spread down the wall
-    const SLOGANS = [['REUSE', '#2a5aa8'], ['SAVE IT FROM THE LANDFILL', '#3a6a4a'], ['NO RETURNS NO REFUNDS NO KIDDING', '#8a2a2a'], ['BUILDING MATERIALS FOR REUSE', '#2a5aa8'], ['DIG THROUGH IT', '#a85008']];
+    const SLOGANS = [['REUSE', '#2a5aa8'], ['SAVE IT FROM THE LANDFILL', '#3a6a4a'], ['NO RETURNS NO REFUNDS NO KIDDING', '#8a2a2a'], ['BUILDING MATERIALS FOR REUSE', '#2a5aa8'], ['DIG THROUGH IT', '#8a3a06']];
     // keep lettering clear of the high windows (drawn last) and of the checkout banner at the start
     const WIN = (a, b) => { for (let x = 260; x < w; x += 520) if (a < x + 84 && b > x - 4) return x + 86; return 0; };
     for (let x = 440, i = 0; x < w; x += 410 + rnd() * 120, i++) { // stencilled straight onto the block, high up
-      const [txt, col] = SLOGANS[i % SLOGANS.length], sw = 70 + txt.length * 3.2;
+      const [txt, col] = SLOGANS[i % SLOGANS.length], face = i % 2 ? 'black' : 'tall', sw = Y.signMeasure(txt, face).w + 16; // sized to the words, a clear margin each end
       const nx = WIN(x, x + sw); if (nx) x = nx;
       if (x + sw > w - 4) break;
-      g.globalAlpha = 0.55; Y.signText(g, txt, x, 64, sw, 16, { face: i % 2 ? 'black' : 'tall', col, max: 12 }); g.globalAlpha = 1;
+      g.globalAlpha = 0.75; Y.signText(g, txt, x, 64, sw, 16, { face, col, max: 12 }); g.globalAlpha = 1;
     }
     for (let x = 440; x < w - 60; x += 300 + rnd() * 140) {
       const k = Math.floor(rnd() * 4);

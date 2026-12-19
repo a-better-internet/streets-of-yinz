@@ -123,10 +123,11 @@
     if (!lit && o.nightLight) { glow(g, gx0 + (gx1 - gx0) * 0.6, gy + 8, 18, 'rgba(160,200,255,0.25)'); R(g, '#c8e0ff', gx0 + (gx1 - gx0) * 0.6 - 4, gy + 2, 8, 1); }
     for (let k = 1; k < 3; k++) R(g, '#3a2a20', gx0 + k * (gx1 - gx0) / 3, gy, 1, gh);
     g.globalAlpha = 0.14; poly(g, '#ffffff', [gx0 + 6, gy, gx0 + 16, gy, gx0 + 6, gy + gh, gx0 - 4, gy + gh]); g.globalAlpha = 1;
-    if (o.glass) Y.signText(g, o.glass, gx0 + 4, gy + 3, gx1 - gx0 - 8, 8, { face: 'small', col: lit ? '#fff8e0' : '#b8a878', pad: 1 });
+    if (o.glass && !o.grille) Y.signText(g, o.glass, gx0 + 4, gy + 3, gx1 - gx0 - 8, 8, { face: 'small', col: lit ? '#fff8e0' : '#b8a878', pad: 1 });
     R(g, '#1a1410', dx - 1, gy - 4, dw + 2, gh + 12); R(g, lit ? Y.shade(lit, 0.7) : '#141a28', dx + 2, gy, dw - 4, 7);
     R(g, '#3a2a1c', dx + 1, gy + 8, dw - 2, gh); R(g, lit ? Y.shade(lit, 0.8) : '#141a28', dx + 4, gy + 11, dw - 8, gh - 16); R(g, '#d8b060', dx + dw - 5, gy + 22, 1, 3);
     if (o.grille) { R(g, 'rgba(80,84,94,0.92)', gx0, gy - 1, gx1 - gx0, gh + 2); for (let yy = gy; yy < gy + gh; yy += 2) R(g, 'rgba(46,48,56,0.9)', gx0, yy, gx1 - gx0, 1); R(g, '#3a3a40', gx0 - 1, gy - 3, gx1 - gx0 + 2, 3); if (rnd() < 0.7) graffiti(g, rnd, gx0 + 4, gy + gh / 2, Math.min(30, gx1 - gx0 - 8)); }
+    if (o.glass && o.grille) { R(g, '#e8e0c8', gx0 + 3, gy + 1, gx1 - gx0 - 6, 10); R(g, '#8a1e1e', gx0 + 3, gy + 10, gx1 - gx0 - 6, 1); Y.signText(g, o.glass, gx0 + 3, gy + 1, gx1 - gx0 - 6, 9, { face: 'small', col: '#8a1e1e', pad: 2 }); } // a banner wired to the grille
     R(g, Y.shade(col, 0.45), x + 4, BASE_Y - 8, w - 8, 6); R(g, '#6a6a70', dx - 1, BASE_Y - 2, dw + 2, 2);
     if (rnd() < 0.7) poster(g, rnd, x + 1, 128 + rnd() * 12);
     if (lit) { glow(g, x + w / 2, gy + gh, w * 0.55, 'rgba(255,200,120,0.18)'); L.push({ x: (gx0 + gx1) / 2, w: gx1 - gx0, col: lit }); }
@@ -192,7 +193,8 @@
     R(g, '#141418', x + 10, 90, 150, 18); Y.signText(g, 'The Rusty Anchor', x + 10, 90, 150, 18, { face: 'serif', lower: true, col: '#ffb040', max: 12 });
     for (const [dx, col, t] of [[14, '#ff3030', 'BEER'], [66, '#40c0ff', 'POOL'], [118, '#40ff80', 'OPEN']]) {
       R(g, '#0e0c10', x + dx, 118, 40, 30); for (let yy = 120; yy < 146; yy += 6) for (let xx = x + dx + 2; xx < x + dx + 38; xx += 6) R(g, '#1a1820', xx, yy, 5, 5); // glass block
-      Y.signText(g, t, x + dx, 124, 40, 12, { face: 'mono', col, shadow: Y.shade(col, 0.4) }); glow(g, x + dx + 20, 131, 24, col === '#ff3030' ? 'rgba(255,60,60,0.4)' : col === '#40c0ff' ? 'rgba(60,180,255,0.4)' : 'rgba(60,255,120,0.4)');
+      glow(g, x + dx + 20, 131, 24, col === '#ff3030' ? 'rgba(255,60,60,0.4)' : col === '#40c0ff' ? 'rgba(60,180,255,0.4)' : 'rgba(60,255,120,0.4)'); // glow first, tubes on top
+      R(g, '#0a080c', x + dx + 2, 123, 36, 14); Y.signText(g, t, x + dx, 124, 40, 12, { face: 'mono', col, shadow: Y.shade(col, 0.4) }); // a dark tube backboard
       L.push({ x: x + dx + 20, w: 24, col, a: 0.6 });
     }
     R(g, '#2a1a10', x + 66, 150, 40, BASE_Y - 150); g.fillStyle = '#ffb040'; g.beginPath(); g.arc(x + 86, 158, 4, 0, 7); g.fill(); R(g, '#2a1a10', x + 85, 154, 2, 8); // porthole door
@@ -241,14 +243,14 @@
     for (let k = 0; k < 3; k++) Y.BGU.foliage(g, rnd, x + 10 + rnd() * (w - 30), 126 + rnd() * 10, 8 + rnd() * 5, ['#101a12', '#18261a', '#22341f', '#34482c']); // sumac
     for (let xx = x; xx < x + w - 8; xx += 3) R(g, 'rgba(150,150,160,0.35)', xx, 136, 1, BASE_Y - 136); R(g, '#7a7a82', x, 135, w - 8, 1);
     for (let xx = x; xx < x + w; xx += 24) R(g, '#5a5a62', xx, 133, 2, BASE_Y - 133);
-    R(g, '#e8e0c8', x + 14, 140, 36, 12); Y.signText(g, 'LOT FOR SALE', x + 14, 140, 36, 12, { face: 'small', col: '#1e4a7a', pad: 1 });
+    R(g, '#e8e0c8', x + 6, 140, 56, 11); R(g, '#1e4a7a', x + 6, 140, 56, 1); Y.signText(g, 'LOT FOR SALE', x + 6, 141, 56, 10, { face: 'small', col: '#1e4a7a', pad: 2 });
     R(g, '#2a2a2e', x + 6, BASE_Y - 16, 10, 14); R(g, '#3a3a40', x + 5, BASE_Y - 17, 12, 2); // a trash can
   }
   function sideWall(g, rnd, x, top) { // the ghost of an old painted ad on a party wall over the lot
-    R(g, 'rgba(232,224,190,0.34)', x + 2, top + 10, 58, 40);
-    Y.signText(g, 'DRINK', x + 2, top + 13, 58, 7, { face: 'serif', col: 'rgba(130,36,26,0.85)', padY: 0 });
-    Y.signText(g, 'RIVER CITY', x + 2, top + 26, 58, 7, { face: 'black', col: 'rgba(30,50,90,0.85)', padY: 0 });
-    Y.signText(g, 'ROOT BEER', x + 2, top + 39, 58, 7, { face: 'black', col: 'rgba(130,36,26,0.85)', padY: 0 });
+    R(g, 'rgba(232,224,190,0.5)', x + 2, top + 10, 58, 40); // faded, but still legible
+    Y.signText(g, 'DRINK', x + 2, top + 13, 58, 7, { face: 'serif', col: '#7a2016', padY: 0 });
+    Y.signText(g, 'RIVER CITY', x + 2, top + 26, 58, 7, { face: 'black', col: '#1e3260', padY: 0 });
+    Y.signText(g, 'ROOT BEER', x + 2, top + 39, 58, 7, { face: 'black', col: '#7a2016', padY: 0 });
   }
   function overpass(g, rnd, x0, x1) { // the expressway crossing overhead, piers and all
     const deck = g.createLinearGradient(0, 0, 0, 46); deck.addColorStop(0, '#4a4a50'); deck.addColorStop(1, '#2a2a30');
@@ -270,7 +272,7 @@
     // rust streaks down the piers, pigeons roosting on the bent, tags and pieces sprayed on the concrete
     for (let x = x0; x < x1; x += 200) { for (let k = 0; k < 4; k++) R(g, 'rgba(120,60,30,0.35)', x + 4 + k * 8, 60, 2, 30 + k * 10); for (let k = 0; k < 3; k++) { R(g, '#5a5a66', x + 6 + k * 10, 48, 5, 3); R(g, '#8a8a96', x + 9 + k * 10, 47, 2, 2); } }
     const tags = [["YINZ", '#e83ae0', '#1a1a1a'], ["N'AT", '#3ae8e0', '#2a1a3a'], ['RIVR', '#ffb020', '#3a1a1a'], ['28', '#e8e83a', '#1a2a3a']];
-    for (let i = 0, x = x0; x < x1; x += 200, i++) { if (i === 2) continue; const [t, c1, c2] = tags[i % 4]; Y.signText(g, t, x + 1, 128, 32, 16, { face: 'black', col: c1, outline: c2, max: 14 }); for (let k = 0; k < 3; k++) R(g, ['#f4f4f4', '#ffd040', '#40a0ff'][k], x + 4 + rnd() * 24, 100 + rnd() * 20, 3, 2); } // stickers
+    for (let i = 0, x = x0; x < x1; x += 200, i++) { if (i === 2) continue; const [t, c1, c2] = tags[i % 4]; /* the tag goes up on a dark buffed-over patch */ R(g, c2, x + 1, 127, 32, 18); Y.signText(g, t, x + 1, 128, 32, 16, { face: 'black', col: c1, outline: c2, max: 14 }); for (let k = 0; k < 3; k++) R(g, ['#f4f4f4', '#ffd040', '#40a0ff'][k], x + 4 + rnd() * 24, 100 + rnd() * 20, 3, 2); } // stickers
     { const px = x0 + 600; R(g, '#e8e8e8', px - 1, 90, 36, 26); R(g, '#c02020', px - 1, 90, 36, 2); for (const [t, ty, c] of [['NO', 94, '#c02020'], ['SKATE', 101, '#1a1a1a'], ['BOARDING', 108, '#1a1a1a']]) Y.signText(g, t, px - 1, ty, 36, 5, { face: 'small', col: c, pad: 1, padY: 0 }); R(g, '#40e0a0', px + 20, 118, 5, 4); R(g, '#ff60a0', px + 6, 120, 4, 3); }
     // the skate spot: a DIY quarter pipe with steel coping, a ledge, a flat rail
     const sx = x0 + 300;
@@ -316,7 +318,7 @@
     const bx = x0 + 700; R(g, '#5a4a3a', bx, 104, 110, BASE_Y - 104); for (let y = 106; y < BASE_Y; y += 4) R(g, '#4a3a2a', bx, y, 110, 1);
     poly(g, '#3a3a40', [bx - 8, 106, bx + 118, 106, bx + 108, 92, bx + 2, 92]); R(g, '#ffd080', bx + 12, 120, 30, 20); R(g, '#3a2a1a', bx + 26, 120, 2, 20); R(g, '#2a1a10', bx + 66, 124, 22, BASE_Y - 124);
     R(g, '#e8e0c8', bx + 20, 96, 70, 12); Y.signText(g, 'BAIT & ICE', bx + 20, 96, 70, 12, { face: 'black', col: '#1e4a7a' });
-    R(g, '#e8e8f0', bx + 48, 150, 16, 18); Y.signText(g, 'ICE', bx + 48, 152, 16, 7, { face: 'small', col: '#2a6ac0' }); glow(g, bx + 27, 130, 30, 'rgba(255,210,130,0.3)');
+    glow(g, bx + 27, 130, 30, 'rgba(255,210,130,0.3)'); R(g, '#e8e8f0', bx + 53, 150, 16, 18); Y.signText(g, 'ICE', bx + 53, 152, 16, 7, { face: 'small', col: '#2a6ac0' }); // the ice chest stands clear of the railing posts
     R(g, '#ff4040', bx + 90, 130, 19, 7); glow(g, bx + 99, 133, 12, 'rgba(255,60,60,0.5)'); Y.signText(g, 'OPEN', bx + 90, 130, 19, 7, { face: 'small', col: '#ffffff', pad: 1, padY: 1 });
     // the railing along the river walk, a life ring on a post
     R(g, '#2a2a30', x0, 140, x1 - x0, 2); R(g, '#2a2a30', x0, 150, x1 - x0, 1);
@@ -345,7 +347,7 @@
     neon.push({ x: px - 4, y: py - 4, w: 88, h: 20 });
     // the yard end, where Pickle Pete holds court: a second painted sign and the giant pickle
     R(g, 'rgba(232,224,190,0.45)', x0 + 790, 42, 400, 30);
-    Y.signText(g, 'DILLS  -  SWEETS  -  RELISH', x0 + 790, 42, 400, 16, { face: 'serif', col: '#2a4a1a', max: 14 });
+    Y.signText(g, 'DILLS - SWEETS - RELISH', x0 + 790, 42, 400, 16, { face: 'serif', col: '#2a4a1a', max: 14 });
     Y.signText(g, 'KRAUT BY THE BARREL', x0 + 790, 57, 400, 14, { face: 'tall', col: '#7a2a1a' });
     stoneTex(g, rnd, x0 + 1240, -40, 26, 74, '#6a3424'); R(g, '#4a2014', x0 + 1236, -40, 34, 6);
     { const qx = x0 + 1040, qy = 96;

@@ -8,7 +8,7 @@
     subtitle: 'STAGE 8',
     slope: [[2060, 2620, 0.2]], // down the hill under the expressway toward the river
     theme: 'sharpsburg', length: 5200, music: 'sharpsburg', snow: false, swatch: '#4a8a3a',
-    difficulty: { dmg: 1.25, hp: 1.25, speed: 1.12, aggr: 1.25, cool: 0.8, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.8, special: 0.8 },
+    difficulty: { dmg: 1.22, hp: 1.22, speed: 1.11, aggr: 1.22, cool: 0.8, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.8, special: 0.8 },
     story: [
       '2 A.M. SHARPSBURG.',
       '',

@@ -58,7 +58,7 @@ check('A1', !missingTags.length, 'every js/ file has a script tag' + (missingTag
   const d = await p.evaluate(() => {
     const S = Y.STAGE_LIST();
     return {
-      stages: S.map((s, i) => ({ i: i + 1, name: s.name, clear: !!s.clearLine, story: !!(s.story && s.story.length), boss: s.boss && s.boss.id, escape: !!s.bossEscape })),
+      stages: S.map((s, i) => ({ i: i + 1, name: s.name, dmg: (s.difficulty || {}).dmg, hp: (s.difficulty || {}).hp, clear: !!s.clearLine, story: !!(s.story && s.story.length), boss: s.boss && s.boss.id, escape: !!s.bossEscape })),
       bosses: Object.fromEntries(Object.entries(Y.BOSSES).map(([k, v]) => [k, { moves: Object.keys(v.moves || {}).length, summons: !!(v.summons && v.summons.length) }])),
       etypes: Object.fromEntries(Object.entries(Y.ETYPES).map(([k, v]) => [k, v.name])),
       weapons: Object.keys(Y.WEAPONS), wlen: Object.keys(Y.WEAPON_LEN || {}),
@@ -69,6 +69,14 @@ check('A1', !missingTags.length, 'every js/ file has a script tag' + (missingTag
   });
   check('A1', !errs.length, 'page loads with no errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   check('A2', !d.badAtk.length, 'every enemy and boss attack exists in EATK' + (d.badAtk.length ? ': ' + d.badAtk.join(', ') : ''));
+  // DF1: difficulty never stalls from stage 2 on
+  const stall = d.stages.slice(1).filter((s, i) => { const q = d.stages[i]; return !(s.dmg >= q.dmg && s.hp >= q.hp && (s.dmg > q.dmg || s.hp > q.hp)); }).map((s) => s.i);
+  check('DF1', !stall.length, 'difficulty rises every stage (dmg and hp never drop, one goes up)' + (stall.length ? ': stalls at ' + stall.join(', ') : ''));
+  // M1: the meta description counts the stages and calls none of them final
+  { const m = (read('index.html').match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+    const words = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+    const n = d.stages.length, has = new RegExp('\\b(' + n + '|' + words[n] + ')\\b', 'i').test(m);
+    check('M1', m && has && !/final/i.test(m), `index.html meta description names ${n} stages and no final stage` + (m ? '' : ' (missing)')); }
   check('A4', d.stages.length === 15, `15 stages in the stage list (found ${d.stages.length})`);
   check('D4', /CARRIE/.test((d.stages[12] || {}).name) && /TUNNEL/.test((d.stages[13] || {}).name) && /CATHEDRAL/.test((d.stages[14] || {}).name), 'stage order: 13 Carrie, 14 the tunnel, 15 the Cathedral of Learning');
   check('C6', d.stages[12] && d.stages[12].escape, 'Carrie boss escapes (bossEscape)');

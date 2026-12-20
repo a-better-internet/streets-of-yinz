@@ -154,7 +154,7 @@
     dropWeapon(G) {
       if (!this.weapon) return;
       if (!Y.WEAPONS[this.weapon.type]) { G.debris(this.x, this.y, this.z + 24, ['#e0c020', '#2a2a2a', '#9aa0a8'], 6); this.weapon = null; return; }
-      G.dropItem('weapon', this.weapon.type, this.x, this.y, this.weapon.uses, this.z + 24);
+      G.dropItem('weapon', this.weapon.type, this.x, this.y, this.weapon.uses, this.z + 24, true);
       this.weapon = null;
     }
     fallUpdate(G) {
@@ -1312,6 +1312,7 @@
     }
     update() {
       this.t++;
+      if (this.loose && this.t >= 900) this.remove = true;
       if (this.z > 0 || this.vz > 0) {
         this.vz -= GRAV; this.z += this.vz;
         if (this.z <= 0) { this.z = 0; if (this.vz < -1.6) { this.vz = -this.vz * 0.35; this.z = 0.1; } else this.vz = 0; }
@@ -1322,6 +1323,7 @@
       ctx.beginPath(); ctx.ellipse(Math.round(this.x - cam), Math.round(this.y), 10, 2.5, 0, 0, 7); ctx.fill();
     }
     draw(ctx, cam, G) {
+      if (this.loose && this.t >= 720 && (this.t >> 2) % 2) return; // about to vanish
       const sx = Math.round(this.x - cam), sy = Math.round(this.y - this.z);
       ctx.save(); ctx.translate(sx, sy);
       if (this.kind === 'weapon') {
@@ -1807,8 +1809,8 @@
       if (this.wtype === 'can' || this.wtype === 'dirt' || this.wtype === 'rivet' || this.wtype === 'cashbag' || this.wtype === 'golfball' || (this.wtype && Y.WEAPONS[this.wtype] && Y.WEAPONS[this.wtype].shatter)) { this.shatter(G); return; }
       if (this.wtype === 'bocce' && this.team === 'enemy' && !this.dropAs) { this.remove = true; Y.Audio.sfx('land'); G.dust(this.x, this.y, true); return; }
       this.remove = true;
-      if (this.team === 'player' && this.wtype && this.uses > 0) { G.dropItem('weapon', this.wtype, this.x, this.y, this.uses, 0); return; }
-      if (this.dropAs) { G.dropItem('weapon', this.dropAs, this.x, this.y, 2, 0); return; }
+      if (this.team === 'player' && this.wtype && this.uses > 0) { G.dropItem('weapon', this.wtype, this.x, this.y, this.uses, 0, true); return; }
+      if (this.dropAs) { G.dropItem('weapon', this.dropAs, this.x, this.y, 2, 0, true); return; }
       if (this.wtype === 'cone') { G.debris(this.x, this.y, 0, ['#ff6a10', '#f4f4f4'], 4); Y.Audio.sfx('land'); }
     }
     drawShadow(ctx, cam) {

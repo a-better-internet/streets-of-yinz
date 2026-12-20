@@ -183,7 +183,15 @@
     debris(x, y, z, cols, n) {
       for (let i = 0; i < n; i++) this.fx.push({ k: 'deb', x, y: y + rand(-3, 3), z: z + rand(0, 10), vx: rand(-2.5, 2.5), vz: rand(1.5, 4.5), col: choice(cols), t: 0, life: 60, s: randi(1, 3) });
     }
-    dropItem(kind, type, x, y, uses, z) { this.items.push(new Y.Item(kind, type, x, y, uses, z || 0)); }
+    dropItem(kind, type, x, y, uses, z, loose) {
+      const it = new Y.Item(kind, type, x, y, uses, z || 0);
+      if (loose && kind === 'weapon') { // dropped or thrown (D34): blinks at 12 s, gone at 15 s, at most 6 lying about
+        it.loose = true;
+        const L = this.items.filter((i) => i.loose && !i.remove);
+        if (L.length >= 6) L[0].remove = true;
+      }
+      this.items.push(it);
+    }
     spawnProj(o) { this.projs.push(new Y.Proj(o)); }
     startStampede() { this.stamp = new Y.Stampede(this); this.shakeIt(4); }
     consume(it, p) {
@@ -408,7 +416,7 @@
       if (this.contT % 60 === 0) Y.Audio.sfx('tick');
       if (I.pressed.start || I.pressed.attack) {
         const p = this.player;
-        p.lives = 2; p.score = 0; p.sup = 50;
+        p.lives = 2; p.sup = 50; p.conts = (p.conts || 0) + 1; // keeps the score (D35)
         this.state = 'play'; this.respawn(); Y.Audio.sfx('select');
         Y.Audio.music(this.boss && !this.bossDead && !this.cutscene ? 'boss' : this.stageMusic());
         return;
@@ -668,6 +676,7 @@
       Y.text(ctx, 'STOSH', 32, 3, '#ffb612');
       Y.text(ctx, 'x' + Math.max(0, p.lives), 68, 3, '#ffffff');
       Y.text(ctx, String(p.score).padStart(7, '0'), 142, 3, '#ffffff', 1, 'right');
+      if (p.conts) Y.text(ctx, 'CONT ' + p.conts, 146, 12, '#9a9aa8');
       bar(ctx, 32, 12, 110, 7, p.hp / p.maxHp, p.hp < 30 && (this.frame >> 3) % 2 ? '#ff4040' : '#ffd23a');
       // super meter
       ctx.fillStyle = '#2a2030'; ctx.fillRect(32, 21, 110, 4);

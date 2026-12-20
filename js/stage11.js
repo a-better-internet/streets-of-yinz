@@ -8,7 +8,7 @@
     subtitle: 'STAGE 11',
     theme: 'frick', length: 5400, music: 'frick', snow: false, swatch: '#5a8a34',
     slope: [[1500, 2100, 0.2], [3260, 3860, -0.2]], // down into the hollow, up the far side
-    difficulty: { dmg: 1.25, hp: 1.27, speed: 1.13, aggr: 1.27, cool: 0.8, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.8, special: 0.8 },
+    difficulty: { dmg: 1.26, hp: 1.27, speed: 1.13, aggr: 1.27, cool: 0.8, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.8, special: 0.8 },
     story: [
       'SUNDAY. GOLDEN HOUR. FRICK PARK.',
       '',

@@ -9,7 +9,7 @@
     subtitle: 'STAGE 10',
     theme: 'junction', length: 5200, music: 'junction', snow: false, swatch: '#e8780c',
     slope: [[3760, 3980, -0.2]], // the forklift ramp up to the back half
-    difficulty: { dmg: 1.25, hp: 1.25, speed: 1.12, aggr: 1.25, cool: 0.8, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.8, special: 0.8 },
+    difficulty: { dmg: 1.26, hp: 1.26, speed: 1.12, aggr: 1.26, cool: 0.8, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.8, special: 0.8 },
     story: [
       'SATURDAY AFTERNOON. POINT BREEZE.',
       '',

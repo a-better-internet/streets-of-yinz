@@ -7,7 +7,7 @@
     short: 'THE RESERVOIR',
     subtitle: 'STAGE 9',
     theme: 'reservoir', length: 5400, music: 'reservoir', snow: false, swatch: '#e89a70',
-    difficulty: { dmg: 1.25, hp: 1.25, speed: 1.12, aggr: 1.25, cool: 0.8, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.8, special: 0.8 },
+    difficulty: { dmg: 1.24, hp: 1.24, speed: 1.12, aggr: 1.24, cool: 0.8, tokens: 3, tokensMany: 4, manyAt: 4, proj: 0.8, special: 0.8 },
     story: [
       'SUNRISE. HIGHLAND PARK.',
       '',

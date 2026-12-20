@@ -34,13 +34,36 @@ body.touch #touch { display: block; }
   color: #ffb612; font: bold 14px monospace; border-radius: 50%; touch-action: none;
 }
 #touch button.on { background: rgba(255, 182, 18, 0.45); color: #141414; }
-#touch .pad button { width: 56px; height: 56px; border-radius: 10px; }
-#touch .up    { left: 76px;  bottom: 132px; }
-#touch .down  { left: 76px;  bottom: 16px; }
-#touch .left  { left: 16px;  bottom: 74px; }
-#touch .right { left: 136px; bottom: 74px; }
+/* 8-way thumb pad (D31): a finger anywhere in the zone steers it; the ring rests at .home */
+#touch .padzone { position: fixed; left: 0; bottom: 0; width: 42vw; height: calc(100% - 48px); touch-action: none; }
+#touch .home { position: absolute; left: 22px; bottom: 18px; width: 128px; height: 128px; pointer-events: none; }
+#touch .base { position: absolute; left: 0; top: 0; width: 128px; height: 128px; pointer-events: none; will-change: transform; }
+#touch .ring {
+  position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 182, 18, 0.55);
+  background: radial-gradient(circle, rgba(20, 20, 28, 0.2) 0 30%, rgba(20, 20, 28, 0.45) 31%);
+}
+#touch .ring::before, #touch .ring::after {
+  content: ''; position: absolute; left: 50%; top: 50%; background: rgba(255, 182, 18, 0.25);
+}
+#touch .ring::before { width: 2px; height: 76%; transform: translate(-50%, -50%); }
+#touch .ring::after { width: 76%; height: 2px; transform: translate(-50%, -50%); }
+#touch .knob {
+  position: absolute; left: 39px; top: 39px; width: 50px; height: 50px; border-radius: 50%;
+  border: 2px solid rgba(255, 182, 18, 0.8); background: rgba(40, 36, 30, 0.7); box-sizing: border-box;
+}
+#touch .base.on .knob { background: rgba(255, 182, 18, 0.55); }
 #touch .b { width: 70px; height: 70px; }
 #touch .at { right: 16px;  bottom: 30px; }
 #touch .jp { right: 96px;  bottom: 14px; }
 #touch .sp { right: 56px;  bottom: 112px; width: 58px; height: 58px; }
-#touch .start { left: 50%; transform: translateX(-50%); top: 8px; width: 80px; height: 30px; border-radius: 8px; font-size: 12px; }
+#touch .bk { right: 130px; bottom: 96px; width: 58px; height: 58px; font-size: 12px; }
+#touch .start, #touch .sound {
+  top: calc(var(--hud-b, 40px) + 6px); width: 62px; height: 28px; padding: 0; border-radius: 8px;
+  font-size: 11px; white-space: nowrap;
+}
+#touch .start { left: calc(50% - 68px); }
+#touch .sound { left: calc(50% + 6px); }
+body.wide #touch .start, body.wide #touch .sound { top: calc(var(--gy, 0px) + 8px); }
+body.wide #touch .start { left: calc((var(--gx) - 62px) / 2); }
+body.wide #touch .sound { left: auto; right: calc((var(--gx) - 62px) / 2); }
+#touch .sound.off { color: rgba(255, 182, 18, 0.55); border-style: dashed; }

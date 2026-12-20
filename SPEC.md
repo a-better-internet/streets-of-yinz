@@ -4,7 +4,7 @@ The living spec. Read it before work; update it after. Each decision records its
 feature has acceptance criteria that the `reviewer` agent checks against.
 
 Status: rounds 1-9 are built. The spec was written after the fact from rounds 1-7; the user
-approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was approved and built. Round 10 (D29-D38) is specified and approved. Sign lettering (D37, D38) comes first: the user found many signs unreadable or sloppy.
+approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was approved and built. Round 10 (D29-D43) is specified and approved; the upright-hills redesign (D39-D43) starts with the stage 5 pilot. Sign lettering (D37, D38) comes first: the user found many signs unreadable or sloppy.
 
 ## Goals
 
@@ -34,7 +34,7 @@ approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was appr
 | D4 | Stage order follows the story chain below | The user set it (Round 7: Highland Park right after Sharpsburg; Round 9: Carrie before the tunnel, the Cathedral of Learning after it) |
 | D5 | Stage 1 gentle, difficulty rises per stage (`difficulty` multipliers from dmg 0.65 / 1 attacker at a time in stage 1, 1.22 / 1.24 / 1.26 at stages 8-10 (D33), 1.30 at Carrie (13), 1.32 in the tunnel (14), 1.34 at the Cathedral (15), 3-4 attackers) | The user found the first version too hard (Round 2) |
 | D6 | Sign text always goes through `Y.signText` with font variety and size caps (faces revised by D37) | The user asked for varied fonts that fit their boxes and are not oversized (Round 5) |
-| D7 | Some stretches are angled streets (`slope`) with the camera following up and down | The user asked for levels that aren't only side-scrolling (Round 5) |
+| D7 | Some stretches are angled streets (`slope`) with the camera following up and down. Only the walkable ground is inclined; scenery stays upright (D39) | The user asked for levels that aren't only side-scrolling (Round 5); amended in Round 10 after the user found the sheared scenery distorted |
 | D8 | Long weapons swing two-handed with wind-up and follow-through | The user asked for more realistic swings (Round 5) |
 | D9 | Indoor stages are entered through a door transition (fade + caption) from an outdoor area | Belvedere's side door (Round 3) and Jerry's "COME ON UP" stairs (Round 7) |
 | D10 | Real businesses appear only where the user named them (Belvedere's, Construction Junction, Jerry's Records); neighbors are invented; no owner or staff likenesses | Avoid misrepresenting real people and businesses |
@@ -57,7 +57,7 @@ approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was appr
 | D27 | Graphics refinement this round: stages 1-8, one builder per pair of stages in its own worktree, with before/after surveys. Sections and waves stay as they are | The user's pick (Round 9); parallel builders approved |
 | D28 | Parallel builds: shared files (`data.js`, `entities.js`, `figure.js`, `game.js`, `audio.js`, `index.html`, the `background.js` kit, `houses.js`, README, SPEC) have one owner, the lead session; builders send needed additions to the lead. Exception this round: `houses.js` goes to the stage 3-4 builder (Bloomfield), who must keep Millvale's houses working | Avoids agents overwriting each other (CLAUDE.md) |
 | D29 | Round 10 art: stage 9 (Highland Park) and stage 10 (Construction Junction) get a refinement pass, with before/after surveys; sections, waves, props, slopes and the limo position stay as they are. Frick Park waits | The user's pick (Round 10) |
-| D30 | Slope segments are clipped to exact integer columns, so neighbours never overlap; the lead fixes the kit before any builder takes a "before" survey | Overlap drew translucent art twice and showed seams (Frick, Carrie...); fixing it first keeps before/after sheets honest |
+| D30 | *(Superseded by D39: there are no slope slices left to overlap.)* Slope segments were clipped to exact integer columns | Kept for history |
 | D31 | On touch screens the four arrow buttons become one 8-way thumb pad that follows a sliding thumb; each touch is tracked by its id; a BACK button sends jump+hit together, and a SOUND button mutes | Diagonals and sliding are constant in a beat-'em-up; the back attack needed two buttons in 5 frames. The user's pick (Round 10) |
 | D32 | The game pauses itself when the window loses focus or the tab is hidden during play. The pause menu has SOUND ON/OFF; gamepad Select toggles it; the choice is remembered in localStorage (read inside try/catch, like every localStorage use) | Losing focus clears keys, so Stosh stood still while enemies hit him; touch and gamepad players had no mute. The user's pick (Round 10) |
 | D31b | Touch details: a 128 px pad ring; a finger anywhere in the left 42% of the screen steers it; the pad follows a thumb that slides past 1.25x its radius; START and SOUND sit in the side margins when they are at least 68 px wide, otherwise just under the HUD; gamepad Select (button 8) toggles sound; the setting is stored as `yinz_sound` | Built in Round 10; keeps the score and HI clear of buttons on narrow phones |
@@ -67,6 +67,11 @@ approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was appr
 | D36 | Parallel builds this round: the lead owns the shared files (D28) and also does the kit fix, D33 and D34 itself; one builder per art stage (9, 10) in its own worktree; one gameplay builder owns `input.js`, `main.js`, `index.html` and `css/style.css` for D31 and D32, and sends the lead the few `game.js` lines it needs (pause-menu SOUND item, continue count) | The user approved parallel builders (Round 10); keeps each file with one owner |
 | D37 | Sign lettering is bitmap only. The browser-font faces (serif, italic, sans, black, mono) are replaced by hand-made pixel faces with the same names, so every call keeps working: a 5x7 serif, a slanted italic made by whole-pixel row shifts, a heavy block face, a 4-wide condensed face for long names, plus the existing pixel, small, tall and bold. Larger signs use whole-number scales (2x, 3x) when the box and `max` allow. Text is never scaled by a fraction: if it doesn't fit, `signText` tries the condensed face, then two lines when the box is tall enough, then the 3x5 small face; if nothing fits, the audit flags it (OVERFLOW) and the sign's wording or box is changed. `max` is the largest lettering height: scale = floor(max / face height), so a 7-row face needs `max` >= 14 for 2x; default `max` is 10 (5 for `small`). `Y.signMeasure(s, face)` gives the 1x size for sizing boxes; `tools/fontsheet.js` draws a specimen of every face | The user found many signs unreadable or sloppy (Round 10). Browser fonts drawn 6-7 px tall and snapped to pixels come out ragged, and fractional squeezing drops pixel columns at random; every bitmap-face sign read fine |
 | D38 | `tools/signaudit.js` checks every sign in every stage before anything ships: it builds each background, records each `signText` call, flags fractional squeezing, lettering that doesn't fit (overflow), lettering outside its box, lettering on top of other lettering, and, from pixel snapshots, lettering that later art paints over (COVERED), lettering too faint against its board (FAINT), letters touching the box edge (TIGHT) and lettering drawn under a scale or skew; it writes a contact sheet of every sign at 3x. Builders run it and look at the sheet for each stage they touch; the reviewer looks at the sheets; speccheck fails if it flags anything | The user asked that these problems be found and fixed in advance. The first run flagged 362 of 850 signs, including every bad sign in the user's screenshots. The pixel checks were added after review: the call-only checks passed signs that were covered or faint. The second review found signs hidden behind nearer layers (Construction Junction's back-wall stencils behind the racks, Jerry's far bin cards behind the counter), so the audit now also renders the finished screen: HIDDEN (not fully readable at any of three camera positions) and OFFSCREEN (a layer sign the camera never shows). Fixes follow two rules: a sign goes where the player can read it, or it carries no lettering; and art meant to be seen ends inside the camera's reach (a layer's reachable x is camMax x par + 480) |
+| D39 | **Scenery never skews.** Nothing but an integer translate is applied to any layer, the near layer, `anim` or `fore` when drawn to the screen. `ParallaxBG.shear`, `slopeSegs` and `foreFlat` are removed | The user (Round 10): sheared backgrounds look "distorted and bent", "not how traditional side scrolling fighting games handle this". Classic games incline only the ground and stand upright pieces at the ground's height. It is also cheaper: one draw per layer instead of about 12 clipped draws |
+| D40 | **Hill-aware near layer.** `Y.makeHill(slope)` (in the kit; game.js uses the same one) gives `at(x)` and integer `y(x)`. Themes get the hill (`null` on flat stages, which build exactly as before). The near canvas is world-space, from `nearTop = -min(y)` above to `H + max(y) + ext` below. `hill.place` draws an upright piece at the ground height of its anchor and fills a plinth (stepped stone, concrete, terrace; the theme's choice) down to the ground; `hill.band` copies a flat-painted ground strip column by column at `y(x)`. Only lines that follow the ground (curb, road paint, path edge, fence rails) incline; walls, roofs, stones, trunks, posts, piers and signs are upright; water is level. Structures not on the ground (Sharpsburg's expressway deck, the Junction ceiling) stay level, placed or camera-limited so they never leave the screen or go under the HUD; their piers lengthen | Upright pieces on stepped bases are how hills read in pixel art, and Pittsburgh has the real thing (houses on retaining walls, city steps, terraced cemetery sections). Baking at build time keeps the cost of a flat stage. User's pick: overheads level and always visible |
+| D41 | **Back layers rise and fall at half their parallax rate**: each is drawn at `dy = -round(camY * parY)`, `parY = par / 2` by default (a theme may lower it). `camY` is a whole number so feet and the baked ground agree to the pixel. Every slope stage paints a real `foot` under each back layer (hillside, terraces, more wall), deep enough for its camY range; no smeared repeat of the bottom rows. The sky stays fixed | User's pick (half rate): calmer, and less art needed below each layer. A foot means a hollow never shows a gap |
+| D42 | **Gameplay is unchanged**: slope runs, easing, `at(x)`, camera clamping, fighter/shadow/effect offsets, sections, waves, props and items stay as they are. No walkable stairs; stairs and terraces appear as scenery | User's pick: keep smooth slopes. Keeping the walk path identical keeps bot.js and the fights valid |
+| D43 | **Build order**: before surveys of all five slope stages first; the lead builds the kit, game.js and tools, and converts stage 5 (the user's screenshot) as the pilot, then shows the user before/after. Only after the user's OK do builders convert 7+8, 10 (with its D29 art pass) and 11 in parallel. Hill work is not put in the artifact until all five stages are converted and reviewed | User's pick (pilot first). A half-converted stage looks broken |
 
 ## Story and stage order
 
@@ -192,9 +197,30 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
   second line drawn over it), the chalkboards and the black sign at the right edge in the Strip.
 - S4. Shops still look different from each other: at least five faces are used across the game,
   and neighbouring shops don't share a face and color.
-- K1. On every slope stage, at a camera position that spans a slope join, a half-transparent test
-  fill gives identical pixels on both sides of every join (Playwright check in `tools/`). Slope art
-  that shears (D7) is unchanged otherwise; A7 still holds.
+- K1. *(Retired with D30: no slope joins remain.)*
+- SL1. (speccheck) `js/background.js` has no `shear`, `slopeSegs` or `foreFlat`; `js/game.js` has no
+  `slopeSegs`; no background file sets `foreFlat`.
+- SL2. (signaudit) Every layer, near, sky, `anim` and `fore` draw in an audited frame runs under an
+  integer translate only; anything else is flagged SKEW.
+- SL3. (signaudit) HIDDEN and OFFSCREEN account for the vertical offset: a sign is on screen only if
+  its box is inside y 31-270 at the tried camera position.
+- SL4. (`tools/slopecheck.js`) Across every slope run, at 30 px camera steps: the ground band's top
+  edge is at `y(x) - camY` (feet on the ground), `camY` is an integer, and no transparent pixel or
+  gap shows below the HUD.
+- SL5. Flat stages are pixel-identical before and after (survey stages 1, 9, 13 at 0, 1200, 2400).
+- SL6. (reviewer, surveys) On every hill, mausoleums, stones, houses, piers, racks, trees, posts and
+  signs are upright; every base meets the ground or a plinth (no floating bases, no doors cut by the
+  ground); water and the expressway deck are level and on screen; back layers move without bending.
+- SL7. Animated pieces (candle flames, steam, neon, ripples, the fore's weeds and trunks) stay on the
+  object they belong to at two different camY values on each slope stage.
+- SL8. Frame time on slope stages (mean draw over 300 frames at fixed camX, Playwright) is no worse
+  than before; A7 holds.
+- SL9. bot.js reaches the boss on stages 5, 7, 8, 10 and 11 with errors 0; sections, waves, props,
+  items and slope runs in `stageN.js` are unchanged.
+- SL10. Each slope stage has one place-specific hill treatment: cemetery terraces or plinths;
+  Millvale houses on stepped retaining walls with stoop steps; Sharpsburg piers lengthening under the
+  level deck; the Junction ramp as a dock edge with upright racks; Frick's stepped stone wall and
+  trees rooted at path height.
 - HP1. Highland Park: the reservoir water is open and visible across at least half the survey shots,
   at least 30 px tall, with a sunrise reflection and gentle movement (ripples or birds).
 - HP2. Highland Park: at least four distinct landmarks along the loop (the gate statues, the

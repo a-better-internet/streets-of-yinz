@@ -9,11 +9,43 @@
     const sw = window.innerWidth, sh = window.innerHeight;
     let s = Math.min(sw / Y.W, sh / Y.H);
     if (s >= 2) s = Math.floor(s);
-    canvas.style.width = Math.floor(Y.W * s) + 'px';
-    canvas.style.height = Math.floor(Y.H * s) + 'px';
+    const cw = Math.floor(Y.W * s), ch = Math.floor(Y.H * s);
+    canvas.style.width = cw + 'px';
+    canvas.style.height = ch + 'px';
+    // touch START/SOUND sit in the side margins when there's room, else just under the HUD (y 0-30)
+    const gx = Math.max(0, (sw - cw) / 2), gy = Math.max(0, (sh - ch) / 2), root = document.documentElement.style;
+    root.setProperty('--hud-b', Math.round(gy + 31 * s) + 'px');
+    root.setProperty('--gy', Math.round(gy) + 'px');
+    root.setProperty('--gx', Math.round(gx) + 'px');
+    document.body.classList.toggle('wide', gx >= 68);
+    if (Y.Input && Y.Input._fitPad) Y.Input._fitPad();
   }
   window.addEventListener('resize', resize);
   resize();
+
+  // Saved settings (D32). Every localStorage use sits inside try/catch: private
+  // browsing and sandboxed frames can throw on read or write.
+  Y.settings = {
+    get(k, dflt) { try { const v = localStorage.getItem('yinz_' + k); return v === null ? dflt : v; } catch (e) { return dflt; } },
+    set(k, v) { try { localStorage.setItem('yinz_' + k, String(v)); } catch (e) { /* private mode */ } },
+  };
+  // Sound on/off, remembered between visits. Uses only Y.Audio.muted / toggleMute.
+  Y.Sound = {
+    on() { return !Y.Audio.muted; },
+    set(on) { if (Y.Audio.muted === !!on) Y.Audio.toggleMute(); syncSound(); },
+    toggle() { Y.Sound.set(!Y.Sound.on()); },
+  };
+  const soundBtn = document.querySelector('#touch .sound');
+  let shownMuted = null;
+  function syncSound() {
+    // whoever flips the mute (M key, gamepad Select, the SOUND button, the pause menu) gets it saved
+    if (Y.Audio.muted === shownMuted) return;
+    if (shownMuted !== null) Y.settings.set('sound', Y.Audio.muted ? 'off' : 'on');
+    shownMuted = Y.Audio.muted;
+    if (soundBtn) { soundBtn.classList.toggle('off', shownMuted); soundBtn.textContent = shownMuted ? 'MUTED' : 'SOUND'; }
+  }
+  if (Y.settings.get('sound', 'on') === 'off' && !Y.Audio.muted) Y.Audio.toggleMute();
+  syncSound();
 
   const game = new Y.Game();
   Y.game = game;
@@ -35,10 +67,22 @@
     portrait.addEventListener ? portrait.addEventListener('change', onTurn) : portrait.addListener(onTurn);
     onTurn();
   }
+  // losing focus or hiding the tab mid-fight opens the pause menu (D32, PS1); keys
+  // and touches are already dropped on blur, so Stosh would otherwise stand still
+  function autoPause() {
+    if (Y.Input.releaseTouch) Y.Input.releaseTouch();
+    if (game.state === 'play' && !game.cutscene && !game.trans) { game.state = 'pause'; game.pauseI = 0; }
+  }
+  Y.autoPause = autoPause;
+  window.addEventListener('blur', autoPause);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
   Y.Input.bindTouch(document.getElementById('touch'));
   window.addEventListener('pointerdown', () => Y.Audio.unlock());
-  // clicking the screen focuses the page (embedded viewers) and acts as START on menus
-  canvas.addEventListener('pointerdown', () => {
+  // clicking the screen focuses the page (embedded viewers) and acts as START on menus;
+  // the thumb-pad zone lies over the canvas, so it counts too (but not the buttons)
+  window.addEventListener('pointerdown', (e) => {
+    const t = e.target;
+    if (t !== canvas && !(t.closest && t.closest('.padzone'))) return;
     window.focus();
     if (['title', 'story', 'continue', 'gameover', 'clear', 'ending'].includes(game.state)) Y.Input._latch.start = true;
   });
@@ -55,6 +99,7 @@
       acc -= STEP; steps++;
     }
     if (steps === 5) acc = 0;
+    syncSound();
     game.render(ctx);
     requestAnimationFrame(frame);
   }

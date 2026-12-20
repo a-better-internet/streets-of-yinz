@@ -158,7 +158,7 @@
       R(g, cc, x - 3, top - 2, w + 6, 9); R(g, Y.lighten(cc, 0.18), x - 3, top - 2, w + 6, 1); R(g, Y.shade(cc, 0.6), x - 3, top + 6, w + 6, 1);
       for (let i = x + 1; i < x + w - 1; i += 4) R(g, Y.shade(cc, 0.72), i, top + 3, 2, 2);
       for (let bx = x - 1; bx < x + w; bx += Math.max(18, (w - 2) / Math.round(w / 26))) { R(g, cc, bx, top - 2, 4, 15); R(g, Y.shade(cc, 0.65), bx, top + 11, 4, 2); }
-      if (o.year) { R(g, Y.lighten(cc, 0.1), x + w / 2 - 14, top - 9, 28, 8); Y.signText(g, o.year, x + w / 2 - 14, top - 9, 28, 8, { face: 'small', col: '#e8dcc0', pad: 1, padY: 0 }); }
+      if (o.year && top - 9 >= 32) { R(g, Y.lighten(cc, 0.1), x + w / 2 - 14, top - 9, 28, 8); Y.signText(g, o.year, x + w / 2 - 14, top - 9, 28, 8, { face: 'small', col: '#e8dcc0', pad: 1, padY: 0 }); }
     } else if (cs === 'corbel') {
       for (let k = 0; k < 3; k++) R(g, Y.shade(wc, 0.8 + k * 0.08), x - 3 + k, top - 3 + k * 3, w + 6 - k * 2, 3);
       for (let i = x + 2; i < x + w - 2; i += 6) R(g, Y.shade(wc, 0.6), i, top + 7, 3, 3);

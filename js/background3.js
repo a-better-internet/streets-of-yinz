@@ -80,7 +80,7 @@
       poly(g, '#2a2a34', [x + w / 2 - 20, top - 2, x + w / 2 + 20, top - 2, x + w / 2, top - 12]);
       for (let i = x; i < x + w; i += 4) R(g, '#1a1a22', i, top + 2, 2, 2);
       for (const bx of [x - 2, x + w - 2]) R(g, '#2a2a34', bx, top - 3, 4, 14);
-      if (o.year) Y.signText(g, o.year, x + w / 2 - 9, top - 8, 18, 6, { face: 'small', col: '#8a8a9a', pad: 0, padY: 0 });
+      if (o.year && top - 8 >= 32) Y.signText(g, o.year, x + w / 2 - 9, top - 8, 18, 6, { face: 'small', col: '#8a8a9a', pad: 0, padY: 0 });
     } else {
       R(g, Y.shade(col, 0.5), x - 2, top - 2, w + 4, 6); R(g, Y.shade(col, 1.3), x - 2, top + 4, w + 4, 1);
       for (let i = x; i < x + w; i += 4) R(g, Y.shade(col, 0.5), i, top + 5, 2, 2);
@@ -648,7 +648,7 @@
     stools.forEach((x) => stool(g, x));
     stools.forEach((x, i) => { if ((i * 7 + 3) % 5 < 2) patron(g, rnd, x, 147); });
     neon.push(neonSign(g, BAR0 + 60, 30, 'COLD BEER', '#40e0ff', 'rgba(64,224,255,0.55)'));
-    neon.push(neonSign(g, BAR0 + 460, 28, 'PIEROGI NIGHT', '#ffd040', 'rgba(255,208,64,0.55)'));
+    neon.push(neonSign(g, BAR0 + 460, 32, 'PIEROGI NIGHT', '#ffd040', 'rgba(255,208,64,0.55)'));
     neon.push(neonSign(g, BAR0 + 820, 30, 'LIVE MUSIC', '#ff40a0', 'rgba(255,64,160,0.55)'));
     for (const tx of TV_X) { R(g, '#141414', tx + 18, 22, 4, 6); tvSet(g, tx, 28); }
     for (let x = IW0 + 10; x < ROOM_X; x += 140) { if (TV_X.some((tx) => x > tx - 26 && x < tx + 44) || neon.some((n) => x + 23 > n.x && x < n.x + n.w)) continue; poly(g, '#141414', [x, 28, x + 22, 32, x, 36]); R(g, '#ffb612', x, 31, 14, 1); }

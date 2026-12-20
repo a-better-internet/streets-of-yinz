@@ -340,7 +340,7 @@
     if (style === 'parapet') {
       const pw = Math.min(54, w * 0.45), px = Math.round(x + w / 2 - pw / 2);
       R(g, Y.shade(col, 0.95), px, top - 12, pw, 12); R(g, dk, px - 1, top - 13, pw + 2, 2); R(g, '#f2f2f8', px - 1, top - 15, pw + 2, 2);
-      if (date !== false) { R(g, Y.shade(col, 1.35), px + pw / 2 - 12, top - 11, 24, 8); Y.signText(g, date || '1911', px + pw / 2 - 12, top - 11, 24, 8, { face: 'small', col: Y.shade(col, 0.45), pad: 1, padY: 1 }); }
+      if (date !== false && top - 11 >= 32) { R(g, Y.shade(col, 1.35), px + pw / 2 - 12, top - 11, 24, 8); /* (no date stone up under the HUD) */ Y.signText(g, date || '1911', px + pw / 2 - 12, top - 11, 24, 8, { face: 'small', col: Y.shade(col, 0.45), pad: 1, padY: 1 }); }
     } else if (style === 'pediment') {
       const pw = Math.min(70, w * 0.6), px = x + w / 2 - pw / 2;
       poly(g, '#f2f2f8', [px - 2, top - 1, px + pw + 2, top - 1, px + pw / 2, top - 13]);

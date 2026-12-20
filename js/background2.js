@@ -179,7 +179,7 @@
     if (cor === 'parapet') {
       const pw = Math.min(56, w * 0.45), px = Math.round(x + w / 2 - pw / 2);
       R(g, Y.shade(col, 0.95), px, top - 9, pw, 9); R(g, rev, px - 1, top - 10, pw + 2, 2);
-      R(g, Y.shade(col, 1.35), px + pw / 2 - 11, top - 7, 22, 7); Y.signText(g, o.date || '1908', px + pw / 2 - 11, top - 7, 22, 7, { face: 'small', col: Y.shade(col, 0.5), pad: 1, padY: 0 });
+      if (top - 7 >= 32) { R(g, Y.shade(col, 1.35), px + pw / 2 - 11, top - 7, 22, 7); Y.signText(g, o.date || '1908', px + pw / 2 - 11, top - 7, 22, 7, { face: 'small', col: Y.shade(col, 0.5), pad: 1, padY: 0 }); } // (no date stone up under the HUD)
     } else if (cor === 'pediment') {
       const pw = Math.min(70, w * 0.6), px = x + w / 2 - pw / 2;
       poly(g, Y.shade(col, 1.05), [px, top, px + pw, top, px + pw / 2, top - 11]); poly(g, rev, [px + 6, top - 1, px + pw - 6, top - 1, px + pw / 2, top - 8]);

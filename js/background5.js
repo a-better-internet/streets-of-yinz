@@ -4,7 +4,7 @@
 // the lake, and a fresh-dug plot where Gravedigger Gus is waiting. Fog creeps along.
 (function (Y) {
   const W = Y.W, H = Y.H, LEN = 5200;
-  const { R, poly, glow, brickTex, stoneTex, grime, winDetail, baseShadow, makeGrade, BASE_Y, CURB_Y } = Y.BGU;
+  const { R, poly, glow, brickTex, stoneTex, grime, winDetail, baseShadow, makeGrade, BASE_Y, CURB_Y, hillCanvas, hillLift, hillBand, stonePlinth, SLOPE_EXT } = Y.BGU;
   const PAR = { ridge: 0.06, far: 0.2, mid: 0.45 };
   const GATE_X = 560, INSIDE = 780, LAKE0 = 2500, LAKE1 = 2960, PLOT_X = 4620;
   // moonlit granite and marble, kept a step darker than the fighters
@@ -309,8 +309,14 @@
     R(g, signBg, x - 2, BASE_Y - 48, w + 4, 12); R(g, Y.shade(signBg, 1.4), x - 2, BASE_Y - 48, w + 4, 1);
   }
 
-  function buildNear() {
-    const w = LEN + W, c = Y.mkCanvas(w, H), g = c.getContext('2d');
+  // the near layer. On the hill (D40) monuments, trees and stones are drawn upright at the ground height of
+  // their own footprint, on granite terrace walls where the ground falls away; the lawn, lane and grass are
+  // painted flat on `gb` and laid along the hill column by column at the end
+  const TERRACE = stonePlinth('#4a4c56');
+  function buildNear(hill) {
+    const w = LEN + W, c = hillCanvas(w, hill), g = c.getContext('2d');
+    const bc = Y.mkCanvas(w, H + (hill ? SLOPE_EXT : 0)), gb = bc.getContext('2d');
+    const lift = (x0, x1, fn, plinth) => hillLift(g, hill, x0, x1, fn, BASE_Y, plinth ? TERRACE : null);
     const rnd = Y.rng(599);
     // ---- Butler Street outside: rowhouses, a monument maker and a corner tavern, then the cemetery wall and the gatehouse
     for (let x = 0, k = 0; x < GATE_X - 260; x += 80, k++) {
@@ -338,15 +344,15 @@
     gatehouse(g, rnd, GATE_X);
     // ---- inside: the lanes
     const sc = () => STONE[Math.floor(rnd() * STONE.length)];
-    const stoneRow = (x0, x1, y, dim) => { for (let x = x0; x < x1; x += 14 + rnd() * 16) { if (x > LAKE0 - 10 && x < LAKE1 + 10) continue; headstone(g, rnd, x, y + rnd() * 3, dim ? Y.shade(sc(), 0.78) : sc()); } };
+    const stoneRow = (x0, x1, y, dim) => { for (let x = x0; x < x1; x += 14 + rnd() * 16) { if (x > LAKE0 - 10 && x < LAKE1 + 10) continue; const yy = y + rnd() * 3; lift(x - 4, x + 10, () => headstone(g, rnd, x, yy, dim ? Y.shade(sc(), 0.78) : sc())); } };
     // background lawn behind the walk band, with rows of stones fading into the fog
     const lawn = g.createLinearGradient(0, 120, 0, BASE_Y); lawn.addColorStop(0, '#1a2a2a'); lawn.addColorStop(1, '#22362e');
-    g.fillStyle = lawn; g.fillRect(INSIDE - 40, 128, w - INSIDE + 40, BASE_Y - 128);
+    gb.fillStyle = lawn; gb.fillRect(INSIDE - 40, 128, w - INSIDE + 40, BASE_Y - 128);
     stoneRow(INSIDE, w, 140, true);
-    fogBand(g, INSIDE - 40, w - INSIDE + 40, 132, 150, 0.16);
+    fogBand(gb, INSIDE - 40, w - INSIDE + 40, 132, 150, 0.16);
     stoneRow(INSIDE + 6, w, 156);
-    // the lake, with a stone footbridge and the moon in the water (drawn before the near monuments)
-    {
+    // the lake, with a stone footbridge and the moon in the water (drawn before the near monuments); level water
+    lift(LAKE0 - 20, LAKE1 + 20, () => {
       const shore = (x) => 134 + Math.sin(x * 0.05) * 2 + Math.sin(x * 0.13) * 1.5;
       R(g, '#1a2a2a', LAKE0 - 20, 124, LAKE1 - LAKE0 + 40, BASE_Y - 124);
       const lg = g.createLinearGradient(0, 132, 0, BASE_Y); lg.addColorStop(0, '#24365a'); lg.addColorStop(0.4, '#16264a'); lg.addColorStop(1, '#0c1830');
@@ -377,7 +383,7 @@
       R(g, '#46464a', LAKE0, BASE_Y - 8, LAKE1 - LAKE0, 8); R(g, '#66666a', LAKE0, BASE_Y - 9, LAKE1 - LAKE0, 2); // low lake wall
       for (let x = LAKE0; x < LAKE1; x += 16) R(g, '#38383c', x, BASE_Y - 7, 1, 7);
       for (let x = LAKE0 + 8; x < LAKE1; x += 3) if (rnd() < 0.5) R(g, '#2a3e2a', x, BASE_Y - 1, 2, 1);
-    }
+    }, true);
     const plan = [
       ['tree', 900], ['maus', 980, 90, 'MORELLI', 'greek'], ['angel', 1140], ['lamp', 1200], ['maus', 1260, 110, 'KOWALCZYK', 'gothic'], ['tree', 1420],
       ['obl', 1500], ['maus', 1560, 80, 'SCHMIDT', 'egypt'], ['sarc', 1660], ['lamp', 1700], ['angel', 1760], ['tree', 1840], ['maus', 1920, 120, "O'MALLEY", 'dome'],
@@ -387,23 +393,24 @@
     ];
     const OWLS = [];
     for (const [k, x, ww, nm, st] of plan) {
-      if (k === 'maus') mausoleum(g, rnd, x, ww, nm, st);
-      else if (k === 'angel') angel(g, x, sc());
-      else if (k === 'obl') obelisk(g, x, BASE_Y, 60 + rnd() * 20, '#86848a');
-      else if (k === 'col') urnColumn(g, x, sc());
-      else if (k === 'sarc') sarcophagus(g, x, sc());
-      else if (k === 'tree') { bigTree(g, rnd, x); if (OWLS.length < 3 && (x === 1420 || x === 3620 || x === 4380)) { owl(g, x + 2, 66); OWLS.push(x + 2); } }
-      else lampPost(g, x);
+      if (k === 'maus') lift(x - 4, x + ww + 4, () => mausoleum(g, rnd, x, ww, nm, st), true);
+      else if (k === 'angel') { const col = sc(); lift(x - 12, x + 12, () => angel(g, x, col), true); }
+      else if (k === 'obl') { const h = 60 + rnd() * 20; lift(x - 6, x + 14, () => obelisk(g, x, BASE_Y, h, '#86848a'), true); }
+      else if (k === 'col') { const col = sc(); lift(x - 8, x + 8, () => urnColumn(g, x, col), true); }
+      else if (k === 'sarc') { const col = sc(); lift(x - 2, x + 34, () => sarcophagus(g, x, col), true); }
+      else if (k === 'tree') lift(x - 10, x + 10, (d) => { bigTree(g, rnd, x); if (OWLS.length < 3 && (x === 1420 || x === 3620 || x === 4380)) { owl(g, x + 2, 66); OWLS.push([x + 2, d]); } });
+      else lift(x - 3, x + 4, () => lampPost(g, x));
     }
     // family plots fenced in iron, a wreath or a flag at a few stones
-    for (const fx of [1340, 2000, 3150, 3780, 4200]) {
+    for (const fx of [1340, 2000, 3150, 3780, 4200]) lift(fx - 2, fx + 66, () => {
       for (let k = 0; k < 3; k++) headstone(g, rnd, fx + 8 + k * 18, BASE_Y - 1, sc());
       R(g, '#141418', fx, BASE_Y - 12, 64, 1); R(g, '#141418', fx, BASE_Y - 5, 64, 1);
       for (let x = fx; x <= fx + 64; x += 4) { R(g, '#141418', x, BASE_Y - 14, 1, 14); if (x % 8 === 0) poly(g, '#141418', [x - 1, BASE_Y - 14, x + 2, BASE_Y - 14, x + 0.5, BASE_Y - 17]); }
       R(g, '#1a1a1e', fx - 1, BASE_Y - 18, 3, 18); R(g, '#1a1a1e', fx + 63, BASE_Y - 18, 3, 18); R(g, '#2a2a30', fx - 2, BASE_Y - 20, 5, 2); R(g, '#2a2a30', fx + 62, BASE_Y - 20, 5, 2);
-    }
-    for (let k = 0; k < 14; k++) { const x = INSIDE + 100 + k * 300 + rnd() * 100; if (x > LAKE0 - 40 && x < LAKE1 + 40) continue; if (k % 3 === 0) { g.strokeStyle = '#2a4a2a'; g.lineWidth = 2; g.beginPath(); g.arc(x, 150, 4, 0, 7); g.stroke(); R(g, '#a02020', x - 1, 153, 3, 3); } else if (k % 3 === 1) { R(g, '#5a5a5a', x, 146, 1, 10); R(g, '#a02020', x + 1, 146, 5, 3); R(g, '#2a3a7a', x + 1, 146, 2, 2); } }
+    }, true);
+    for (let k = 0; k < 14; k++) { const x = INSIDE + 100 + k * 300 + rnd() * 100; if (x > LAKE0 - 40 && x < LAKE1 + 40) continue; lift(x - 4, x + 6, () => { if (k % 3 === 0) { g.strokeStyle = '#2a4a2a'; g.lineWidth = 2; g.beginPath(); g.arc(x, 150, 4, 0, 7); g.stroke(); R(g, '#a02020', x - 1, 153, 3, 3); } else if (k % 3 === 1) { R(g, '#5a5a5a', x, 146, 1, 10); R(g, '#a02020', x + 1, 146, 5, 3); R(g, '#2a3a7a', x + 1, 146, 2, 2); } }); }
     // the fresh plot at the end: dirt piles, a funeral tent with chairs, a little backhoe
+    lift(PLOT_X - 10, PLOT_X + 430, () => {
     mausoleum(g, rnd, PLOT_X + 260, 160, 'REST IN PEACE', 'greek');
     g.fillStyle = '#3a2614'; g.beginPath(); g.ellipse(PLOT_X + 40, BASE_Y, 46, 18, 0, Math.PI, 0); g.fill();
     g.fillStyle = '#5a3a1e'; g.beginPath(); g.ellipse(PLOT_X + 34, BASE_Y - 2, 36, 13, 0, Math.PI, 0); g.fill();
@@ -431,36 +438,37 @@
     }
     glow(g, PLOT_X + 130, 150, 80, 'rgba(255,190,110,0.16)');
     R(g, '#2a2a2e', PLOT_X + 128, 124, 2, 46); R(g, '#ffd890', PLOT_X + 125, 120, 8, 6); R(g, '#2a2a2e', PLOT_X + 124, 118, 10, 2); glow(g, PLOT_X + 129, 124, 30, 'rgba(255,210,140,0.6)');
+    }, true);
 
     // the lane: old asphalt worn to cobbles, grass at the back and front
-    const gr2 = g.createLinearGradient(0, BASE_Y, 0, 196); gr2.addColorStop(0, '#1e3226'); gr2.addColorStop(1, '#2a4232');
-    g.fillStyle = gr2; g.fillRect(INSIDE - 60, BASE_Y, w - INSIDE, 196 - BASE_Y);
-    for (let i = 0; i < 2600; i++) R(g, rnd() < 0.5 ? '#1a2c20' : '#34503c', INSIDE + rnd() * (w - INSIDE), BASE_Y + rnd() * 26, 1, 2);
-    for (let x = INSIDE; x < w; x += 3) if (rnd() < 0.4) R(g, '#2e4a34', x, BASE_Y + 20 + rnd() * 4, 1, 3 + rnd() * 3); // tall tufts against the curb
-    const lane = g.createLinearGradient(0, 196, 0, 258); lane.addColorStop(0, '#36363e'); lane.addColorStop(1, '#44444c');
-    g.fillStyle = lane; g.fillRect(INSIDE - 60, 196, w - INSIDE, 62);
-    for (let i = 0; i < 2600; i++) R(g, rnd() < 0.5 ? '#2c2c34' : '#52525a', INSIDE + rnd() * (w - INSIDE), 196 + rnd() * 62, 1, 1);
-    for (let k = 0; k < 40; k++) { const px = INSIDE + rnd() * (w - INSIDE), py = 204 + rnd() * 44, pw = 30 + rnd() * 60; for (let y = 0; y < 10; y += 4) for (let x = (y % 8) ? 3 : 0; x < pw; x += 6) { R(g, rnd() < 0.5 ? '#48464a' : '#57555a', px + x, py + y, 5, 3); } }
+    const gr2 = gb.createLinearGradient(0, BASE_Y, 0, 196); gr2.addColorStop(0, '#1e3226'); gr2.addColorStop(1, '#2a4232');
+    gb.fillStyle = gr2; gb.fillRect(INSIDE - 60, BASE_Y, w - INSIDE, 196 - BASE_Y);
+    for (let i = 0; i < 2600; i++) R(gb, rnd() < 0.5 ? '#1a2c20' : '#34503c', INSIDE + rnd() * (w - INSIDE), BASE_Y + rnd() * 26, 1, 2);
+    for (let x = INSIDE; x < w; x += 3) if (rnd() < 0.4) R(gb, '#2e4a34', x, BASE_Y + 20 + rnd() * 4, 1, 3 + rnd() * 3); // tall tufts against the curb
+    const lane = gb.createLinearGradient(0, 196, 0, 258); lane.addColorStop(0, '#36363e'); lane.addColorStop(1, '#44444c');
+    gb.fillStyle = lane; gb.fillRect(INSIDE - 60, 196, w - INSIDE, 62);
+    for (let i = 0; i < 2600; i++) R(gb, rnd() < 0.5 ? '#2c2c34' : '#52525a', INSIDE + rnd() * (w - INSIDE), 196 + rnd() * 62, 1, 1);
+    for (let k = 0; k < 40; k++) { const px = INSIDE + rnd() * (w - INSIDE), py = 204 + rnd() * 44, pw = 30 + rnd() * 60; for (let y = 0; y < 10; y += 4) for (let x = (y % 8) ? 3 : 0; x < pw; x += 6) { R(gb, rnd() < 0.5 ? '#48464a' : '#57555a', px + x, py + y, 5, 3); } }
     // wet from the fog: darker wheel ruts, moss in the cracks, puddles holding the moon
-    for (const ry of [214, 240]) for (let x = INSIDE; x < w; x += 3) R(g, 'rgba(20,20,26,0.3)', x, ry + Math.sin(x * 0.01) * 2, 3, 5);
-    g.strokeStyle = 'rgba(40,70,40,0.6)'; g.lineWidth = 1;
-    for (let k = 0; k < (w - INSIDE) / 50; k++) { let x = INSIDE + rnd() * (w - INSIDE), y = 198 + rnd() * 56; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += 4 + rnd() * 10; y += (rnd() - 0.5) * 8; g.lineTo(x, Math.max(198, Math.min(256, y))); } g.stroke(); }
+    for (const ry of [214, 240]) for (let x = INSIDE; x < w; x += 3) R(gb, 'rgba(20,20,26,0.3)', x, ry + Math.sin(x * 0.01) * 2, 3, 5);
+    gb.strokeStyle = 'rgba(40,70,40,0.6)'; gb.lineWidth = 1;
+    for (let k = 0; k < (w - INSIDE) / 50; k++) { let x = INSIDE + rnd() * (w - INSIDE), y = 198 + rnd() * 56; gb.beginPath(); gb.moveTo(x, y); for (let j = 0; j < 4; j++) { x += 4 + rnd() * 10; y += (rnd() - 0.5) * 8; gb.lineTo(x, Math.max(198, Math.min(256, y))); } gb.stroke(); }
     for (let x = INSIDE + 200; x < w - 100; x += 260 + rnd() * 300) {
       const py = 216 + rnd() * 30, pw = 10 + rnd() * 14;
-      g.fillStyle = '#1a2032'; g.beginPath(); g.ellipse(x, py, pw, 2.5, 0, 0, 7); g.fill();
-      R(g, 'rgba(150,170,210,0.45)', x - pw * 0.5, py - 1, pw * 0.6, 1); R(g, 'rgba(220,226,210,0.6)', x + pw * 0.2, py, 3, 1);
+      gb.fillStyle = '#1a2032'; gb.beginPath(); gb.ellipse(x, py, pw, 2.5, 0, 0, 7); gb.fill();
+      R(gb, 'rgba(150,170,210,0.45)', x - pw * 0.5, py - 1, pw * 0.6, 1); R(gb, 'rgba(220,226,210,0.6)', x + pw * 0.2, py, 3, 1);
     }
-    for (let x = INSIDE; x < w; x += 2) { const v = Math.sin(x * 0.004) * 0.5 + 0.5; if (rnd() < 0.5) R(g, `rgba(200,215,240,${0.04 + v * 0.07})`, x, 222 + Math.sin(x * 0.02) * 3, 2, 1 + rnd() * 2); }
+    for (let x = INSIDE; x < w; x += 2) { const v = Math.sin(x * 0.004) * 0.5 + 0.5; if (rnd() < 0.5) R(gb, `rgba(200,215,240,${0.04 + v * 0.07})`, x, 222 + Math.sin(x * 0.02) * 3, 2, 1 + rnd() * 2); }
     // granite curbing both sides of the lane, leaves drifted against it
-    for (const cy of [194, 256]) { R(g, '#5e5e66', INSIDE, cy, w - INSIDE, 3); R(g, '#7e7e86', INSIDE, cy, w - INSIDE, 1); for (let x = INSIDE; x < w; x += 22 + Math.floor(rnd() * 10)) R(g, '#44444a', x, cy, 1, 3); }
-    for (let i = 0; i < (w - INSIDE) / 2; i++) { const top = rnd() < 0.5; R(g, LEAF[Math.floor(rnd() * 4)], INSIDE + rnd() * (w - INSIDE), top ? 197 + rnd() * 4 : 251 + rnd() * 4, 2, 1); }
-    g.fillStyle = '#22382a'; g.fillRect(INSIDE - 60, 258, w - INSIDE, H - 258);
-    for (let i = 0; i < 900; i++) R(g, rnd() < 0.5 ? '#1a2c20' : '#3a583e', INSIDE + rnd() * (w - INSIDE), 258 + rnd() * 12, 1, 2);
-    for (let x = INSIDE + 40; x < w; x += 70 + rnd() * 90) { R(g, '#3a3a40', x, 262, 14, 5); R(g, '#6e6e76', x, 261, 14, 4); R(g, '#52525a', x + 3, 262, 8, 1); } // flush markers in the front grass
+    for (const cy of [194, 256]) { R(gb, '#5e5e66', INSIDE, cy, w - INSIDE, 3); R(gb, '#7e7e86', INSIDE, cy, w - INSIDE, 1); for (let x = INSIDE; x < w; x += 22 + Math.floor(rnd() * 10)) R(gb, '#44444a', x, cy, 1, 3); }
+    for (let i = 0; i < (w - INSIDE) / 2; i++) { const top = rnd() < 0.5; R(gb, LEAF[Math.floor(rnd() * 4)], INSIDE + rnd() * (w - INSIDE), top ? 197 + rnd() * 4 : 251 + rnd() * 4, 2, 1); }
+    gb.fillStyle = '#22382a'; gb.fillRect(INSIDE - 60, 258, w - INSIDE, H - 258);
+    for (let i = 0; i < 900; i++) R(gb, rnd() < 0.5 ? '#1a2c20' : '#3a583e', INSIDE + rnd() * (w - INSIDE), 258 + rnd() * 12, 1, 2);
+    for (let x = INSIDE + 40; x < w; x += 70 + rnd() * 90) { R(gb, '#3a3a40', x, 262, 14, 5); R(gb, '#6e6e76', x, 261, 14, 4); R(gb, '#52525a', x + 3, 262, 8, 1); } // flush markers in the front grass
     // fallen leaves
-    for (let i = 0; i < 700; i++) R(g, LEAF[Math.floor(rnd() * 4)], INSIDE + rnd() * (w - INSIDE), BASE_Y + rnd() * (H - BASE_Y), 2, 1);
+    for (let i = 0; i < 700; i++) R(gb, LEAF[Math.floor(rnd() * 4)], INSIDE + rnd() * (w - INSIDE), BASE_Y + rnd() * (H - BASE_Y), 2, 1);
     // lane name posts at the junctions
-    for (const [px, nm] of [[INSIDE + 180, 'LAKE AVE'], [1680, 'SECTION 9'], [2560, 'SPRING PATH'], [3560, 'SECTION 14'], [4420, 'HILL RD']]) { const pw = nm.length > 8 ? 34 : 26, qx = px + 13 - pw / 2; R(g, '#3a3a40', qx, 176, pw, 18); R(g, '#8a8a90', qx, 176, pw, 2); R(g, '#8a8a90', qx + 1, 178, pw - 2, 14); Y.signText(g, nm, qx + 1, 178, pw - 2, 14, { face: 'small', col: '#22222a' }); R(g, '#2a2a30', px + 12, 194, 2, 2); }
+    for (const [px, nm] of [[INSIDE + 180, 'LAKE AVE'], [1680, 'SECTION 9'], [2560, 'SPRING PATH'], [3560, 'SECTION 14'], [4420, 'HILL RD']]) { const pw = nm.length > 8 ? 34 : 26, qx = px + 13 - pw / 2; lift(qx, qx + pw, () => { R(g, '#3a3a40', qx, 176, pw, 18); R(g, '#8a8a90', qx, 176, pw, 2); R(g, '#8a8a90', qx + 1, 178, pw - 2, 14); Y.signText(g, nm, qx + 1, 178, pw - 2, 14, { face: 'small', col: '#22222a' }); R(g, '#2a2a30', px + 12, 194, 2, 2); }); }
     // Butler St sidewalk + street outside, feathered into the cemetery lane past the gate
     { const oc = Y.mkCanvas(INSIDE + 60, H), o = oc.getContext('2d');
       R(o, '#56565e', 0, BASE_Y, (INSIDE + 60), CURB_Y - BASE_Y);
@@ -474,14 +482,16 @@
       for (let x = 0; x < GATE_X + 20; x += 3) if (rnd() < 0.35) R(o, LEAF[Math.floor(rnd() * 4)], x, CURB_Y + 2 + rnd() * 3, 2, 1);
       o.globalCompositeOperation = 'destination-out'; const fm = o.createLinearGradient(INSIDE - 60, 0, INSIDE + 60, 0); fm.addColorStop(0, 'rgba(0,0,0,0)'); fm.addColorStop(1, 'rgba(0,0,0,1)');
       o.fillStyle = fm; o.fillRect(INSIDE - 60, 0, 120, H); o.globalCompositeOperation = 'source-over';
-      g.drawImage(oc, 0, 0); }
+      gb.drawImage(oc, 0, 0); }
     // the gateway threshold, and the cemetery drive curving out through it
-    R(g, '#5e5e58', GATE_X - 40, BASE_Y, 80, CURB_Y - BASE_Y); for (let x = GATE_X - 40; x < GATE_X + 40; x += 10) R(g, '#4e4e48', x, BASE_Y, 1, CURB_Y - BASE_Y);
-    R(g, '#76766e', GATE_X - 40, BASE_Y, 80, 1);
-    baseShadow(g, 0, w, BASE_Y, 0.45);
+    R(gb, '#5e5e58', GATE_X - 40, BASE_Y, 80, CURB_Y - BASE_Y); for (let x = GATE_X - 40; x < GATE_X + 40; x += 10) R(gb, '#4e4e48', x, BASE_Y, 1, CURB_Y - BASE_Y);
+    R(gb, '#76766e', GATE_X - 40, BASE_Y, 80, 1);
+    baseShadow(gb, 0, w, BASE_Y, 0.45);
     // moonlight: a faint cool wash from above on the whole near layer
-    const ml = g.createLinearGradient(0, 40, 0, BASE_Y); ml.addColorStop(0, 'rgba(120,140,190,0.07)'); ml.addColorStop(1, 'rgba(120,140,190,0)');
-    g.globalCompositeOperation = 'source-atop'; g.fillStyle = ml; g.fillRect(0, 40, w, BASE_Y - 40); g.globalCompositeOperation = 'source-over';
+    const lo = hill ? hill.maxY : 0, ml = g.createLinearGradient(0, 40, 0, BASE_Y + lo); ml.addColorStop(0, 'rgba(120,140,190,0.07)'); ml.addColorStop(1, 'rgba(120,140,190,0)');
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = ml; g.fillRect(0, 40 + (hill ? hill.top : 0), w, BASE_Y + lo - 40); g.globalCompositeOperation = 'source-over';
+    if (hill) below(gb, w, H, SLOPE_EXT);
+    hillBand(c, bc, hill); // the ground goes in behind everything standing on it
     NEAR_OWLS = OWLS;
     return c;
   }
@@ -501,9 +511,14 @@
 
   // bats across the moon, votive and owl-eye flicker, moon glitter on the lake
   const VOTIVES = [1150, 1610, 2190, 3330, 3960, 4520];
-  function anim(g, cx, t) {
-    for (let i = 0; i < VOTIVES.length; i++) { const x = VOTIVES[i] - cx; if (x < -20 || x > W + 20) continue; const f = 0.6 + 0.4 * Math.sin(t * 0.3 + i * 2) * Math.sin(t * 0.13 + i); R(g, '#8a1a1a', x - 2, BASE_Y - 6, 5, 6); R(g, '#ffd060', x, BASE_Y - 9 + (f > 0.8 ? -1 : 0), 1, 2); glow(g, x, BASE_Y - 6, 10 + f * 4, `rgba(255,180,90,${0.3 + f * 0.25})`); }
+  let HILL = null;
+  function anim(g, cx, t, G) {
+    // world-space pieces sit at their ground height on the hill, less the camera's (D41)
+    const cy = HILL && G ? Math.round(G.camY || 0) : 0, hy = (x) => (HILL ? HILL.y(x) - cy : 0);
+    g.save();
+    for (let i = 0; i < VOTIVES.length; i++) { g.setTransform(1, 0, 0, 1, 0, hy(VOTIVES[i])); const x = VOTIVES[i] - cx; if (x < -20 || x > W + 20) continue; const f = 0.6 + 0.4 * Math.sin(t * 0.3 + i * 2) * Math.sin(t * 0.13 + i); R(g, '#8a1a1a', x - 2, BASE_Y - 6, 5, 6); R(g, '#ffd060', x, BASE_Y - 9 + (f > 0.8 ? -1 : 0), 1, 2); glow(g, x, BASE_Y - 6, 10 + f * 4, `rgba(255,180,90,${0.3 + f * 0.25})`); }
     for (let i = 0; i < NEAR_OWLS.length; i++) { const x = NEAR_OWLS[i] - cx; if (x < -10 || x > W + 10) continue; if (((t + i * 97) % 260) < 8) continue; R(g, '#e8c040', x - 2, 61, 1, 1); R(g, '#e8c040', x + 1, 61, 1, 1); }
+    g.restore();
     { const lx = LAKE0 + 330 - cx; if (lx > -30 && lx < W + 30) for (let k = 0; k < 6; k++) { const y = 149 + k * 3, sw = 4 + k * 1.5, ph = Math.sin(t * 0.06 + k * 1.9); R(g, `rgba(230,236,220,${0.32 - k * 0.04})`, Math.round(lx - sw / 2 + ph * 2), y, Math.round(sw), 1); } }
     for (let i = 0; i < 3; i++) {
       const ph = ((t * (0.6 + i * 0.15) + i * 300) % 900), x = ph - 60, y = 40 + Math.sin(ph * 0.05 + i) * 12 + i * 10;
@@ -541,12 +556,12 @@
   }
 
   Y.BG_THEMES = Y.BG_THEMES || {};
-  Y.BG_THEMES.cemetery = () => new Y.ParallaxBG({
+  Y.BG_THEMES.cemetery = (o) => { const hill = (o && o.hill) || null; HILL = hill; return new Y.ParallaxBG({
     sky: buildSky(),
     layers: [{ c: buildRidge(), par: PAR.ridge }, { c: buildFar(), par: PAR.far }, { c: buildMid(), par: PAR.mid }],
-    near: buildNear(),
+    near: buildNear(hill), hill,
     below,
-    anim, fore, foreFlat: true,
+    anim, fore,
     grade: makeGrade({ top: 'rgba(20,30,80,0.2)', vig: 'rgba(0,4,20,0.5)' }),
-  });
+  }); };
 })(window.Y);

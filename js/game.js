@@ -5,30 +5,14 @@
   const { clamp, rand, randi, choice, sign } = Y;
   // A stage's `slope` is a list of [x0, x1, k] runs: between x0 and x1 the street turns, and the
   // ground drops k pixels on screen for every pixel walked to the right (negative climbs).
+  // A stage's `slope` is built by Y.makeHill (js/background.js); the same hill shapes its background.
   const SLOPE_EXT = 150;
-  function makeSlope(segs) {
-    if (!segs || !segs.length) return null;
-    const P = []; let o = 0;
-    const run = (a, b, k) => { if (!P.length || P[P.length - 1][0] !== a) P.push([a, o]); o += k * (b - a); P.push([b, o]); };
-    for (const [a, b, k, ease] of segs) { // ease the bend in and out so corners read as curves
-      const e = Math.min(ease == null ? 110 : ease, (b - a) / 3), n = 5, st = e / n;
-      for (let i = 0; i < n; i++) run(a + i * st, a + (i + 1) * st, k * (i + 0.5) / n);
-      run(a + e, b - e, k);
-      for (let i = 0; i < n; i++) run(b - e + i * st, b - e + (i + 1) * st, k * (n - i - 0.5) / n);
-    }
-    const end = o;
-    const at = (x) => {
-      if (x <= P[0][0]) return 0;
-      for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const [x0, y0] = P[i - 1], [x1, y1] = P[i]; return x1 === x0 ? y1 : y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
-      return end;
-    };
-    return { P, at };
-  }
+  const makeSlope = (segs) => Y.makeHill(segs);
   const STAGES = Y.STAGE_LIST = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3, Y.STAGE4, Y.STAGE5, Y.STAGE6, Y.STAGE7, Y.STAGE8, Y.STAGE9, Y.STAGE10, Y.STAGE11, Y.STAGE12, Y.STAGE13, Y.STAGE14, Y.STAGE15].filter(Boolean);
   let curStage = 0;
   const STAGE = () => STAGES()[curStage];
   const bgCache = {};
-  const getBg = (theme) => bgCache[theme] || (bgCache[theme] = Y.makeBackground(theme));
+  const getBg = (theme, slope) => bgCache[theme] || (bgCache[theme] = Y.makeBackground(theme, slope));
 
   class Game {
     constructor() {
@@ -49,9 +33,9 @@
     setStage(i) {
       this.stageI = curStage = i;
       const S = STAGE();
-      this.bg = getBg(S.theme);
+      this.bg = getBg(S.theme, S.slope);
       this.slope = makeSlope(S.slope);
-      if (this.slope) this.bg.extend(SLOPE_EXT, S.below);
+      if (this.slope && !this.bg.hill) this.bg.extend(SLOPE_EXT, S.below);
       this.camY = 0;
       Y.DIFF = S.difficulty;
     }
@@ -64,7 +48,7 @@
       for (const [px, py] of sl.P) if (px > a && px < b) { lo = Math.min(lo, py); hi = Math.max(hi, py); }
       // keep the whole walkable band on screen: its deepest edge above the bottom, its far edge below the HUD
       const want = sl.at(this.camX + W / 2), minY = hi - 6, maxY = lo + 140;
-      this.camY = minY <= maxY ? clamp(want, minY, maxY) : (minY + maxY) / 2;
+      this.camY = Math.round(minY <= maxY ? clamp(want, minY, maxY) : (minY + maxY) / 2); // whole pixels: feet and baked ground agree
     }
     // screen-space pieces of the view, each with its own straight run of slope
     slopeSegs(cx) {

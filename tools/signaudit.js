@@ -47,7 +47,7 @@ fs.mkdirSync(outDir, { recursive: true });
       };
       // 1) static layers: build the background and crop from the finished layer canvases
       Y.signAudit = [];
-      const bg1 = Y.makeBackground(S.theme);
+      const bg1 = Y.makeBackground(S.theme, S.slope);
       const stat = Y.signAudit; Y.signAudit = null;
       stat.forEach((a) => { a.where = 'layer'; if (a.snap) a.snap.fin = a.cv.getContext('2d').getImageData(a.snap.x, a.snap.y, a.snap.w, a.snap.h); recs.push(a); });
       const crops = new Map(stat.map((a) => [a, crop(a.cv, a)]));
@@ -91,7 +91,7 @@ fs.mkdirSync(outDir, { recursive: true });
           const s0 = shot(), keep = lg.getImageData(P.x, P.y, P.w, P.h), mk = lg.getImageData(P.x, P.y, P.w, P.h);
           for (const q of mask) { mk.data[q * 4] = 255; mk.data[q * 4 + 1] = 0; mk.data[q * 4 + 2] = 255; mk.data[q * 4 + 3] = 255; }
           lg.putImageData(mk, P.x, P.y); const s1 = shot(); lg.putImageData(keep, P.x, P.y);
-          let ch = 0; for (let i = 0; i < s0.length; i += 4) if (Math.abs(s0[i] - s1[i]) + Math.abs(s0[i + 1] - s1[i + 1]) + Math.abs(s0[i + 2] - s1[i + 2]) > 40) ch++;
+          let ch = 0; for (let i = 31 * 480 * 4; i < s0.length; i += 4) /* under the HUD doesn't count (SL3) */ if (Math.abs(s0[i] - s1[i]) + Math.abs(s0[i + 1] - s1[i + 1]) + Math.abs(s0[i + 2] - s1[i + 2]) > 40) ch++;
           const hid = Math.max(0, 1 - ch / mask.length);
           if (a.hid == null || hid < a.hid) { a.hid = hid; a.scrCam = cam; }
           if (hid <= 0.1) break;

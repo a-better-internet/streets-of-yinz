@@ -1023,12 +1023,26 @@
       if (this.sky) g.drawImage(this.sky, -Math.round(camX * (this.skyPar || 0)), 0);
       const cx = Math.round(camX);
       this.updatePigeons(G);
+      if (this.hill) { this.drawHill(g, camX, t, G); return; }
       if (!(G && G.slope)) { this.drawLayers(g, camX, t, G, null); return; }
       for (const sg of G.slopeSegs(cx)) {
         g.save(); g.beginPath(); g.rect(Math.floor(sg.a), -60, Math.ceil(sg.b - sg.a) + 1, H + 120); g.clip();
         this.drawLayers(g, camX, t, G, sg);
         g.restore();
       }
+    }
+    // hill stages (D39-D41): nothing skews. Back layers rise and fall at half their parallax (parY), the
+    // near layer is a world-space canvas read at the camera's height, anim gets G (camY) and places itself
+    drawHill(g, camX, t, G) {
+      const cy = Math.round(G && G.camY ? G.camY : 0), cx = Math.round(camX);
+      for (const L of this.layers) {
+        const lx = -Math.round(camX * L.par), dy = -Math.round(cy * (L.parY != null ? L.parY : L.par / 2));
+        g.drawImage(L.c, lx, (L.y || 0) + dy);
+        if (L.anim) { g.save(); g.translate(0, dy); L.anim(g, lx, t); g.restore(); }
+      }
+      const sy = Math.max(0, Math.min(this.near.height - H, cy - this.hill.top));
+      g.drawImage(this.near, cx, sy, W, H, 0, 0, W, H);
+      if (this.anim) this.anim(g, cx, t, G);
     }
     // shear a piece of the view: verticals stay upright, horizontals tilt with the street
     shear(g, sg, par) { if (sg) g.transform(1, sg.k * par, 0, 1, 0, par * (sg.d0 - sg.k * sg.a)); }
@@ -1090,7 +1104,7 @@
     drawFore(g, camX, t, G) {
       if (this.fore) {
         const cx = Math.round(camX);
-        if (G && G.slope && !this.foreFlat) for (const sg of G.slopeSegs(cx)) { g.save(); g.beginPath(); g.rect(Math.floor(sg.a), -60, Math.ceil(sg.b - sg.a) + 1, H + 120); g.clip(); this.shear(g, sg, 1); this.fore(g, cx, t, G); g.restore(); }
+        if (G && G.slope && !this.foreFlat && !this.hill) for (const sg of G.slopeSegs(cx)) { g.save(); g.beginPath(); g.rect(Math.floor(sg.a), -60, Math.ceil(sg.b - sg.a) + 1, H + 120); g.clip(); this.shear(g, sg, 1); this.fore(g, cx, t, G); g.restore(); }
         else this.fore(g, cx, t, G);
       }
       if (this.grade) g.drawImage(this.grade, 0, 0);
@@ -1178,10 +1192,91 @@
       g.fillRect(px | 0, py | 0, rnd() < 0.4 ? 3 : 2, 2);
     }
   }
-  Y.BGU = { foliage, baseShadow, shopper, bunting, makeGrade, R, poly, glow, windows, LIT, LIT_FAR, brickTex, stoneTex, grime, winDetail, poster, graffiti, sidewalkDetail, streetDetail, lampPost, hydrant, meter, BASE_Y, CURB_Y };
+
+  // ================================================================ hills (D39-D41): the ground inclines, scenery stays upright
+  // A stage's `slope` is a list of [x0, x1, k(, ease)] runs: between x0 and x1 the ground drops k px for every
+  // px walked right (negative climbs); each bend is eased in 5 steps. at(x) = how far the ground at x sits
+  // below the flat floor; y(x) = the same, whole pixels. top = the world y of a hill near canvas's first row.
+  const SLOPE_EXT = 150;
+  Y.makeHill = function (segs) {
+    if (!segs || !segs.length) return null;
+    const P = []; let o = 0;
+    const run = (a, b, k) => { if (!P.length || P[P.length - 1][0] !== a) P.push([a, o]); o += k * (b - a); P.push([b, o]); };
+    for (const [a, b, k, ease] of segs) {
+      const e = Math.min(ease == null ? 110 : ease, (b - a) / 3), n = 5, st = e / n;
+      for (let i = 0; i < n; i++) run(a + i * st, a + (i + 1) * st, k * (i + 0.5) / n);
+      run(a + e, b - e, k);
+      for (let i = 0; i < n; i++) run(b - e + i * st, b - e + (i + 1) * st, k * (n - i - 0.5) / n);
+    }
+    const end = o;
+    const at = (x) => {
+      if (x <= P[0][0]) return 0;
+      for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const [x0, y0] = P[i - 1], [x1, y1] = P[i]; return x1 === x0 ? y1 : y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
+      return end;
+    };
+    const ys = P.map((p) => p[1]).concat([0]), minY = Math.floor(Math.min(...ys)), maxY = Math.ceil(Math.max(...ys));
+    return { P, at, y: (x) => Math.round(at(x)), minY, maxY, top: Math.min(0, minY) - 16, ext: SLOPE_EXT };
+  };
+  // the canvas a hill stage's near layer is built on: world space, from hill.top down past the lowest ground
+  function hillCanvas(w, hill) {
+    const c = Y.mkCanvas(w, hill ? H + SLOPE_EXT + Math.max(0, hill.maxY) - hill.top : H);
+    if (hill) c.getContext('2d').translate(0, -hill.top);
+    return c;
+  }
+  // the lowest ground under a footprint: an upright piece stands at its uphill edge (D40)
+  function hillBase(hill, x0, x1) {
+    if (!hill) return 0;
+    let d = Infinity; for (let x = Math.floor(x0); x <= Math.ceil(x1); x++) d = Math.min(d, hill.y(x));
+    return d;
+  }
+  // draw an upright piece at the hill height of its footprint; plinth(g, x, y, w, h) fills from its base
+  // (baseY, flat coordinates) down to the ground where the ground falls away under it
+  function hillLift(g, hill, x0, x1, fn, baseY, plinth) {
+    if (!hill) { fn(0); return; }
+    const d = hillBase(hill, x0, x1);
+    g.save(); g.translate(0, d); fn(d); g.restore();
+    if (!plinth) return;
+    for (let x = Math.floor(x0); x < Math.ceil(x1);) {
+      const gy = hill.y(x); let x2 = x + 1; while (x2 < Math.ceil(x1) && hill.y(x2) === gy) x2++;
+      if (gy > d) plinth(g, x, baseY + d, x2 - x, gy - d);
+      x = x2;
+    }
+  }
+  // a stone retaining wall/terrace face, coursed to world coordinates so neighbouring plinths line up
+  function stonePlinth(col) {
+    const mo = Y.shade(col, 0.72), cap = Y.shade(col, 1.25);
+    return (g, x, y, w, h) => {
+      R(g, col, x, y, w, h);
+      for (let yy = y; yy < y + h; yy++) {
+        if (yy % 6 === 0) R(g, mo, x, yy, w, 1);
+        else for (let xx = x; xx < x + w; xx++) if ((xx + (Math.floor(yy / 6) % 2) * 7) % 14 === 0) R(g, mo, xx, yy, 1, 1);
+      }
+      R(g, cap, x, y, w, 1);
+    };
+  }
+  // copy a flat-painted ground canvas (lawn, sidewalk, road, grass: rows ≥ 0 of `src`) onto the hill canvas,
+  // column by column at the ground's height, BEHIND what is already there (destination-over)
+  function hillBand(dst, src, hill) {
+    const g = dst.getContext('2d');
+    dst.band = src; // kept for tools/slopecheck.js
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over';
+    if (!hill) { g.drawImage(src, 0, 0); g.restore(); return; }
+    const w = src.width, sh = src.height, rep = 40;
+    for (let x = 0; x < w;) {
+      const d = hill.y(x); let x2 = x + 1; while (x2 < w && hill.y(x2) === d) x2++;
+      const ty = d - hill.top;
+      g.drawImage(src, x, 0, x2 - x, sh, x, ty, x2 - x, sh);
+      for (let yy = ty + sh; yy < dst.height; yy += rep) g.drawImage(src, x, sh - rep, x2 - x, rep, x, yy, x2 - x, rep); // keep the bottom going
+      g.drawImage(src, x, 0, x2 - x, 1, x, 0, x2 - x, ty); // and the top (sky is transparent anyway)
+      x = x2;
+    }
+    g.restore();
+  }
+  Y.BGU = { foliage, baseShadow, shopper, bunting, makeGrade, R, poly, glow, windows, LIT, LIT_FAR, brickTex, stoneTex, grime, winDetail, poster, graffiti, sidewalkDetail, streetDetail, lampPost, hydrant, meter, BASE_Y, CURB_Y, hillCanvas, hillBase, hillLift, hillBand, stonePlinth, SLOPE_EXT };
   Y.ParallaxBG = ParallaxBG;
   Y.BG_THEMES = Y.BG_THEMES || {};
   Y.BG_THEMES.downtown = () => new ParallaxBG(buildDowntown());
-  Y.makeBackground = (theme) => (Y.BG_THEMES[theme] || Y.BG_THEMES.downtown)();
+  // slope: the stage's slope runs; a theme that builds for hills receives { hill } and returns a spec with `hill`
+  Y.makeBackground = (theme, slope) => (Y.BG_THEMES[theme] || Y.BG_THEMES.downtown)({ hill: Y.makeHill(slope) });
   Y.BASE_Y = BASE_Y;
 })(window.Y);

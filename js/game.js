@@ -306,7 +306,7 @@
     update() {
       this.frame++;
       const I = Y.Input;
-      if (I.pressed.mute) Y.Audio.toggleMute();
+      if (I.pressed.mute) Y.Sound.toggle();
       this.updateSnow();
       switch (this.state) {
         case 'title': this.updateTitle(I); break;
@@ -398,12 +398,15 @@
       this.state = 'story'; this.storyT = 0; Y.Audio.stopMusic();
     }
     updatePause(I) {
-      if (I.pressed.up) { this.pauseI = (this.pauseI + 2) % 3; Y.Audio.sfx('tick'); }
-      if (I.pressed.down) { this.pauseI = (this.pauseI + 1) % 3; Y.Audio.sfx('tick'); }
+      const N = 4; // RESUME, SOUND, WARP, QUIT
+      if (I.pressed.up) { this.pauseI = (this.pauseI + N - 1) % N; Y.Audio.sfx('tick'); }
+      if (I.pressed.down) { this.pauseI = (this.pauseI + 1) % N; Y.Audio.sfx('tick'); }
+      if (this.pauseI === 1 && (I.pressed.left || I.pressed.right)) { Y.Sound.toggle(); Y.Audio.sfx('select'); return; }
       if (I.pressed.start || I.pressed.attack) {
+        if (this.pauseI === 1) { Y.Sound.toggle(); Y.Audio.sfx('select'); return; }
         Y.Audio.sfx('select');
         if (this.pauseI === 0) this.state = 'play';
-        else if (this.pauseI === 1) { this.state = 'warp'; this.warpT = 0; this.warp.stage = this.stageI; this.warp.cp = 0; this.player = new Y.Player(); }
+        else if (this.pauseI === 2) { this.state = 'warp'; this.warpT = 0; this.warp.stage = this.stageI; this.warp.cp = 0; this.player = new Y.Player(); }
         else this.toTitle();
       }
     }
@@ -717,12 +720,12 @@
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H);
       Y.textOutline(ctx, 'PAUSED', W / 2, 40, '#ffb612', 3, 'center');
       Y.text(ctx, 'TAKE A BREAK, GRAB A POP', W / 2, 66, '#ffffff', 1, 'center');
-      ['RESUME', 'WARP (STAGE SELECT)', 'QUIT TO TITLE'].forEach((o, i) => {
+      ['RESUME', 'SOUND: ' + (Y.Sound.on() ? 'ON' : 'OFF'), 'WARP (STAGE SELECT)', 'QUIT TO TITLE'].forEach((o, i) => {
         const on = i === this.pauseI;
         Y.text(ctx, (on ? '> ' : '  ') + o, W / 2 - 60, 82 + i * 12, on ? '#ffb612' : '#c8c8d8');
       });
       drawControls(ctx, 128);
-      Y.text(ctx, 'UP/DOWN + ENTER: CHOOSE     M: MUTE', W / 2, 248, '#9a9aa8', 1, 'center');
+      Y.text(ctx, 'UP/DOWN + ENTER: CHOOSE   M / SELECT: SOUND', W / 2, 248, '#9a9aa8', 1, 'center');
     }
     drawWarp(ctx) {
       this.bg.draw(ctx, Math.round(this.camX), this.frame);

@@ -73,7 +73,7 @@ check('A1', !missingTags.length, 'every js/ file has a script tag' + (missingTag
   const stall = d.stages.slice(1).filter((s, i) => { const q = d.stages[i]; return !(s.dmg >= q.dmg && s.hp >= q.hp && (s.dmg > q.dmg || s.hp > q.hp)); }).map((s) => s.i);
   check('DF1', !stall.length, 'difficulty rises every stage (dmg and hp never drop, one goes up)' + (stall.length ? ': stalls at ' + stall.join(', ') : ''));
   // M1: the meta description counts the stages and calls none of them final
-  { const m = (read('index.html').match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+  { const m = (read('index.html').match(/<meta name="(?:description|claude:search)" content="([^"]*)"/) || [])[1] || '';
     const words = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
     const n = d.stages.length, has = new RegExp('\\b(' + n + '|' + words[n] + ')\\b', 'i').test(m);
     check('M1', m && has && !/final/i.test(m), `index.html meta description names ${n} stages and no final stage` + (m ? '' : ' (missing)')); }

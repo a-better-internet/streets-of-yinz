@@ -29,6 +29,8 @@ html, body {
 
 #touch { display: none; }
 body.touch #touch { display: block; }
+/* a pad in hand: the on-screen controls fade out but still take touches, so the next touch brings them back (D53) */
+body.touch.padmode #touch button, body.touch.padmode #touch .base { opacity: 0; }
 #touch button {
   position: fixed; border: 2px solid rgba(255, 182, 18, 0.6); background: rgba(20, 20, 28, 0.45);
   color: #ffb612; font: bold 14px monospace; border-radius: 50%; touch-action: none;

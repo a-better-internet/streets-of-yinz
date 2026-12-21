@@ -7,6 +7,18 @@
   // ground drops k pixels on screen for every pixel walked to the right (negative climbs).
   // A stage's `slope` is built by Y.makeHill (js/background.js); the same hill shapes its background.
   const makeSlope = (segs) => Y.makeHill(segs);
+  const TITLE_MENU = ['START GAME', 'WARP (STAGE SELECT)', 'PAD SETUP'];
+  const PAUSE_N = 5;
+  const PAD_STEPS = [
+    { k: 'jump', label: 'JUMP', help: 'THE BUTTON YOU WANT FOR JUMP (USUALLY THE BOTTOM ONE)' },
+    { k: 'attack', label: 'ATTACK', help: 'THE BUTTON FOR PUNCHES AND PICKING THINGS UP' },
+    { k: 'special', label: 'SPECIAL', help: 'THE BUTTON FOR THE TOWEL SPIN AND THROWS' },
+    { k: 'start', label: 'START', help: 'THE BUTTON THAT PAUSES' },
+    { k: 'up', dir: true, label: 'UP', help: 'UP ON THE D-PAD' },
+    { k: 'down', dir: true, label: 'DOWN', help: 'DOWN ON THE D-PAD' },
+    { k: 'left', dir: true, label: 'LEFT', help: 'LEFT ON THE D-PAD' },
+    { k: 'right', dir: true, label: 'RIGHT', help: 'RIGHT ON THE D-PAD' },
+  ];
   const STAGES = Y.STAGE_LIST = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3, Y.STAGE4, Y.STAGE5, Y.STAGE6, Y.STAGE7, Y.STAGE8, Y.STAGE9, Y.STAGE10, Y.STAGE11, Y.STAGE12, Y.STAGE13, Y.STAGE14, Y.STAGE15].filter(Boolean);
   let curStage = 0;
   const STAGE = () => STAGES()[curStage];
@@ -21,7 +33,8 @@
       this.frame = 0;
       this.state = 'title';
       this.titleT = 0;
-      this.hi = +(localStorage.getItem('yinz_hi') || 50000);
+      let hi = null; try { hi = localStorage.getItem('yinz_hi'); } catch (e) { /* storage blocked (sandboxed frame) */ }
+      this.hi = +(hi || 50000);
       this.snow = [];
       for (let i = 0; i < 90; i++) this.snow.push({ x: rand(0, W), y: rand(0, H), s: rand(0.3, 1), ph: rand(0, 6) });
       this.newRun();
@@ -285,8 +298,9 @@
         case 'pause': this.updatePause(I); break;
         case 'ending': this.updateEnding(I); break;
         case 'continue': this.updateContinue(I); break;
-        case 'gameover': this.goT2++; if (this.goT2 > 300 || (this.goT2 > 60 && I.pressed.start)) this.toTitle(); break;
+        case 'gameover': this.goT2++; if (this.goT2 > 300 || (this.goT2 > 60 && (I.pressed.start || I.pressed.confirm))) this.toTitle(); break;
         case 'clear': this.updateClear(I); break;
+        case 'padsetup': this.updatePadSetup(I); break;
       }
     }
     toTitle() {
@@ -298,10 +312,13 @@
       if (this.titleT === 1) Y.Audio.music('title');
       if (this.stageI !== 0) this.setStage(0);
       this.camX = (this.titleT * 0.5) % 3800;
-      if (I.pressed.up || I.pressed.down) { this.menuI = 1 - this.menuI; Y.Audio.sfx('tick'); }
-      if (I.pressed.start || (this.titleT > 30 && I.pressed.attack)) {
+      const n = TITLE_MENU.length;
+      if (I.menu.up) { this.menuI = (this.menuI + n - 1) % n; Y.Audio.sfx('tick'); }
+      if (I.menu.down) { this.menuI = (this.menuI + 1) % n; Y.Audio.sfx('tick'); }
+      if (I.pressed.start || (this.titleT > 30 && I.pressed.confirm)) {
         Y.Audio.sfx('select');
         if (this.menuI === 1) { this.state = 'warp'; this.warpT = 0; return; }
+        if (this.menuI === 2) { this.openPadSetup('title'); return; }
         Y.GOD = false;
         this.newRun(); this.state = 'story'; this.storyT = 0;
       }
@@ -315,22 +332,23 @@
     updateWarp(I) {
       const w = this.warp, n = STAGES().length;
       this.warpT++;
-      if (I.pressed.up) { w.row = (w.row + 3) % 4; Y.Audio.sfx('tick'); }
-      if (I.pressed.down) { w.row = (w.row + 1) % 4; Y.Audio.sfx('tick'); }
-      const dx = (I.pressed.right ? 1 : 0) - (I.pressed.left ? 1 : 0);
+      if (this.warpT > 10 && I.pressed.back) { this.state = 'title'; this.titleT = 2; Y.Audio.sfx('select'); return; }
+      if (I.menu.up) { w.row = (w.row + 3) % 4; Y.Audio.sfx('tick'); }
+      if (I.menu.down) { w.row = (w.row + 1) % 4; Y.Audio.sfx('tick'); }
+      const dx = (I.menu.right ? 1 : 0) - (I.menu.left ? 1 : 0), held = I.rep.left || I.rep.right;
       if (dx) {
         Y.Audio.sfx('tick');
-        if (w.row === 0) { w.stage = (w.stage + dx + n) % n; w.cp = 0; }
+        // a held direction stops at the ends of the stage list; a fresh press still wraps (D51)
+        if (w.row === 0) { const nx = held ? Math.max(0, Math.min(n - 1, w.stage + dx)) : (w.stage + dx + n) % n; if (nx !== w.stage) w.cp = 0; w.stage = nx; }
         else if (w.row === 1) { const m = this.warpPoints(w.stage).length; w.cp = (w.cp + dx + m) % m; }
-        else if (w.row === 2) w.god = !w.god;
+        else if (w.row === 2 && (I.pressed.left || I.pressed.right)) w.god = !w.god;
       }
-      if (this.warpT > 10 && (I.pressed.start || I.pressed.attack)) {
+      if (this.warpT > 10 && (I.pressed.start || I.pressed.confirm)) {
         Y.Audio.sfx('select');
         if (w.row === 2) { w.god = !w.god; return; }
         if (w.row === 3) { this.state = 'title'; this.titleT = 2; return; }
         this.warpTo(w.stage, this.warpPoints(w.stage)[w.cp].sec, w.god);
       }
-      if (I.pressed.jump && this.warpT > 10) { this.state = 'title'; this.titleT = 2; }
     }
     warpTo(stage, sec, god) {
       Y.GOD = !!god;
@@ -367,27 +385,95 @@
       this.state = 'story'; this.storyT = 0; Y.Audio.stopMusic();
     }
     updatePause(I) {
-      const N = 4; // RESUME, SOUND, WARP, QUIT
-      if (I.pressed.up) { this.pauseI = (this.pauseI + N - 1) % N; Y.Audio.sfx('tick'); }
-      if (I.pressed.down) { this.pauseI = (this.pauseI + 1) % N; Y.Audio.sfx('tick'); }
+      const N = PAUSE_N; // RESUME, SOUND, PAD SETUP, WARP, QUIT
+      // back (Esc, K, pad B) always resumes (D50)
+      if (I.pressed.back) { this.state = 'play'; Y.Audio.sfx('select'); return; }
+      if (I.menu.up) { this.pauseI = (this.pauseI + N - 1) % N; Y.Audio.sfx('tick'); }
+      if (I.menu.down) { this.pauseI = (this.pauseI + 1) % N; Y.Audio.sfx('tick'); }
       if (this.pauseI === 1 && (I.pressed.left || I.pressed.right)) { Y.Sound.toggle(); Y.Audio.sfx('select'); return; }
-      if (I.pressed.start || I.pressed.attack) {
-        // on SOUND, attack (or left/right) toggles; Esc/P/Enter still resume, so leaving the menu never flips the setting
+      // P and touch START (start without confirm) resume from any row
+      if (I.pressed.start && !I.pressed.confirm) { this.state = 'play'; Y.Audio.sfx('select'); return; }
+      if (I.pressed.confirm) {
+        // on SOUND, confirm alone (J, pad A) toggles; Enter (start + confirm) resumes, so leaving the menu never flips the setting
         if (this.pauseI === 1 && !I.pressed.start) { Y.Sound.toggle(); Y.Audio.sfx('select'); return; }
         Y.Audio.sfx('select');
         if (this.pauseI <= 1) this.state = 'play';
-        else if (this.pauseI === 2) { this.state = 'warp'; this.warpT = 0; this.warp.stage = this.stageI; this.warp.cp = 0; this.player = new Y.Player(); }
+        else if (this.pauseI === 2) this.openPadSetup('pause');
+        else if (this.pauseI === 3) { this.state = 'warp'; this.warpT = 0; this.warp.stage = this.stageI; this.warp.cp = 0; this.player = new Y.Player(); }
         else this.toTitle();
       }
     }
+    // ---- PAD SETUP (D48): press each action's button in turn; saved per pad
+    openPadSetup(from) {
+      this.ps = { from, phase: 'menu', sel: 0, step: 0, map: {}, id: null, t: 0, note: '' };
+      this.state = 'padsetup';
+    }
+    closePadSetup() {
+      Y.Input.capture = null;
+      const from = this.ps.from; this.ps = null;
+      if (from === 'pause') { this.state = 'pause'; this.pauseI = 2; } else { this.state = 'title'; this.titleT = 2; this.menuI = 2; }
+    }
+    updatePadSetup(I) {
+      const ps = this.ps;
+      ps.t++;
+      if (ps.phase === 'menu') {
+        if (ps.t > 8 && I.pressed.back) { Y.Audio.sfx('select'); this.closePadSetup(); return; }
+        if (I.menu.up) { ps.sel = (ps.sel + 2) % 3; Y.Audio.sfx('tick'); }
+        if (I.menu.down) { ps.sel = (ps.sel + 1) % 3; Y.Audio.sfx('tick'); }
+        if (ps.t > 8 && (I.pressed.confirm || I.pressed.start)) {
+          Y.Audio.sfx('select');
+          if (ps.sel === 0) this.startCapture();
+          else if (ps.sel === 1) { const id = Y.Input.lastPadId; if (id) Y.Input.setBinding(id, null); Y.Input.toast(id ? 'DEFAULT BUTTONS' : 'NO CONTROLLER YET'); }
+          else this.closePadSetup();
+        }
+        return;
+      }
+      // capturing: only the keyboard's back key cancels; pads are being read raw
+      if (I.pressed.back) { Y.Audio.sfx('select'); Y.Input.capture = null; ps.phase = 'menu'; ps.t = 0; return; }
+      const step = PAD_STEPS[ps.step];
+      if (step && step.dir && ps.t - ps.stepT > 240) { this.finishCapture(); return; } // no d-pad press: keep the automatic d-pad
+      if (ps.t - ps.stepT > 900) { Y.Input.capture = null; ps.phase = 'menu'; ps.t = 0; ps.sel = 0; } // 15 s with no press: give up, nothing saved
+    }
+    startCapture() {
+      const ps = this.ps;
+      ps.phase = 'cap'; ps.step = 0; ps.map = { dir: {} }; ps.id = null; ps.stepT = ps.t; ps.note = '';
+      Y.Input.capture = { id: null, cb: (ev) => this.padEvent(ev) };
+    }
+    padEvent(ev) {
+      const ps = this.ps;
+      if (!ps || ps.phase !== 'cap') return;
+      if (ev.kind === 'hold') { Y.Input.setBinding(ev.id, null); Y.Input.toast('DEFAULT BUTTONS'); Y.Input.capture = null; ps.phase = 'menu'; ps.t = 0; return; }
+      if (!ps.id) { ps.id = ev.id; Y.Input.capture.id = ev.id; }
+      const step = PAD_STEPS[ps.step];
+      if (!step.dir) {
+        if (ev.kind !== 'button') return;
+        if (['jump', 'attack', 'special', 'start'].some((k) => ps.map[k] === ev.i)) { ps.note = 'ALREADY USED - PICK ANOTHER'; Y.Audio.sfx('tick'); return; }
+        ps.map[step.k] = ev.i;
+      } else {
+        if (ev.kind === 'axis' && ev.hat) { this.finishCapture(); return; } // a hat is decoded on its own
+        ps.map.dir[step.k] = ev.kind === 'button' ? { b: ev.i } : { a: ev.a, s: ev.s };
+      }
+      ps.note = ''; Y.Audio.sfx('select');
+      ps.step++; ps.stepT = ps.t;
+      if (ps.step >= PAD_STEPS.length) this.finishCapture();
+    }
+    finishCapture() {
+      const ps = this.ps, m = ps.map;
+      if (!Object.keys(m.dir || {}).length) delete m.dir;
+      if (ps.id) { Y.Input.setBinding(ps.id, m); Y.Input.lastPadId = ps.id; Y.Input.last = 'pad'; }
+      Y.Input.toast('CONTROLLER SAVED');
+      Y.Input.capture = null;
+      this.closePadSetup();
+    }
     updateEnding(I) {
       this.endT++;
-      if (this.endT > 320 && I.pressed.start) this.toTitle();
+      if (this.endT > 320 && (I.pressed.start || I.pressed.confirm)) this.toTitle();
     }
     updateContinue(I) {
       this.contT--;
       if (this.contT % 60 === 0) Y.Audio.sfx('tick');
-      if (I.pressed.start || I.pressed.attack) {
+      // start at once; confirm (attack, pad A) only after half a second, so mashing as you fall can't spend a continue
+      if (I.pressed.start || (this.contT < 570 && I.pressed.confirm)) {
         const p = this.player;
         p.lives = 2; p.sup = 50; p.conts = (p.conts || 0) + 1; // keeps the score (D35)
         this.state = 'play'; this.respawn(); Y.Audio.sfx('select');
@@ -403,7 +489,7 @@
       if (this.clearT > 60 && this.clearT < 160 && this.clearT % 4 === 0) Y.Audio.sfx('tick');
       if (this.clearT === 160) { p.score += this.lifeBonus + this.timeBonus; this.saveHi(); }
       p.update(this);
-      if (this.clearT > 200 && I.pressed.start) this.nextStage();
+      if (this.clearT > 200 && (I.pressed.start || I.pressed.confirm)) this.nextStage();
     }
     saveHi() {
       if (this.player.score > this.hi) { this.hi = this.player.score; try { localStorage.setItem('yinz_hi', String(this.hi)); } catch (e) { /* private mode */ } }
@@ -534,6 +620,7 @@
         case 'warp': this.drawWarp(ctx); break;
         case 'story': this.drawStory(ctx); break;
         case 'ending': this.drawEnding(ctx); break;
+        case 'padsetup': this.drawPadSetup(ctx); break;
         default:
           this.drawWorld(ctx);
           this.drawHUD(ctx);
@@ -542,6 +629,7 @@
           if (this.state === 'gameover') this.drawGameOver(ctx);
           if (this.state === 'clear') this.drawClear(ctx);
       }
+      this.drawToast(ctx);
     }
     drawWorld(ctx) {
       const sx = this.shake ? rand(-this.shake, this.shake) : 0, sy = this.shake ? rand(-this.shake, this.shake) * 0.6 : 0;
@@ -689,13 +777,59 @@
     drawPause(ctx) {
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H);
       Y.textOutline(ctx, 'PAUSED', W / 2, 40, '#ffb612', 3, 'center');
-      Y.text(ctx, 'TAKE A BREAK, GRAB A POP', W / 2, 66, '#ffffff', 1, 'center');
-      ['RESUME', 'SOUND: ' + (Y.Sound.on() ? 'ON' : 'OFF'), 'WARP (STAGE SELECT)', 'QUIT TO TITLE'].forEach((o, i) => {
+      if (!Y.Input.toastMsg) Y.text(ctx, 'TAKE A BREAK, GRAB A POP', W / 2, 66, '#ffffff', 1, 'center');
+      ['RESUME', 'SOUND: ' + (Y.Sound.on() ? 'ON' : 'OFF'), 'PAD SETUP', 'WARP (STAGE SELECT)', 'QUIT TO TITLE'].forEach((o, i) => {
         const on = i === this.pauseI;
-        Y.text(ctx, (on ? '> ' : '  ') + o, W / 2 - 60, 82 + i * 12, on ? '#ffb612' : '#c8c8d8');
+        Y.text(ctx, (on ? '> ' : '  ') + o, W / 2 - 60, 78 + i * 11, on ? '#ffb612' : '#c8c8d8');
       });
-      drawControls(ctx, 128);
-      Y.text(ctx, 'UP/DOWN + ENTER: CHOOSE   M / SELECT: SOUND', W / 2, 248, '#9a9aa8', 1, 'center');
+      drawControls(ctx, 136);
+      const pad = Y.Input.last === 'pad';
+      Y.text(ctx, pad ? 'D-PAD + ' + Y.btnName('confirm') + ': CHOOSE   ' + Y.btnName('back') + ': RESUME   SELECT: SOUND'
+        : Y.Input.last === 'touch' ? 'PAD + HIT: CHOOSE   START/BACK: RESUME'
+          : 'UP/DOWN + ENTER: CHOOSE   ESC/P: RESUME   M: SOUND', W / 2, 256, '#9a9aa8', 1, 'center');
+    }
+    drawToast(ctx) {
+      // controller notes sit bottom centre, above the title's HI line, never over the logo or HUD (D52)
+      const m = Y.Input.toastMsg;
+      if (!m) return;
+      // on the pause screen it takes the tagline's line, clear of the controls list
+      const w = m.text.length * 6 + 16, x = Math.round(W / 2 - w / 2), y = this.state === 'pause' ? 61 : 230;
+      ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(x, y, w, 14);
+      ctx.fillStyle = '#ffb612'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + 13, w, 1);
+      Y.text(ctx, m.text, W / 2, y + 4, '#ffffff', 1, 'center');
+    }
+    drawPadSetup(ctx) {
+      const ps = this.ps;
+      if (ps.from === 'pause') this.drawWorld(ctx); else Y.Title.drawCity(ctx, this);
+      ctx.fillStyle = 'rgba(6,4,16,0.8)'; ctx.fillRect(0, 0, W, H);
+      Y.textOutline(ctx, 'PAD SETUP', W / 2, 22, '#ffb612', 3, 'center');
+      const pads = Y.Input.countedPads(), id = ps.id || Y.Input.lastPadId || (pads[0] && pads[0].id);
+      Y.text(ctx, id ? padLabel(id) : 'PRESS ANY BUTTON ON YOUR CONTROLLER', W / 2, 52, id ? '#c8c8d8' : '#ffffff', 1, 'center');
+      if (ps.phase === 'menu') {
+        ['SET UP BUTTONS', 'RESET TO DEFAULT', 'BACK'].forEach((o, i) => {
+          const on = i === ps.sel;
+          Y.textOutline(ctx, (on ? '> ' : '  ') + o, W / 2 - 80, 82 + i * 20, on ? '#ffb612' : '#c8c8d8', 2);
+        });
+        Y.text(ctx, 'FOR USB PADS WHOSE BUTTONS LAND IN THE WRONG PLACES.', W / 2, 160, '#9a9aa8', 1, 'center');
+        Y.text(ctx, 'PRESS EACH BUTTON IN TURN - THIS PAD REMEMBERS IT.', W / 2, 172, '#9a9aa8', 1, 'center');
+        Y.text(ctx, 'HOLD ANY BUTTON 2 SECONDS DURING SETUP TO RESET.', W / 2, 184, '#9a9aa8', 1, 'center');
+        return;
+      }
+      const step = PAD_STEPS[Math.min(ps.step, PAD_STEPS.length - 1)];
+      Y.text(ctx, 'STEP ' + (ps.step + 1) + ' OF ' + PAD_STEPS.length, W / 2, 74, '#9a9aa8', 1, 'center');
+      Y.textOutline(ctx, 'PRESS ' + step.label, W / 2, 96, '#ffffff', 2, 'center');
+      Y.text(ctx, step.help, W / 2, 124, '#c8c8d8', 1, 'center');
+      if (step.dir) {
+        const left = Math.max(0, Math.ceil((240 - (ps.t - ps.stepT)) / 60));
+        Y.text(ctx, 'OR WAIT ' + left + ' S TO KEEP THE D-PAD AS IT IS', W / 2, 140, '#9a9aa8', 1, 'center');
+      }
+      if (ps.note) Y.text(ctx, ps.note, W / 2, 160, '#ff6a50', 1, 'center');
+      PAD_STEPS.forEach((st, i) => {
+        const v = st.dir ? ps.map.dir && ps.map.dir[st.k] : ps.map[st.k];
+        const txt = st.label + ' ' + (v == null ? '-' : v.b != null ? 'B' + (v.b + 1) : v.a != null ? 'AXIS ' + v.a + (v.s < 0 ? '-' : '+') : 'B' + (v + 1));
+        Y.text(ctx, txt, 60 + (i % 4) * 100, 186 + Math.floor(i / 4) * 12, i === ps.step ? '#ffb612' : '#8a8a9a');
+      });
+      Y.text(ctx, 'ESC: CANCEL   HOLD ANY BUTTON 2 S: DEFAULT BUTTONS', W / 2, 246, '#9a9aa8', 1, 'center');
     }
     drawWarp(ctx) {
       this.bg.draw(ctx, Math.round(this.camX), this.frame);
@@ -724,8 +858,10 @@
         Y.signText(ctx, st.subtitle, x, y + 1, 84, 9, { col: '#ffffff', padY: 1 });
         Y.signText(ctx, st.short || st.name, x, y + 10, 84, 10, { col: on ? '#ffb612' : '#e8e8f0', padY: 1, wrap: false });
       });
-      Y.text(ctx, 'UP/DOWN: ROW   LEFT/RIGHT: CHANGE   ENTER: GO!   K: BACK', W / 2, 240, '#9a9aa8', 1, 'center');
-      if ((this.frame >> 4) % 2) Y.text(ctx, 'PRESS ENTER TO WARP', W / 2, 254, '#ffb612', 1, 'center');
+      Y.text(ctx, Y.Input.last === 'pad' ? 'D-PAD: ROW / CHANGE   ' + Y.btnName('confirm') + ': GO!   ' + Y.btnName('back') + ': BACK'
+        : Y.Input.last === 'touch' ? 'PAD: ROW / CHANGE   HIT: GO!   BACK: BACK'
+          : 'UP/DOWN: ROW   LEFT/RIGHT: CHANGE   ENTER: GO!   ESC/K: BACK', W / 2, 240, '#9a9aa8', 1, 'center');
+      if ((this.frame >> 4) % 2) Y.text(ctx, Y.prompt('warp'), W / 2, 254, '#ffb612', 1, 'center');
     }
     drawEnding(ctx) {
       const t = this.endT;
@@ -751,13 +887,13 @@
       Y.textOutline(ctx, 'TO BE CONTINUED...', W / 2, 130, '#ffb612', 2, 'center');
       Y.text(ctx, 'SCORE ' + this.player.score, W / 2, 248, '#ffffff', 1, 'center');
       ctx.globalAlpha = 1;
-      if (t > 320 && (this.frame >> 4) % 2) Y.text(ctx, 'PRESS ENTER', W - 8, H - 12, '#6a6a7a', 1, 'right');
+      if (t > 320 && (this.frame >> 4) % 2) Y.text(ctx, Y.prompt('press'), W - 8, H - 12, '#6a6a7a', 1, 'right');
     }
     drawContinue(ctx) {
       ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, 0, W, H);
       Y.textOutline(ctx, 'CONTINUE?', W / 2, 70, '#ffb612', 3, 'center');
       Y.textOutline(ctx, String(Math.max(0, Math.ceil(this.contT / 60) - 1)), W / 2, 110, '#ffffff', 5, 'center');
-      Y.text(ctx, 'PRESS START, JAGOFF!', W / 2, 170, (this.frame >> 4) % 2 ? '#ffffff' : '#ffb612', 1, 'center');
+      Y.text(ctx, Y.prompt('jagoff'), W / 2, 170, (this.frame >> 4) % 2 ? '#ffffff' : '#ffb612', 1, 'center');
     }
     drawGameOver(ctx) {
       ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0, 0, W, H);
@@ -779,37 +915,32 @@
         const nx = STAGES()[this.stageI + 1];
         Y.text(ctx, nx ? 'NEXT UP...' : 'THAT\'S THE LAST OF \'EM...', W / 2, 172, '#9a9aa8', 1, 'center');
         if (nx) { const s = nx.subtitle + ': ' + nx.name; Y.textOutline(ctx, s, W / 2, 186, '#ffffff', Y.fitScale(s, 440, 2), 'center'); }
-        if ((this.frame >> 4) % 2) Y.text(ctx, 'PRESS START', W / 2, 214, '#ffb612', 1, 'center');
+        if ((this.frame >> 4) % 2) Y.text(ctx, Y.prompt('press'), W / 2, 214, '#ffb612', 1, 'center');
       }
     }
 
     // ------------------------------------------------------------ title & story
+    titleRowAt(y) { // the title menu row under screen row y, or -1
+      for (let i = 0; i < TITLE_MENU.length; i++) { const ry = 146 + i * 17; if (y >= ry - 2 && y < ry + 15) return i; }
+      return -1;
+    }
     drawTitle(ctx) {
-      this.bg.draw(ctx, Math.round(this.camX), this.frame);
-      const gr = ctx.createLinearGradient(0, 0, 0, H);
-      gr.addColorStop(0, 'rgba(5,3,15,0.55)'); gr.addColorStop(0.6, 'rgba(5,3,15,0.25)'); gr.addColorStop(1, 'rgba(5,3,15,0.85)');
-      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
-      this.drawSnow(ctx);
-      // hero + rogues
+      // Dahntahn at night, no characters (D45); our own logo (D46)
       const t = this.titleT;
-      Y.drawFigure(ctx, Y.STYLES.stosh, (t >> 5) % 2 ? Y.POSES.victory : Y.POSES.idle, 70, 238, 1, { time: t });
-      Y.drawFigure(ctx, Y.STYLES.boss, Y.POSES.taunt, 420, 238, -1, { time: t });
-      Y.drawFigure(ctx, Y.STYLES.stelko, Y.POSES.idle, 372, 244, -1, {});
-      Y.drawFigure(ctx, Y.STYLES.nan, Y.POSES.idle2, 452, 250, -1, {});
-      // logo
-      const bob = Math.round(Math.sin(t * 0.05) * 2);
-      Y.textOutline(ctx, 'STREETS OF', W / 2, 26 + bob, '#ffffff', 3, 'center');
-      Y.textOutline(ctx, 'YINZ', W / 2 + 3, 56 + bob, '#141414', 8, 'center', '#141414');
-      Y.textOutline(ctx, 'YINZ', W / 2, 52 + bob, '#ffb612', 8, 'center');
-      ctx.fillStyle = '#ffb612'; ctx.fillRect(W / 2 - 110, 116, 220, 2);
-      Y.text(ctx, "A PITTSBURGH BEAT 'EM UP", W / 2, 124, '#ffffff', 1, 'center');
-      ['START GAME', 'WARP (STAGE SELECT)'].forEach((o, i) => {
-        const on = i === this.menuI;
-        if (on && !((t >> 4) % 2)) Y.textOutline(ctx, '>', W / 2 - 88, 140 + i * 18, '#ffb612', 2, 'center');
-        Y.textOutline(ctx, o, W / 2, 140 + i * 18, on ? '#ffffff' : '#8a8a9a', 2, 'center');
+      Y.Title.drawCity(ctx, this);
+      this.drawSnow(ctx);
+      Y.Title.drawLogo(ctx, t);
+      // a soft dark band under the menu so it reads over the street's clutter
+      ctx.fillStyle = 'rgba(4,3,14,0.5)'; ctx.fillRect(0, 140, W, 52);
+      ctx.fillStyle = 'rgba(4,3,14,0.25)'; ctx.fillRect(0, 136, W, 4); ctx.fillRect(0, 192, W, 4);
+      TITLE_MENU.forEach((o, i) => {
+        const on = i === this.menuI, y = 146 + i * 17;
+        const cx = W / 2 - Math.max(...TITLE_MENU.map((m) => m.length)) * 6 - 12; // left of the widest row
+        if (on && !((t >> 4) % 2)) Y.textOutline(ctx, '>', cx, y, '#ffb612', 2, 'center', '#000000');
+        Y.textOutline(ctx, o, W / 2, y, on ? '#ffffff' : '#8a8aa4', 2, 'center', '#000000');
       });
-      Y.text(ctx, 'MOVE ARROWS/WASD   ATTACK J/Z   JUMP K/X/SPACE   SPECIAL L/C', W / 2, 182, '#c8c8d8', 1, 'center');
-      Y.text(ctx, 'HI ' + String(this.hi).padStart(7, '0'), W / 2, 196, '#ffb612', 1, 'center');
+      if ((t >> 5) % 3 !== 2) Y.textOutline(ctx, Y.prompt('press'), W / 2, 206, '#ffb612', 1, 'center', '#000000');
+      Y.textOutline(ctx, 'HI ' + String(this.hi).padStart(7, '0'), W / 2, 254, '#ffd860', 1, 'center', '#000000');
     }
     drawStory(ctx) {
       ctx.fillStyle = '#07050f'; ctx.fillRect(0, 0, W, H);
@@ -826,7 +957,7 @@
       Y.textOutline(ctx, S.storyTitle[0], W / 2, 190, '#ffb612', Y.fitScale(S.storyTitle[0], 400, 3), 'center');
       Y.text(ctx, S.storyTitle[1], W / 2, 218, '#ffffff', 1, 'center');
       ctx.globalAlpha = 1;
-      if (t > 40 && (this.frame >> 4) % 2) Y.text(ctx, t < full + 80 ? 'PRESS ENTER TO SKIP' : 'PRESS ENTER', W - 8, H - 12, '#6a6a7a', 1, 'right');
+      if (t > 40 && (this.frame >> 4) % 2) Y.text(ctx, t < full + 80 ? Y.prompt('skip') : Y.prompt('press'), W - 8, H - 12, '#6a6a7a', 1, 'right');
     }
   }
 
@@ -845,13 +976,26 @@
     return out;
   }
   function drawControls(ctx, y) {
-    const rows = [
+    const n = Y.btnName;
+    const rows = Y.Input.last === 'pad' ? [
+      ['MOVE', 'D-PAD / LEFT STICK'], ['ATTACK / PICK UP', n('attack') === 'B' ? 'B or X  (RIGHT / LEFT)' : n('attack')],
+      ['JUMP', n('jump') === 'A' ? 'A  (BOTTOM)' : n('jump')],
+      ['SPECIAL (TOWEL SPIN)', (n('special') === 'Y' ? 'Y, LB or RB' : n('special')) + '  (COSTS A LITTLE HEALTH)'], ['SUPER (METER FULL)', 'SPECIAL - PIEROGI STAMPEDE!'],
+      ['THROW WEAPON', 'SPECIAL WHILE HOLDING ONE'], ['RUN', 'DOUBLE-TAP LEFT / RIGHT'], ['BACK ATTACK', 'ATTACK + JUMP TOGETHER'],
+      ['GRAB', 'WALK INTO AN ENEMY'], ['THROW', 'GRAB + BACK + ATTACK'],
+    ] : [
       ['MOVE', 'ARROWS / WASD'], ['ATTACK / PICK UP', 'J  or  Z'], ['JUMP', 'K  /  X  /  SPACE'],
       ['SPECIAL (TOWEL SPIN)', 'L  or  C   (COSTS A LITTLE HEALTH)'], ['SUPER (METER FULL)', 'L   - PIEROGI STAMPEDE!'],
       ['THROW WEAPON', 'L WHILE HOLDING ONE'], ['RUN', 'DOUBLE-TAP LEFT / RIGHT'], ['BACK ATTACK', 'ATTACK + JUMP TOGETHER'],
       ['GRAB', 'WALK INTO AN ENEMY'], ['THROW', 'GRAB + BACK + ATTACK'],
     ];
     rows.forEach(([a, b], i) => { Y.text(ctx, a, W / 2 - 10, y + i * 11, '#ffb612', 1, 'right'); Y.text(ctx, b, W / 2 + 6, y + i * 11, '#ffffff'); });
+  }
+
+  function padLabel(id) {
+    // pad ids are long vendor strings; keep the readable part, letters and digits only
+    const s = String(id).replace(/\(.*?\)/g, ' ').replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+    return (s || 'CONTROLLER').slice(0, 44);
   }
 
   Y.Game = Game;

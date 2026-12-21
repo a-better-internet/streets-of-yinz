@@ -31,6 +31,18 @@ check('S1d', !rawText.length, 'backgrounds letter signs with Y.signText only' + 
 { const bgk = read('js/background.js'), gm = read('js/game.js');
   const bgs = jsFiles.filter((f) => /^js\/background\d+\.js$/.test(f)).filter((f) => /foreFlat/.test(read(f)));
   check('SL1', !/\bshear\b|slopeSegs|foreFlat/.test(bgk) && !/slopeSegs/.test(gm) && !bgs.length, 'no sheared slope renderer left' + (bgs.length ? ': ' + bgs.join(', ') : '')); }
+// TS1: the title draws no characters, no raw fillText or skew, keeps its menu, no copyright lines (D45, D46)
+{ const gm = read('js/game.js'), tj = read('js/title.js');
+  const i = gm.indexOf('    drawTitle(ctx) {'), body = i < 0 ? '' : gm.slice(i, gm.indexOf('\n    }\n', i));
+  const menu = (gm.match(/const TITLE_MENU = \[([^\]]*)\]/) || [, ''])[1];
+  const bad = [];
+  if (!body) bad.push('no drawTitle');
+  if (/drawFigure/.test(body)) bad.push('draws figures');
+  if (/fillText|setTransform|\.transform\(|\.rotate\(|\.scale\(/.test(body + tj)) bad.push('fillText or a skewing transform');
+  if (!/STREETS OF/.test(tj) || !/'YINZ'/.test(tj)) bad.push('logo words missing');
+  if (!/START GAME/.test(menu) || !/WARP/.test(menu)) bad.push('START GAME / WARP not on the title menu (D15)');
+  if (/©|\(C\)|LICENSED|ALL RIGHTS|SEGA/i.test(body + tj + menu)) bad.push('copyright or company line');
+  check('TS1', !bad.length, 'title: no characters, own logo, menu kept, no copyright lines' + (bad.length ? ': ' + bad.join(', ') : '')); }
 check('C1', !/HOT METAL/.test(carrie), 'Carrie background has no HOT METAL sign');
 const neon = (carrie.match(/#(?:ff40a0|40e0ff|60ff80|ff60c0|a040ff)/gi) || []);
 check('C2', !neon.length, 'Carrie graffiti has no neon colors' + (neon.length ? ': ' + [...new Set(neon)].join(' ') : ''));
@@ -139,6 +151,10 @@ check('A1', !missingTags.length, 'every js/ file has a script tag' + (missingTag
     const r2 = spawnSync(process.execPath, [path.join(__dirname, 'slopecheck.js')], { encoding: 'utf8', timeout: 600000 });
     const bad2 = (r2.stdout || '').split('\n').filter((l) => l.startsWith('  ')).slice(0, 4).map((l) => l.trim());
     check('SL4', r2.status === 0, 'slope check: ' + ((r2.stdout || '').trim().split('\n').pop() || '') + (bad2.length ? ' (' + bad2.join(' | ') + ')' : ''));
+    // GP1-GP9, TS2: controllers and title pixels with stubbed pads (tools/padprobe.js)
+    const r3 = spawnSync(process.execPath, [path.join(__dirname, 'padprobe.js')], { encoding: 'utf8', timeout: 300000 });
+    const bad3 = (r3.stdout || '').split('\n').filter((l) => l.startsWith('FAIL')).slice(0, 4).map((l) => l.trim().slice(0, 120));
+    check('GP', r3.status === 0, 'pad probe: ' + ((r3.stdout || '').trim().split('\n').pop() || '') + (bad3.length ? ' (' + bad3.join(' | ') + ')' : ''));
   }
   let fail = 0;
   for (const r of results) { if (!r.ok) fail++; console.log((r.ok ? 'ok   ' : 'FAIL ') + r.id.padEnd(4) + ' ' + r.msg); }

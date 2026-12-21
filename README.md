@@ -135,7 +135,18 @@ Then open <http://localhost:8000>.
 | Jump | K, X or Space | A |
 | Special | L or C | Y / bumpers |
 | Pause / start / menu | Enter (or Esc, P) | Start |
-| Mute | M | |
+| Menu: choose / back | Enter or J / Esc or K | A or Start / B |
+| Mute | M | Select (Back, View) |
+
+**Controllers.** Any USB or Bluetooth gamepad works. Browsers only show a pad to a page after you
+press one of its buttons, so press any button once; "CONTROLLER READY" appears. The letters above
+are the Xbox layout (A is the bottom face button, B the right one). Several pads plugged in at once
+all steer Stosh. Retro USB pads (SNES or Genesis style) that don't report a standard layout use a
+fallback (d-pad, first four buttons, Start); if their buttons land in the wrong places, choose
+**PAD SETUP** on the title or pause menu and press JUMP, ATTACK, SPECIAL and START (and, if you
+like, the four d-pad directions). The layout is remembered for that pad; RESET TO DEFAULT, or
+holding any button for 2 seconds during setup, undoes it. Unplugging the pad mid-fight pauses
+the game. On-screen prompts name the buttons of whatever you used last: keyboard, pad or touch.
 
 On a phone or tablet, on-screen buttons appear automatically. Play with the phone sideways: held
 upright, the game pauses and asks you to turn it.
@@ -146,8 +157,9 @@ into the hollow and the climb back out. Only the ground tilts: houses, stones an
 posts stay upright on stepped walls and plinths, the camera follows up and down, and the fighters stay
 upright on it.
 
-**Menus.** On the title screen, choose START GAME or WARP (STAGE SELECT). The pause menu also has
-WARP and QUIT TO TITLE.
+**Menus.** The title screen shows Dahntahn at night under the logo. Choose START GAME, WARP (STAGE
+SELECT) or PAD SETUP. The pause menu has RESUME, SOUND, PAD SETUP, WARP and QUIT TO TITLE. Holding a
+direction in a menu keeps stepping.
 
 **Warp (stage select, for testing).** Up and down pick a row, and left and right change it:
 
@@ -155,7 +167,7 @@ WARP and QUIT TO TITLE.
 - **Start at:** the start, any area, or straight to the boss.
 - **God mode:** take no damage.
 
-Press Enter to warp.
+Press Enter (or A) to warp; Esc, K or B goes back.
 
 **Moves**
 
@@ -314,6 +326,7 @@ js/stage12.js       stage 12 (two areas joined by a door)
 js/stage13.js       stage 13
 js/stage14.js       stage 14
 js/stage15.js       stage 15 (three areas joined by doors)
+js/title.js         title screen: night city grade and lights, the girder and YINZ logo
 js/game.js          game flow, camera locks, waves, effects, HUD, menus
 js/main.js          boot and fixed-timestep loop
 ```

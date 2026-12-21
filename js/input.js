@@ -1,58 +1,210 @@
 'use strict';
 // Keyboard + gamepad + touch input, sampled once per fixed game step.
 (function (Y) {
+  // each key gives one or more actions; menus read `confirm` and `back` (D50), so
+  // Enter/J/Z confirm and Esc/K/X/Space go back exactly as before
   const KEYMAP = {
-    ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
-    ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
-    KeyJ: 'attack', KeyZ: 'attack', KeyK: 'jump', KeyX: 'jump', Space: 'jump',
-    KeyL: 'special', KeyC: 'special', Enter: 'start', Escape: 'start', KeyP: 'start',
-    KeyM: 'mute',
+    ArrowLeft: ['left'], KeyA: ['left'], ArrowRight: ['right'], KeyD: ['right'],
+    ArrowUp: ['up'], KeyW: ['up'], ArrowDown: ['down'], KeyS: ['down'],
+    KeyJ: ['attack', 'confirm'], KeyZ: ['attack', 'confirm'], KeyK: ['jump', 'back'], KeyX: ['jump', 'back'], Space: ['jump', 'back'],
+    KeyL: ['special'], KeyC: ['special'], Enter: ['start', 'confirm'], Escape: ['start', 'back'], KeyP: ['start'],
+    KeyM: ['mute'],
   };
-  const ACTIONS = ['left', 'right', 'up', 'down', 'attack', 'jump', 'special', 'start', 'mute'];
+  const ACTIONS = ['left', 'right', 'up', 'down', 'attack', 'jump', 'special', 'start', 'mute', 'confirm', 'back'];
+  const DIRS = ['up', 'down', 'left', 'right'];
 
   const I = {
-    held: {}, pressed: {},
-    _key: {}, _latch: {}, _pad: {}, _padPrev: {}, _touch: {},
+    held: {}, pressed: {}, menu: {}, rep: {},
+    _key: {}, _latch: {}, _pad: {}, _padPrev: {}, _touch: {}, _holdF: {},
+    last: 'key', // 'key' | 'pad' | 'touch': whichever sent the latest real press (D53)
+    lastPadId: null, toastMsg: null, capture: null,
     anyPressed() { return ACTIONS.some((a) => this.pressed[a]); },
   };
   ACTIONS.forEach((a) => { I.held[a] = false; I.pressed[a] = false; });
+  I.toast = function (text) { I.toastMsg = { text, t: 120 }; };
 
   window.addEventListener('keydown', (e) => {
-    const a = KEYMAP[e.code];
-    if (!a) return;
+    const acts = KEYMAP[e.code];
+    if (!acts) return;
     e.preventDefault();
-    if (!e.repeat) I._latch[a] = true;
-    I._key[a] = true;
+    for (const a of acts) { if (!e.repeat) I._latch[a] = true; I._key[a] = true; }
+    if (!e.repeat) I.last = 'key';
     if (Y.Audio) Y.Audio.unlock();
   });
   window.addEventListener('keyup', (e) => {
-    const a = KEYMAP[e.code];
-    if (!a) return;
+    const acts = KEYMAP[e.code];
+    if (!acts) return;
     e.preventDefault();
-    I._key[a] = false;
+    for (const a of acts) I._key[a] = false;
   });
   window.addEventListener('blur', () => { I._key = {}; if (I.releaseTouch) I.releaseTouch(); });
 
-  function pollPad() {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    const p = {};
-    for (const gp of pads) {
-      if (!gp) continue;
-      const b = (i) => gp.buttons[i] && gp.buttons[i].pressed;
-      const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
-      p.left = p.left || ax < -0.4 || b(14);
-      p.right = p.right || ax > 0.4 || b(15);
-      p.up = p.up || ay < -0.4 || b(12);
-      p.down = p.down || ay > 0.4 || b(13);
-      p.attack = p.attack || b(2) || b(1);
-      p.jump = p.jump || b(0);
-      p.special = p.special || b(3) || b(5) || b(4);
-      p.start = p.start || b(9);
-      p.mute = p.mute || b(8); // Select / Back / View: sound on/off (D32)
-      break;
+  // ---------------------------------------------------------------- pads (D47-D49)
+  // Every connected pad is read and merged into the one player, but a pad only
+  // counts once it has sent a button press, and each axis is ignored until it has
+  // been seen at rest: a phantom device or a stuck axis can't hold a direction.
+  const PADS = {}; // gamepad index -> state
+  I.pads = PADS;
+  function padState(gp) {
+    let st = PADS[gp.index];
+    // a button already down when the pad is first seen isn't a press edge (a jammed button can't count the pad)
+    if (!st || st.id !== gp.id) st = PADS[gp.index] = { id: gp.id, counted: false, rest: [], hat: [], sign: [], prevB: gp.buttons.map((x, i) => bdown(gp, i)), holdB: [] };
+    return st;
+  }
+  // a d-pad reported as one "hat" axis: -1 up, then clockwise in steps of 2/7; neutral rests above 1
+  const HAT = [['up'], ['up', 'right'], ['right'], ['down', 'right'], ['down'], ['down', 'left'], ['left'], ['up', 'left']];
+  function hatDir(v) { if (v > 1.05 || v < -1.05) return null; const k = Math.round((v + 1) * 3.5); return k >= 0 && k <= 7 ? HAT[k] : null; }
+  // one axis with hysteresis: on past 0.5, off below 0.35 (D49)
+  function axisSign(st, a, v) {
+    const s = st.sign[a] || 0;
+    let n = s;
+    if (s && (Math.abs(v) < 0.35 || Math.sign(v) !== s)) n = 0;
+    if (!n && Math.abs(v) > 0.5) n = Math.sign(v);
+    st.sign[a] = n;
+    return n;
+  }
+  // saved PAD SETUP layouts, per pad id (D48)
+  const BINDS = {};
+  I.binding = function (id) {
+    if (!(id in BINDS)) { let b = null; try { b = JSON.parse((Y.settings && Y.settings.get('pad:' + id, '')) || 'null'); } catch (e) { b = null; } BINDS[id] = b; }
+    return BINDS[id];
+  };
+  I.setBinding = function (id, b) { BINDS[id] = b; if (Y.settings) Y.settings.set('pad:' + id, b ? JSON.stringify(b) : ''); };
+
+  function listPads() {
+    let pads = [];
+    try { pads = navigator.getGamepads ? navigator.getGamepads() || [] : []; } catch (e) { pads = []; } // blocked in some frames (D47)
+    const out = [];
+    for (let i = 0; i < pads.length; i++) { const gp = pads[i]; if (gp && gp.connected !== false && gp.buttons && gp.buttons.length) out.push(gp); }
+    return out;
+  }
+  const bdown = (gp, i) => { const b = gp.buttons[i]; return !!b && (b.pressed || b.value > 0.5); };
+
+  function readPad(gp, st) {
+    const p = {}, std = gp.mapping === 'standard', B = I.binding(gp.id), ax = gp.axes || [];
+    const b = (i) => i != null && bdown(gp, i);
+    // axes: note when each has been seen at rest; a hat is spotted by its neutral value
+    for (let a = 0; a < ax.length; a++) {
+      const v = ax[a] || 0;
+      if (!std && (v > 1.05 || v < -1.05)) st.hat[a] = true;
+      if (st.hat[a] ? (v > 1.05 || v < -1.05) : Math.abs(v) < (a < 2 ? 0.2 : 0.05)) st.rest[a] = true;
+    }
+    const dir = {};
+    const on = (d) => { dir[d] = true; };
+    // left stick / axes 0-1, with a radial deadzone
+    const x0 = ax[0] || 0, y0 = ax[1] || 0, dead = Math.hypot(x0, y0) < 0.25;
+    if (st.rest[0]) { const s = dead ? axisSign(st, 0, 0) : axisSign(st, 0, x0); if (s < 0) on('left'); if (s > 0) on('right'); }
+    if (st.rest[1]) { const s = dead ? axisSign(st, 1, 0) : axisSign(st, 1, y0); if (s < 0) on('up'); if (s > 0) on('down'); }
+    if (std) {
+      if (b(12)) on('up'); if (b(13)) on('down'); if (b(14)) on('left'); if (b(15)) on('right');
+    } else {
+      // fallback (D48): a hat axis, or extra digital axes in pairs (even = across, odd = up/down), or buttons 12-15
+      for (let a = 2; a < ax.length; a++) {
+        if (!st.rest[a]) continue;
+        if (st.hat[a]) { const h = hatDir(ax[a]); if (h) h.forEach(on); continue; }
+        if (a < 4) continue; // axes 2-3 are usually a right stick, not a d-pad
+        const s = axisSign(st, a, ax[a] || 0);
+        if (s) on(a % 2 ? (s < 0 ? 'up' : 'down') : (s < 0 ? 'left' : 'right'));
+      }
+      if (gp.buttons.length > 15) { if (b(12)) on('up'); if (b(13)) on('down'); if (b(14)) on('left'); if (b(15)) on('right'); }
+    }
+    if (B && B.dir) {
+      for (const d of DIRS) {
+        const k = B.dir[d];
+        if (!k) continue;
+        if (k.b != null && b(k.b)) on(d);
+        if (k.a != null && st.rest[k.a] && Math.sign(ax[k.a] || 0) === k.s && Math.abs(ax[k.a] || 0) > 0.5) on(d);
+      }
+    }
+    Object.assign(p, dir);
+    if (B) {
+      p.jump = b(B.jump); p.attack = b(B.attack); p.special = b(B.special); p.start = b(B.start);
+      p.confirm = p.jump || p.start; p.back = p.attack;
+      const used = [B.jump, B.attack, B.special, B.start];
+      p.mute = !used.includes(8) && b(8);
+    } else {
+      p.jump = b(0); p.attack = b(1) || b(2); p.special = b(3) || b(4) || b(5); p.start = b(9); p.mute = b(8);
+      p.confirm = b(0) || b(2) || b(9); p.back = b(1);
     }
     return p;
   }
+
+  function pollPad() {
+    const out = {}, pads = listPads();
+    for (const gp of pads) {
+      const st = padState(gp);
+      let edge = false, held = false;
+      for (let i = 0; i < gp.buttons.length; i++) {
+        const d = bdown(gp, i);
+        if (d && !st.prevB[i]) edge = true;
+        if (d) held = true;
+        st.holdB[i] = d ? (st.holdB[i] || 0) + 1 : 0;
+      }
+      // a button already down when the pad was first seen counts once it is let go: browsers often
+      // reveal a pad on the very press that wakes it, while a jammed button never lets go
+      if (!st.counted && st.prevB.some((d, i) => d && !bdown(gp, i))) { st.counted = true; I.last = 'pad'; I.lastPadId = gp.id; }
+      if (edge && !st.counted) st.counted = true;
+      if (I.capture) { captureStep(gp, st); st.prevB = gp.buttons.map((x, i) => bdown(gp, i)); continue; }
+      st.prevB = gp.buttons.map((x, i) => bdown(gp, i));
+      if (!st.counted) continue;
+      const p = readPad(gp, st);
+      for (const a of ACTIONS) if (p[a]) out[a] = true;
+      if (edge || DIRS.some((d) => p[d] && !I._padPrev[d])) { I.last = 'pad'; I.lastPadId = gp.id; }
+      if (held) I.lastPadId = I.lastPadId || gp.id;
+    }
+    return out;
+  }
+  I.countedPads = () => listPads().filter((gp) => PADS[gp.index] && PADS[gp.index].counted);
+
+  // PAD SETUP capture (D48): while it runs, pads drive nothing; each new button or
+  // axis move is handed to the setup screen
+  function captureStep(gp, st) {
+    const C = I.capture, ax = gp.axes || [];
+    if (C.id && C.id !== gp.id) return;
+    for (let i = 0; i < gp.buttons.length; i++) {
+      if (st.holdB[i] >= 120) { C.cb({ kind: 'hold', id: gp.id }); st.holdB[i] = -9999; return; }
+      if (bdown(gp, i) && !st.prevB[i]) { C.cb({ kind: 'button', i, id: gp.id }); return; }
+    }
+    st.cap = st.cap || [];
+    for (let a = 0; a < ax.length; a++) {
+      const v = ax[a] || 0;
+      if (v > 1.05 || v < -1.05) { st.hat[a] = true; st.rest[a] = true; st.cap[a] = 0; continue; }
+      if (Math.abs(v) < 0.2) { st.rest[a] = true; st.cap[a] = 0; continue; }
+      if (st.rest[a] && Math.abs(v) > 0.5 && !st.cap[a]) { st.cap[a] = 1; C.cb({ kind: 'axis', a, s: Math.sign(v), hat: !!st.hat[a], v, id: gp.id }); return; }
+    }
+  }
+
+  window.addEventListener('gamepadconnected', () => I.toast('CONTROLLER READY'));
+  window.addEventListener('gamepaddisconnected', (e) => {
+    const idx = e.gamepad ? e.gamepad.index : -1, was = PADS[idx] && PADS[idx].counted;
+    if (I.capture && was && I.capture.id === PADS[idx].id) I.capture.id = null; // set-up pad gone: any pad may carry on
+    delete PADS[idx];
+    I.toast('CONTROLLER UNPLUGGED');
+    // nothing left in hand mid-fight: pause, by the same rules as losing focus (D52)
+    if (was && !I.countedPads().some((gp) => gp.index !== idx) && Y.autoPause) Y.autoPause();
+  });
+
+  // prompt wording follows the last input (D53)
+  const NAMES = {
+    key: { confirm: 'ENTER', start: 'ENTER', back: 'ESC', attack: 'J', jump: 'K', special: 'L', mute: 'M' },
+    pad: { confirm: 'A', start: 'START', back: 'B', attack: 'B', jump: 'A', special: 'Y', mute: 'SELECT' },
+    touch: { confirm: 'HIT', start: 'START', back: 'JUMP', attack: 'HIT', jump: 'JUMP', special: 'SP', mute: 'SOUND' },
+  };
+  Y.btnName = function (a) {
+    if (I.last === 'pad') {
+      const B = I.lastPadId && I.binding(I.lastPadId);
+      const m = { jump: 'jump', attack: 'attack', special: 'special', start: 'start', confirm: 'jump', back: 'attack' }[a];
+      if (B && m && B[m] != null) return 'BUTTON ' + (B[m] + 1);
+    }
+    return (NAMES[I.last] || NAMES.key)[a] || a.toUpperCase();
+  };
+  Y.prompt = function (kind) {
+    const tap = I.last === 'touch', st = tap ? 'TAP START' : 'PRESS ' + Y.btnName('start');
+    if (kind === 'skip') return tap ? 'TAP TO SKIP' : 'PRESS ' + Y.btnName('confirm') + ' TO SKIP';
+    if (kind === 'warp') return st + ' TO WARP';
+    if (kind === 'jagoff') return st + ', JAGOFF!';
+    return st;
+  };
 
   // ---------------------------------------------------------------- touch (D31)
   // Every finger is tracked by its touch identifier. A finger that lands in the
@@ -112,6 +264,9 @@
   function syncTouch() {
     const now = {};
     for (const f of fingers.values()) for (const a of f.acts) now[a] = true;
+    // HIT chooses; JUMP and BACK (jump + attack) go back in menus
+    if (now.attack && !now.jump) now.confirm = true;
+    if (now.jump) now.back = true;
     for (const a of ACTIONS) {
       if (now[a] && !I._touch[a]) I._latch[a] = true;
       I._touch[a] = !!now[a];
@@ -160,6 +315,7 @@
     root.addEventListener('touchstart', (e) => {
       e.preventDefault();
       if (Y.Audio) Y.Audio.unlock();
+      I.last = 'touch';
       for (const t of e.changedTouches) {
         const tgt = t.target && t.target.closest ? t.target : null;
         const btn = tgt && tgt.closest('button[data-act]');
@@ -216,6 +372,14 @@
       I._latch[a] = false;
     }
     I._padPrev = pad;
+    // menu repeat (D51): a held direction steps again after 18 frames, then every 6
+    for (const d of DIRS) {
+      const f = I.held[d] ? (I._holdF[d] || 0) + 1 : 0;
+      I._holdF[d] = f;
+      I.rep[d] = f >= 19 && (f - 19) % 6 === 0;
+      I.menu[d] = I.pressed[d] || I.rep[d];
+    }
+    if (I.toastMsg && --I.toastMsg.t <= 0) I.toastMsg = null;
   };
 
   Y.Input = I;

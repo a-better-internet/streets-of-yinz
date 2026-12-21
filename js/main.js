@@ -84,11 +84,17 @@
     const t = e.target;
     if (t !== canvas && !(t.closest && t.closest('.padzone'))) return;
     window.focus();
+    // on the title, a click or tap on a menu row picks that row (TS3)
+    if (game.state === 'title' && t === canvas) {
+      const r = canvas.getBoundingClientRect(), gy = (e.clientY - r.top) * Y.H / r.height;
+      const row = game.titleRowAt ? game.titleRowAt(gy) : -1;
+      if (row >= 0) game.menuI = row; // elsewhere on the screen starts the highlighted row, as before
+    }
     if (['title', 'story', 'continue', 'gameover', 'clear', 'ending'].includes(game.state)) Y.Input._latch.start = true;
   });
 
   const STEP = 1000 / 60;
-  let acc = 0, last = performance.now();
+  let acc = 0, last = performance.now(), padMode = false;
   function frame(now) {
     acc += Math.min(250, now - last);
     last = now;
@@ -100,6 +106,9 @@
     }
     if (steps === 5) acc = 0;
     syncSound();
+    // a pad in hand on a touch device hides the on-screen buttons until the next touch (D53)
+    const pm = Y.Input.last === 'pad';
+    if (pm !== padMode) { padMode = pm; document.body.classList.toggle('padmode', pm); }
     game.render(ctx);
     requestAnimationFrame(frame);
   }

@@ -4,7 +4,7 @@ The living spec. Read it before work; update it after. Each decision records its
 feature has acceptance criteria that the `reviewer` agent checks against.
 
 Status: rounds 1-9 are built. The spec was written after the fact from rounds 1-7; the user
-approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was approved and built. Round 10 (D29-D43) is specified and approved; the upright-hills redesign (D39-D44) is built on all five hill stages. Round 10 is built and reviewed. Round 11 (D45-D55: night title screen, USB controllers with PAD SETUP) is specified, awaiting approval.
+approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was approved and built. Round 10 (D29-D43) is specified and approved; the upright-hills redesign (D39-D44) is built on all five hill stages. Round 10 is built and reviewed. Round 11 (D45-D56: night title screen, USB controllers with PAD SETUP) is approved and built.
 
 ## Goals
 
@@ -75,15 +75,16 @@ approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was appr
 | D44 | Hill details as built: Sharpsburg's expressway deck is level, drawn from a slab in `anim` with its underside at world y 100, and never higher on screen than y 48, so it stays below the HUD; its piers lengthen down to the road. Millvale's houses stand on stepped stone retaining walls (`Y.HOUSES.mill` option `drop`), and its far layer uses `parY` 0.06. At Construction Junction the raised back floor is a concrete dock deck from x 3654, the hanging signs stay at ceiling height and the truss sits at y 31-50. Frick Park's dry-laid walls step with the grade in 30 px lengths and its WPA steps each stand on their own ground. Neon, steam and pigeons on hill stages are drawn by the theme's `anim` | Recorded from the Round 10 hill conversions; the deck rule is the only way to keep it level and on screen across Sharpsburg's 90 px drop without changing the camera |
 | D45 | **Title screen** (genre conventions only, nothing copied from the reference): stage 1 Dahntahn fills the screen, panning slowly, under a deep indigo winter-night grade; lit windows, neon and lamps are redrawn as glows above the grade so the city sparkles; snow keeps falling. **No characters.** The stacked logo fills the top; START GAME / WARP stay visible under it (D15 unchanged); HI and a one-line prompt ("PRESS START" / "PRESS ENTER" / "TAP START", by last input) at the bottom. No controls line, no copyright, company or license lines | User's request and picks: a level behind, no characters, Dahntahn at night, menu always visible. Content rules allow only the shared conventions (big stacked logo over a night city), so the palette and lettering are our own |
 | D46 | **Logo**: "STREETS OF" in gold letters on a black steel girder bar (rivets, flanges); "YINZ" as the hero word, about 64 px tall, upright block letters drawn with whole-pixel rects: gold face shaded in bands (pale gold to deep amber), a 1-px light bevel on top/left, a thick black outline and a hard black drop shadow. A light glint sweeps across YINZ every few seconds. Tagline "A PITTSBURGH BEAT 'EM UP" under it. No flame, brush, slant, overlap or chrome-blue gradient | User's pick (gold steel block). Black and gold is the city's look; steel and rivets nod to the bridges and mills |
-| D47 | **Pads are read safely and all at once**: `getGamepads()` is wrapped in try/catch (the game may run in an iframe that blocks the API). Every connected pad counts, merged into the one player, but a pad only counts after it has sent a button press, and each axis is ignored until it has been seen near rest (so a stuck axis or phantom device can't hold a direction) | One phantom device must not block the real pad, and no device may jam the controls; a blocked API must never crash the game |
-| D48 | **Layouts**: `mapping: 'standard'` pads use the W3C layout as today. Other pads (most retro USB SNES/Genesis pads) use a fallback: d-pad from axes 0/1 (-1/0/1), or from a hat axis (an axis resting outside -1..1, decoded to 8 directions by value), or buttons 12-15; buttons 0-3 face, 4/5 shoulders, 8 select, 9 start. On top of either, a **PAD SETUP** screen (title and pause menus) asks the player to press JUMP, ATTACK, SPECIAL, START in turn (d-pad optional: press UP, then RIGHT); the result is saved in localStorage per pad id and used from then on. Holding START for 2 s in setup, or choosing RESET, goes back to the default | User's pad is a retro USB pad; their button numbers vary by maker and browser, so a guessed layout alone can't be trusted. A press-to-assign screen makes any pad work |
+| D47 | **Pads are read safely and all at once**: `getGamepads()` is wrapped in try/catch (the game may run in an iframe that blocks the API). Every connected pad counts, merged into the one player, but a pad only counts after it has sent a button press (a button already down when the pad is first seen counts once it is released, since browsers often reveal a pad on that very press; a jammed button never counts it), and each axis is ignored until it has been seen near rest (so a stuck axis or phantom device can't hold a direction) | One phantom device must not block the real pad, and no device may jam the controls; a blocked API must never crash the game |
+| D48 | **Layouts**: `mapping: 'standard'` pads use the W3C layout as today. Other pads (most retro USB SNES/Genesis pads) use a fallback: d-pad from axes 0/1 (-1/0/1), or from a hat axis (an axis resting outside -1..1, decoded to 8 directions by value), or buttons 12-15; buttons 0-3 face, 4/5 shoulders, 8 select, 9 start. On top of either, a **PAD SETUP** screen (title and pause menus) asks the player to press JUMP, ATTACK, SPECIAL, START in turn, then UP, DOWN, LEFT, RIGHT (waiting 4 s at a direction keeps the automatic d-pad; a hat press covers all four; 15 s with no press leaves setup unsaved); the result is saved in localStorage per pad id and used from then on. Holding START for 2 s in setup, or choosing RESET, goes back to the default | User's pad is a retro USB pad; their button numbers vary by maker and browser, so a guessed layout alone can't be trusted. A press-to-assign screen makes any pad work |
 | D49 | **Stick**: radial deadzone 0.25; a direction turns on at 0.5 and off below 0.35 (hysteresis) | No drift and no flutter registering as repeated menu presses |
 | D50 | **Menu confirm/back** are their own actions, `confirm` and `back`, read by every menu. Keyboard: confirm = Enter/attack keys as today, back = Esc on warp/setup, X/K stay "back" in WARP as today. Pad: confirm = the JUMP button (bottom face) or START or ATTACK; back = the right face button in WARP and PAD SETUP, and resumes from the pause menu. In play the mapping is unchanged | Pad players press A first to confirm; today it does nothing on the title or pause. Separate actions keep keyboard menus exactly as they are |
 | D51 | **Menu repeat**: holding a direction in a menu repeats after 18 frames, then every 6; the WARP stage list stops at its ends when held (a fresh press still wraps) | Stepping through 15 stages one press at a time is tedious |
 | D52 | **Connect/disconnect toast** ("CONTROLLER READY" / "CONTROLLER UNPLUGGED", ~2 s, bottom centre above the HI line so it never covers the logo or HUD). Unplugging during play, with no other counted pad left, pauses through the existing autoPause (PS1 rules: not in cutscenes or door fades) | Feedback that the pad was seen; Stosh is never left defenceless (as D32) |
-| D53 | **Prompts follow the last input**: `Y.Input.last` is 'key' (default), 'pad' or 'touch', set only by a real press (a mouse click doesn't count as touch; a stick or axis only counts past the on-threshold). One shared prompt helper words every prompt (title, story skip, pause help and controls list, WARP, continue, game over, clear, ending, cutscene skip). Pad names are positions with letters: "A (BOTTOM)", "B (RIGHT)", "START", "SELECT", or the player's PAD SETUP names. When a pad is last used on a touch device, the on-screen buttons hide until the next touch | Players see the buttons they hold; retro pads label faces differently, so positions are clearer than letters alone |
+| D53 | **Prompts follow the last input**: `Y.Input.last` is 'key' (default), 'pad' or 'touch', set only by a real press (a mouse click doesn't count as touch; a stick or axis only counts past the on-threshold). One shared prompt helper words every prompt (title, story skip, pause help and controls list, WARP, continue, game over, clear, ending, cutscene skip). Pad names are letters in prompts, with positions in the pause controls list: "A (BOTTOM)", "B (RIGHT)", "START", "SELECT", or the player's PAD SETUP names. When a pad is last used on a touch device, the on-screen buttons hide until the next touch | Players see the buttons they hold; retro pads label faces differently, so positions are clearer than letters alone |
 | D54 | **Build**: one builder owns `js/input.js`, `js/game.js`, `js/main.js`, `css/style.css`, README.md, SPEC.md, `tools/speccheck.js` and a new `tools/padprobe.js` (Playwright with a stubbed `navigator.getGamepads` and synthetic connect events). The title logo is drawn in `js/game.js` (or a new `js/title.js` loaded before game.js) | All shared files; too small to split |
 | D55 | **No rumble, no remapping for keyboard, single player only** | Not asked for; many USB pads have no rumble |
+| D56 | **Round 11 review fixes**: CONTINUE? takes Start at once but confirm (attack, pad A) only after half a second, so mashing while falling can't spend a continue; GOD MODE toggles on fresh presses only; on retro pads only a hat, or axes 4 and up, act as an extra d-pad (axes 2-3 are usually a right stick); a click or tap on a title row picks it; the high score read is guarded like every other storage use; if the pad being set up is unplugged, any pad may finish the setup | Found by the reviewer; each makes a pad or touch player's first try do the expected thing |
 
 ## Story and stage order
 
@@ -253,7 +254,8 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
   returns to play, which would cut them short.
 - PS2. The pause menu's SOUND item works with keyboard, gamepad and touch; gamepad Select toggles
   sound; the setting survives a reload. On the SOUND row, attack and left/right toggle it, while
-  Esc, P and Enter (start) resume, so leaving the menu never flips the setting by accident.
+  Esc, P and Enter (start) resume, so leaving the menu never flips the setting by accident. P and
+  touch START resume from any row (Round 11 review); Enter still chooses the highlighted row.
 - DF1. (speccheck) From stage 2 on, `difficulty.dmg` and `difficulty.hp` are at least the previous
   stage's, and one of them is higher.
 - LW1. In a stage 10 bot run, never more than 6 dropped weapons are on the floor at once, and stage-
@@ -271,9 +273,10 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 - TS2. (padprobe) On a title frame with the camera and frame pinned: the logo area (y 4-120) has gold
   and black outline pixels; the lower half shows the level (many distinct colours, lit-window
   highlights), not a flat overlay; the grade leaves the sky darker than before (baseline compare).
-- TS3. START GAME and WARP are visible at once and work with keyboard, pad and touch; WARP still
+- TS3. (padprobe) START GAME and WARP are visible at once and work with keyboard, pad, touch and a
+  click on a row; touch HIT chooses, JUMP and BACK go back, touch START resumes from pause; WARP still
   reaches every stage, area and boss (A4). The bottom prompt's wording follows the last input.
-- TS4. Title frame time (update + draw) averages under 8 ms in headless Chromium (A7).
+- TS4. (padprobe) Title frame time (update + draw) averages under 8 ms in headless Chromium (A7).
 - TS5. The reviewer is shown the reference screenshot's description and the before/after title: no
   flame, brush, slanted or overlapping hero word, no chrome-blue first line, no copyright lines.
 
@@ -287,7 +290,8 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 - GP3. (padprobe) `mapping: ''` pads: d-pad on axes 0/1 (-1/0/1) moves in 8 directions; a hat axis
   (Chrome/Windows values: -1 up, -0.714 up-right, -0.429 right, -0.143 down-right, 0.143 down, 0.429
   down-left, 0.714 left, 1 up-left, 1.286 neutral) moves in 8 directions and rests at neutral, also
-  when the d-pad is held on the first poll; buttons 12-15 move.
+  when the d-pad is held on the first poll: nothing moves until it is released once (its neutral
+  value marks the hat), then all 8 work; buttons 12-15 move.
 - GP4. (padprobe) A stick held at 0.2 moves nothing; pushed to 0.6 then eased to 0.45 it stays held;
   a push shorter than 18 frames makes exactly one menu step.
 - GP5. (padprobe) On the title and pause menus, the bottom face button and Start confirm; B resumes
@@ -343,3 +347,10 @@ escaping (D13); TO BE CONTINUED (D22); Cathedral rooms (D24) and custodian boss 
   key `greg` and replaced Growler Greg in stages 7-9 (renamed `gradgreg`; speccheck now rejects
   duplicate keys); the ending can't be skipped before TO BE CONTINUED shows; the stage 13 escape is
   tested too; J4 scoped to Jerry's Records.
+- Round 10: Highland Park and Construction Junction art passes; phone controls, pause SOUND item,
+  difficulty, weapon litter, continues that keep the score; sign lettering rebuilt (D37, D38);
+  hills redrawn upright on all five slope stages (D39-D44), with `tools/slopecheck.js`.
+- Round 11: new title screen (Dahntahn at night, gold girder-and-block logo, no characters, menu
+  kept); USB controllers: all pads read safely, retro-pad fallback and hat d-pads, PAD SETUP, A to
+  confirm and B to go back, menu repeat, plug/unplug toast and pause, prompts that follow the last
+  input; `tools/padprobe.js`.

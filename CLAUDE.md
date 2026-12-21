@@ -90,7 +90,7 @@ user before going parallel**.
 
 - Everything hangs off the global `Y`. Each file is an IIFE that adds to it. Script order in
   `index.html` matters: core, input, audio, figure, data, background kit, houses, backgrounds,
-  entities, stages, game, main.
+  entities, stages, title, game, main.
 - **Stages** are data (`Y.STAGEn` in `js/stageN.js`), listed in `STAGES()` in `js/game.js`. Fields:
   name, short, subtitle, theme, len, music, difficulty, story lines, sections (`at`, waves), props,
   items, boss id and dialogue, clearLine (sets up the next stage's story), optional `areas`/doors
@@ -128,6 +128,9 @@ Run from the repo root. Stage numbers in URLs are 1-based; tool arguments are 0-
   clears, and prints `errors: 0` with no `PAGEERR`.
 - `node tools/slopecheck.js 5,7`: hill stages keep feet on the ground, whole-pixel camera, no holes,
   no skewed draws. Must report 0 failed.
+- `node tools/padprobe.js [outDir]`: fake gamepads (standard, retro, hat, phantom, unplugged, blocked
+  API), PAD SETUP, menu confirm/back/repeat with pad and keyboard, and the title's pixels. Must
+  report 0 failed. Real pads still need the user.
 - `ST=12,13 node tools/bossprobe.js`: cycles each boss through its moves; every move in the boss's
   `moves` list should show up, with 0 errors.
 - `node tools/survey.js 12 0,480,960 /tmp/s13-`: clean background screenshots (no HUD or fighters)

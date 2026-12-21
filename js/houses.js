@@ -231,7 +231,33 @@
     steps(g, sx, wallTop + 3, 15, 7, '#b0b0aa');
     g.strokeStyle = '#a8acb0'; g.lineWidth = 1; g.beginPath(); g.moveTo(sx + 17, wallTop - 8); g.lineTo(sx + 17, BASE_Y); g.moveTo(sx + 17, wallTop - 4); g.lineTo(sx + 21, BASE_Y - 4); g.stroke();
     R(g, '#a8acb0', sx + 21, BASE_Y - 6, 1, 7);
+    if (o.drop) millFoot(g, x, w, sx, o.drop);
     grime(g, x, eave, w, BASE_Y - eave, 0.1);
+  }
+  // On a hill (D40, SL10) the house stands at its uphill edge; drop(xx) says how far the ground falls below
+  // BASE_Y at column xx. Below the old wall a lower tier of the retaining wall steps out under a coping
+  // ledge and runs down to the sidewalk, and the stoop steps carry on down it with their pipe rail.
+  // Its own seeded random, so the layout's rnd() order is unchanged.
+  function millFoot(g, x, w, sx, drop) {
+    const x0 = x - 4, x1 = x + w + 4; let mx = 0;
+    for (let xx = x0; xx < x1; xx++) mx = Math.max(mx, drop(xx));
+    if (mx < 1) return;
+    g.save(); g.beginPath(); // only down to the ground, column run by column run
+    for (let xx = x0; xx < x1;) { const d = drop(xx); let x2 = xx + 1; while (x2 < x1 && drop(x2) === d) x2++; if (d > 0) g.rect(xx, BASE_Y, x2 - xx, d); xx = x2; }
+    g.clip();
+    const r2 = Y.rng(9000 + (x | 0)), col = '#6a645a';
+    Y.BGU.stoneTex(g, r2, x0, BASE_Y, x1 - x0, mx, col);
+    for (let k = 0; k < 3; k++) { g.globalAlpha = 0.3; R(g, '#3a5a2a', x0 + r2() * (x1 - x0), BASE_Y + 2, 2, 4 + r2() * mx * 0.6); g.globalAlpha = 1; } // moss
+    R(g, '#4e4a44', x0, BASE_Y, 2, mx); R(g, '#4e4a44', x1 - 2, BASE_Y, 2, mx); // the tier's dressed corners
+    R(g, '#8a867c', x0, BASE_Y, x1 - x0, 2); R(g, '#4a4640', x0, BASE_Y + 2, x1 - x0, 1); // coping where the wall steps out
+    // the stoop: more steps straight on down to the sidewalk, the rail post going with them
+    const dd = drop(sx + 7);
+    if (dd > 1) {
+      const n = Math.max(1, Math.round(dd / 4)), h = dd / n;
+      for (let k = 0; k < n; k++) { const yy = BASE_Y + 2 + k * h, ww = 15 + 8.4 + k * 1.2; R(g, Y.shade('#b0b0aa', 0.82), sx + 7.5 - ww / 2, yy, ww, h); R(g, Y.lighten('#b0b0aa', 0.1), sx + 7.5 - ww / 2, yy, ww, 1); }
+      R(g, '#a8acb0', sx + 21, BASE_Y, 1, dd); R(g, '#a8acb0', sx + 17, BASE_Y, 1, dd);
+    }
+    g.restore();
   }
   // public "city steps" climbing the hill between houses, with pipe railings and a street sign
   function cityStep(g, rnd, x, w, name) {

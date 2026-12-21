@@ -5,7 +5,9 @@
 // into the meadow and the Hermit's camp.
 (function (Y) {
   const W = Y.W, H = Y.H, LEN = 5400;
-  const { R, poly, glow, stoneTex, makeGrade, BASE_Y } = Y.BGU;
+  const { R, poly, glow, stoneTex, makeGrade, BASE_Y, hillCanvas, hillBase, hillLift, hillBand, stonePlinth, SLOPE_EXT } = Y.BGU;
+  // back layers carry a foot of hillside below the frame: in the hollow (camY up to 120) they rise by camY * par / 2 (D41)
+  const FOOT = 40;
   const PAR = { far: 0.22, mid: 0.5 };
   const S = { woods: 560, down: 1500, creek: 2120, up: 3260, clearing: 3900, camp: 4560 };
   // foliage palettes: [shadow, mid, lit, sun-catch]
@@ -28,19 +30,19 @@
     return c;
   }
   function buildFar() { // hazy far woods across the hollow, the ridge falling away
-    const w = Math.ceil(W + LEN * PAR.far) + 4, c = Y.mkCanvas(w, H), g = c.getContext('2d'), rnd = Y.rng(1001);
+    const w = Math.ceil(W + LEN * PAR.far) + 4, c = Y.mkCanvas(w, H + FOOT), g = c.getContext('2d'), rnd = Y.rng(1001);
     const hy = (x) => 118 + Math.sin(x * 0.009) * 12 + Math.sin(x * 0.031) * 4;
     for (let x = 0; x < w; x += 5 + rnd() * 9) { const tw = 1 + rnd() * 3; R(g, rnd() < 0.5 ? '#b0a880' : '#bcb48c', x, 16 + rnd() * 30, tw, 170); }
     for (let x = -10; x < w + 10; x += 9) foliage(g, rnd, x + rnd() * 6, 8 + rnd() * 50, 7 + rnd() * 9, FARP);
-    g.fillStyle = '#98a06e'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= w; x += 4) g.lineTo(x, hy(x)); g.lineTo(w, H); g.fill();
+    g.fillStyle = '#98a06e'; g.beginPath(); g.moveTo(0, H + FOOT); for (let x = 0; x <= w; x += 4) g.lineTo(x, hy(x)); g.lineTo(w, H + FOOT); g.fill();
     for (let x = 0; x < w; x += 6) foliage(g, rnd, x, hy(x) + 2, 4 + rnd() * 5, ['#8a9462', '#949c6a', '#a4aa76', '#c0c08a']);
     // sunlit glades on the far slope
     for (let i = 0; i < w / 160; i++) { const x = rnd() * w; g.fillStyle = 'rgba(255,240,180,0.25)'; g.beginPath(); g.ellipse(x, hy(x) + 14, 30 + rnd() * 30, 6, 0, 0, 7); g.fill(); }
-    g.fillStyle = 'rgba(248,232,176,0.38)'; g.fillRect(0, 0, w, H);
+    g.fillStyle = 'rgba(248,232,176,0.38)'; g.fillRect(0, 0, w, H + FOOT);
     return c;
   }
   function buildMid() { // nearer trunks, crowns and the hillside
-    const w = Math.ceil(W + LEN * PAR.mid) + 4, c = Y.mkCanvas(w, H), g = c.getContext('2d'), rnd = Y.rng(1011);
+    const w = Math.ceil(W + LEN * PAR.mid) + 4, c = Y.mkCanvas(w, H + FOOT), g = c.getContext('2d'), rnd = Y.rng(1011);
     const hy = (x) => 138 + Math.sin(x * 0.008) * 10 + Math.sin(x * 0.027) * 5;
     for (let x = 10; x < w; x += 22 + rnd() * 36) {
       const tw = 3 + rnd() * 6, lean = (rnd() - 0.5) * 8, col = ['#6a6448', '#7a7458', '#8a8670', '#5e5840'][Math.floor(rnd() * 4)];
@@ -50,10 +52,10 @@
     }
     for (let x = -10; x < w + 10; x += 12) foliage(g, rnd, x + rnd() * 8, rnd() * 46, 9 + rnd() * 12, HAZEP);
     // hillside with its own understory, a stone wall following an old path
-    g.fillStyle = '#5c6a3a'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= w; x += 4) g.lineTo(x, hy(x)); g.lineTo(w, H); g.fill();
+    g.fillStyle = '#5c6a3a'; g.beginPath(); g.moveTo(0, H + FOOT); for (let x = 0; x <= w; x += 4) g.lineTo(x, hy(x)); g.lineTo(w, H + FOOT); g.fill();
     for (let x = 0; x < w; x += 7) foliage(g, rnd, x, hy(x) + 1, 4 + rnd() * 6, ['#4a5a30', '#566838', '#6a7c42', '#a0a860']);
     for (let x = 60; x < w; x += 500 + rnd() * 300) { const len = 80 + rnd() * 120; for (let k = 0; k < len; k += 4) { const yy = hy(x + k) + 10; R(g, rnd() < 0.5 ? '#8a8672' : '#7a7664', x + k, yy, 4, 3); R(g, '#5a5648', x + k, yy + 3, 4, 1); } }
-    g.fillStyle = 'rgba(240,216,150,0.2)'; g.fillRect(0, 0, w, H);
+    g.fillStyle = 'rgba(240,216,150,0.2)'; g.fillRect(0, 0, w, H + FOOT);
     return c;
   }
 
@@ -105,15 +107,16 @@
       }
     }
   }
-  function canopy(g, rnd, x0, x1) {
+  // on(x, fn): draws fn at the hill height of x, so each crown hangs over its own stretch of hillside
+  function canopy(g, rnd, x0, x1, on) {
     const pals = [OAKP, BEECHP, TULIPP];
     for (let x = x0; x < x1; x += 10 + rnd() * 8) {
       const p = pals[Math.floor(((x - x0) / 260) % 3)];
-      foliage(g, rnd, x, 4 + rnd() * 30, 12 + rnd() * 16, p);
+      on(x, () => foliage(g, rnd, x, 4 + rnd() * 30, 12 + rnd() * 16, p));
     }
-    for (let x = x0; x < x1; x += 22 + rnd() * 30) foliage(g, rnd, x, 34 + rnd() * 18, 8 + rnd() * 10, pals[Math.floor(rnd() * 3)]); // lower boughs
+    for (let x = x0; x < x1; x += 22 + rnd() * 30) on(x, () => foliage(g, rnd, x, 34 + rnd() * 18, 8 + rnd() * 10, pals[Math.floor(rnd() * 3)])); // lower boughs
     // dangling leaf sprays
-    for (let x = x0; x < x1; x += 14 + rnd() * 26) { let y = 44 + rnd() * 14; const n = 3 + rnd() * 5; for (let k = 0; k < n; k++) { R(g, k % 2 ? '#3e6a26' : '#5a8e34', x + Math.sin(k) * 1.5, y, 2, 2); y += 2; } }
+    for (let x = x0; x < x1; x += 14 + rnd() * 26) on(x, () => { let y = 44 + rnd() * 14; const n = 3 + rnd() * 5; for (let k = 0; k < n; k++) { R(g, k % 2 ? '#3e6a26' : '#5a8e34', x + Math.sin(k) * 1.5, y, 2, 2); y += 2; } });
   }
 
   // ---------------------------------------------------------------- near: understory
@@ -133,18 +136,19 @@
     for (let i = 0; i < w / 3; i++) { const lx = x + rnd() * w, ly = y - 4 - rnd() * 30 * Math.sin(((lx - x) / w) * Math.PI); g.fillStyle = rnd() < 0.5 ? '#1e4a22' : '#2e6a2e'; g.beginPath(); g.ellipse(lx, ly, 4, 1.6, rnd() * 3, 0, 7); g.fill(); }
     if (bloom) for (let i = 0; i < w / 12; i++) { const fx = x + 6 + rnd() * (w - 12), fy = y - 10 - rnd() * 24 * Math.sin(((fx - x) / w) * Math.PI); for (let k = 0; k < 6; k++) R(g, k % 2 ? bloom[0] : bloom[1], fx + Math.cos(k * 1.1) * 2.5, fy + Math.sin(k * 1.1) * 2, 2, 2); }
   }
-  function understory(g, rnd, x0, x1, kind) {
+  function understory(g, rnd, x0, x1, kind, on) { // every shrub, stem and fern stands at the hill height of its own x
     // a continuous band of low shrubs, darker as it sinks to the ground
-    for (let x = x0; x < x1; x += 9 + rnd() * 8) foliage(g, rnd, x, BASE_Y - 8 - rnd() * 8, 7 + rnd() * 9, kind === 'meadow' ? ['#3a5424', '#4e6a2c', '#6a8a38', '#b0b450'] : SHRUBP, 0.7);
+    for (let x = x0; x < x1; x += 9 + rnd() * 8) on(x, () => foliage(g, rnd, x, BASE_Y - 8 - rnd() * 8, 7 + rnd() * 9, kind === 'meadow' ? ['#3a5424', '#4e6a2c', '#6a8a38', '#b0b450'] : SHRUBP, 0.7));
     // spicebush and sapling stems with sprays of leaves
-    for (let x = x0; x < x1; x += 30 + rnd() * 50) {
+    for (let x = x0; x < x1; x += 30 + rnd() * 50) on(x, () => {
       const h = 26 + rnd() * 30; R(g, '#4a3e2c', x, BASE_Y - h, 1, h);
       for (let k = 0; k < 5; k++) foliage(g, rnd, x + (rnd() - 0.5) * 14, BASE_Y - h + k * 5, 3 + rnd() * 3, TULIPP);
-    }
-    for (let x = x0; x < x1; x += 4 + rnd() * 6) { const h = 3 + rnd() * 6; R(g, rnd() < 0.5 ? '#2a4a1e' : '#3a5e26', x, BASE_Y - h, 2, h); }
-    if (kind === 'hollow') { for (let k = 0; k < (x1 - x0) / 18; k++) fern(g, x0 + rnd() * (x1 - x0), BASE_Y + 1, 10 + rnd() * 12, rnd() < 0.5 ? '#3a7a2a' : '#4e8e34'); for (let k = 0; k < (x1 - x0) / 40; k++) mayapple(g, x0 + rnd() * (x1 - x0), BASE_Y); }
-    if (kind === 'woods') { for (let k = 0; k < (x1 - x0) / 30; k++) fern(g, x0 + rnd() * (x1 - x0), BASE_Y + 1, 9 + rnd() * 9); for (let k = 0; k < (x1 - x0) / 70; k++) jewelweed(g, rnd, x0 + rnd() * (x1 - x0), BASE_Y); }
-    if (kind === 'meadow') { for (let i = 0; i < (x1 - x0) * 0.8; i++) { const gx = x0 + rnd() * (x1 - x0); R(g, rnd() < 0.3 ? '#c8c060' : rnd() < 0.5 ? '#7a9a3e' : '#5a7a30', gx, BASE_Y - 4 - rnd() * 18, 1, 5 + rnd() * 8); } for (let k = 0; k < (x1 - x0) / 16; k++) goldenrod(g, rnd, x0 + rnd() * (x1 - x0), BASE_Y); }
+    });
+    for (let x = x0; x < x1; x += 4 + rnd() * 6) on(x, () => { const h = 3 + rnd() * 6; R(g, rnd() < 0.5 ? '#2a4a1e' : '#3a5e26', x, BASE_Y - h, 2, h); });
+    const rx = () => x0 + rnd() * (x1 - x0);
+    if (kind === 'hollow') { for (let k = 0; k < (x1 - x0) / 18; k++) { const fx = rx(), fs = 10 + rnd() * 12, fc = rnd() < 0.5 ? '#3a7a2a' : '#4e8e34'; on(fx, () => fern(g, fx, BASE_Y + 1, fs, fc)); } for (let k = 0; k < (x1 - x0) / 40; k++) { const mx = rx(); on(mx, () => mayapple(g, mx, BASE_Y)); } }
+    if (kind === 'woods') { for (let k = 0; k < (x1 - x0) / 30; k++) { const fx = rx(), fs = 9 + rnd() * 9; on(fx, () => fern(g, fx, BASE_Y + 1, fs)); } for (let k = 0; k < (x1 - x0) / 70; k++) { const jx = rx(); on(jx, () => jewelweed(g, rnd, jx, BASE_Y)); } }
+    if (kind === 'meadow') { for (let i = 0; i < (x1 - x0) * 0.8; i++) { const gx = rx(); on(gx, () => R(g, rnd() < 0.3 ? '#c8c060' : rnd() < 0.5 ? '#7a9a3e' : '#5a7a30', gx, BASE_Y - 4 - rnd() * 18, 1, 5 + rnd() * 8)); } for (let k = 0; k < (x1 - x0) / 16; k++) { const gx = rx(); on(gx, () => goldenrod(g, rnd, gx, BASE_Y)); } }
   }
   function boulder(g, rnd, x, y, w, h) {
     g.fillStyle = '#4a463e'; g.beginPath(); g.ellipse(x + w / 2, y, w / 2, h, 0, Math.PI, 0); g.fill();
@@ -168,24 +172,32 @@
     R(g, '#3a2414', x - 1, y - 1, w + 2, 8 + lines.length * 11); R(g, '#8a6038', x, y, w, 6 + lines.length * 11); R(g, '#a07040', x, y, w, 1);
     lines.forEach((t, i) => Y.signText(g, t, x, y + 2 + i * 11, w, 11, { face: face || 'serif', col: '#f0e0b0', lower: true, max: 9 }));
   }
-  function stoneSteps(g, rnd, x, y, n, dx) { // WPA steps climbing the hillside behind
-    const dir = Math.sign(dx), x1 = x + (n - 1) * dx + (dir > 0 ? 26 : 0), xs = dir > 0 ? x - 30 : x + 56, top = y - (n - 1) * 8;
+  // WPA steps climbing the hillside behind. gy(x) is the ground's drop at x relative to the bottom step (0 when
+  // flat); each step stands on its own ground, `rise` px above the one before, and the bank follows the ground
+  function stoneSteps(g, rnd, x, y, n, dx, gy, rise) {
+    gy = gy || (() => 0); rise = rise || 8;
+    const dir = Math.sign(dx), x1 = x + (n - 1) * dx + (dir > 0 ? 26 : 0), xs = dir > 0 ? x - 30 : x + 56, top = y - (n - 1) * rise;
+    const off = (k) => gy(x + k * dx + 13), sy = (k) => y - k * rise + off(k), xe = x1 + dir * 110;
     // the bank they're cut into: earth, roots and ferns, the slope continuing beyond the top step
-    poly(g, '#3e3222', [xs, y + 10, x1 + dir * 4, top - 2, x1 + dir * 70, top + 4, x1 + dir * 110, y + 10]);
-    for (let k = 0; k < n * 14; k++) { const f = rnd(), px = xs + (x1 + dir * 90 - xs) * f, py = y + 6 - (y - top) * Math.min(1, f * 1.3) + rnd() * 30; if (py < y + 8) R(g, ['#4a3a24', '#2e4a1e', '#3a5a26', '#6a4a2a'][Math.floor(rnd() * 4)], px, py, 2, 2); }
-    for (let k = 0; k < n; k++) foliage(g, rnd, x + k * dx + dir * (34 + rnd() * 20), y - k * 8 + 4, 6 + rnd() * 5, SHRUBP, 0.7);
+    const pts = [xs, y + 10 + gy(xs)];
+    for (let k = 0; k < n; k++) pts.push(x + k * dx + (dir > 0 ? 0 : 26), sy(k) - 2);
+    pts.push(x1 + dir * 4, sy(n - 1) - 2, x1 + dir * 70, sy(n - 1) + 4);
+    for (let xx = xe; dir > 0 ? xx > xs : xx < xs; xx -= dir * 8) pts.push(xx, y + 10 + gy(xx));
+    poly(g, '#3e3222', pts);
+    for (let k = 0; k < n * 14; k++) { const f = rnd(), px = xs + (x1 + dir * 90 - xs) * f, py = y + 6 - (y - top) * Math.min(1, f * 1.3) + rnd() * 30 + gy(px); if (py < y + 8 + gy(px)) R(g, ['#4a3a24', '#2e4a1e', '#3a5a26', '#6a4a2a'][Math.floor(rnd() * 4)], px, py, 2, 2); }
+    for (let k = 0; k < n; k++) foliage(g, rnd, x + k * dx + dir * (34 + rnd() * 20), sy(k) + 4, 6 + rnd() * 5, SHRUBP, 0.7);
     for (let k = n - 1; k >= 0; k--) {
-      const sx = x + k * dx, sy = y - k * 8;
-      R(g, '#3e3a30', sx, sy, 26, 9); // riser in shadow
-      stoneTex(g, rnd, sx, sy + 1, 26, 7, '#7a7462');
-      R(g, '#a49c86', sx, sy - 1, 26, 3); R(g, '#c0b8a0', sx + 2, sy - 1, 20, 1); // worn tread
-      if (k % 3 === 1) fern(g, sx + (dir > 0 ? -2 : 28), sy + 8, 9, '#3a7a2a');
+      const sx = x + k * dx, yy = sy(k);
+      R(g, '#3e3a30', sx, yy, 26, rise + 1); // riser in shadow
+      stoneTex(g, rnd, sx, yy + 1, 26, 7, '#7a7462'); if (rise > 8) { R(g, '#5e584a', sx, yy + 8, 26, rise - 8); R(g, '#4a463c', sx + 11, yy + 8, 1, rise - 8); } // a taller riser on the hill keeps the seeded texture
+      R(g, '#a49c86', sx, yy - 1, 26, 3); R(g, '#c0b8a0', sx + 2, yy - 1, 20, 1); // worn tread
+      if (k % 3 === 1) fern(g, sx + (dir > 0 ? -2 : 28), yy + 8, 9, '#3a7a2a');
     }
     // dry-laid cheek walls
-    for (let k = 0; k <= n; k += 2) { const sx = x + k * dx + (dx > 0 ? -6 : 26), sy = y - k * 8; stoneTex(g, rnd, sx, sy - 8, 7, 18, '#6e6858'); }
-    // an iron pipe handrail on posts
-    g.strokeStyle = '#2a2a26'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 24, y - 18); g.lineTo(x + (n - 1) * dx + 24, y - (n - 1) * 8 - 18); g.stroke();
-    for (let k = 0; k < n; k += 3) R(g, '#2a2a26', x + k * dx + 23, y - k * 8 - 18, 1, 18);
+    for (let k = 0; k <= n; k += 2) { const sx = x + k * dx + (dx > 0 ? -6 : 26); stoneTex(g, rnd, sx, y - k * rise + gy(x + k * dx + 13) - 8, 7, 18, '#6e6858'); }
+    // an iron pipe handrail on posts, following the flight
+    g.strokeStyle = '#2a2a26'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 24, sy(0) - 18); for (let k = 1; k < n; k++) g.lineTo(x + k * dx + 24, sy(k) - 18); g.stroke();
+    for (let k = 0; k < n; k += 3) R(g, '#2a2a26', x + k * dx + 23, sy(k) - 18, 1, 18);
   }
   function stoneWall(g, rnd, x, y, w, h) { stoneTex(g, rnd, x, y, w, h, '#7a7464'); R(g, '#5a5648', x, y - 3, w, 4); R(g, '#9a927e', x, y - 3, w, 1); for (let i = 0; i < w / 6; i++) R(g, rnd() < 0.5 ? '#4a7a2e' : '#5e8e34', x + rnd() * w, y - 3 + rnd() * h * 0.6, 3, 2); }
   function bench(g, x) { R(g, '#5a3a20', x, BASE_Y - 14, 40, 3); R(g, '#7a5430', x, BASE_Y - 14, 40, 1); R(g, '#5a3a20', x, BASE_Y - 24, 40, 3); R(g, '#7a5430', x, BASE_Y - 24, 40, 1); R(g, '#2a2a2a', x + 4, BASE_Y - 12, 3, 12); R(g, '#2a2a2a', x + 33, BASE_Y - 12, 3, 12); R(g, '#2a2a2a', x + 4, BASE_Y - 24, 2, 10); R(g, '#2a2a2a', x + 34, BASE_Y - 24, 2, 10); R(g, '#c8a040', x + 16, BASE_Y - 23, 8, 2); }
@@ -360,62 +372,126 @@
     for (let x = 0; x < w; x += 3) if (rnd() < 0.5) R(g, meadow(x) ? '#6a8a3a' : '#4a6a2a', x, BASE_Y + rnd() * 6, 1, 3 + rnd() * 3);
   }
 
-  function buildNear() {
-    const w = LEN + W, c = Y.mkCanvas(w, H), g = c.getContext('2d'), rnd = Y.rng(1099);
-    understory(g, rnd, 0, S.down, 'woods');
-    understory(g, rnd, S.down, S.creek, 'hollow');
-    understory(g, rnd, S.up, S.clearing, 'hollow');
-    understory(g, rnd, S.clearing, w, 'meadow');
-    creek(g, rnd, S.creek - 80, S.up + 60);
-    archBridge(g, rnd, S.creek + 340, 170);
+  // the near layer (D40). On the hill every tree, shrub, sign, boulder and step stands upright at the ground height
+  // of its own x; the trail itself is painted flat on `gb` and laid along the hill column by column at the end.
+  // Frick's hill treatment (SL10): the old stone walls step down the grade in courses, and the WPA stairs climb an
+  // earth bank that deepens as the trail drops away beneath it
+  const WALLP = stonePlinth('#7a7464');
+  const EARTH = (g, x, y, w, h) => { // a cut bank of loam: pebbles, root threads and a mossy lip, all hashed from world x/y
+    R(g, '#3a2e1e', x, y, w, h);
+    for (let xx = x; xx < x + w; xx++) {
+      if (xx % 29 === 3 || xx % 41 === 7) R(g, '#2a2014', xx, y + ((xx * 7) % 9), 1, Math.max(0, h - ((xx * 7) % 9) - 2));
+      for (let yy = y + ((xx * 5) % 7); yy < y + h; yy += 7) { const k = (xx * 73 + yy * 151) % 19; if (k === 0) R(g, '#6a6252', xx, yy, 2, 1); else if (k < 3) R(g, '#4a3a24', xx, yy, 1, 1); }
+      if ((xx * 13) % 5 < 2) R(g, '#3a5a26', xx, y, 1, 2);
+    }
+  };
+  let CREEK_D = 0;
+  function buildNear(hill) {
+    const w = LEN + W, c = hillCanvas(w, hill), g = c.getContext('2d'), rnd = Y.rng(1099);
+    const bc = Y.mkCanvas(w, H + (hill ? SLOPE_EXT : 0)), gb = bc.getContext('2d');
+    const hy = (x) => (hill ? hill.y(Math.round(x)) : 0);
+    const on = (x, fn) => { const d = hy(x); g.save(); g.translate(0, d); fn(d); g.restore(); };
+    const lift = (x0, x1, fn, plinth) => hillLift(g, hill, x0, x1, fn, BASE_Y, plinth || null);
+    const fill = (x0, x1, d, y, plinth) => { // fill from y (flat) down to the ground wherever it falls below d
+      if (!hill) return;
+      for (let x = Math.floor(x0); x < Math.ceil(x1);) { const gy = hill.y(x); let x2 = x + 1; while (x2 < Math.ceil(x1) && hill.y(x2) === gy) x2++; if (gy > d) plinth(g, x, y + d, x2 - x, gy - d); x = x2; }
+    };
+    // a tree is rooted at the path height under its trunk; the root flare's downhill side gets a little earth mound
+    const tree = (x, tw, fn) => { const d = hy(x + tw / 2); on(x + tw / 2, fn); fill(x - 12, x + tw + 12, d, BASE_Y + 3, EARTH); };
+    understory(g, rnd, 0, S.down, 'woods', on);
+    understory(g, rnd, S.down, S.creek, 'hollow', on);
+    understory(g, rnd, S.up, S.clearing, 'hollow', on);
+    understory(g, rnd, S.clearing, w, 'meadow', on);
+    // the creek is level water at the floor of the hollow
+    CREEK_D = hy((S.creek + S.up) / 2);
+    on((S.creek + S.up) / 2, () => creek(g, rnd, S.creek - 80, S.up + 60));
+    lift(S.creek + 334, S.creek + 516, () => archBridge(g, rnd, S.creek + 340, 170), WALLP);
     // trees: species change as the trail drops into the hollow and climbs out again
     const kindAt = (x, i) => x < S.down ? ['oak', 'beech', 'tulip', 'oak', 'beech'][i % 5] : x < S.creek ? ['hem', 'beech', 'hem', 'oak'][i % 4] : x < S.up ? ['syc', 'tulip', 'hem', 'syc'][i % 4] : ['oak', 'hem', 'beech', 'tulip'][i % 4];
     for (let x = S.woods - 40, i = 0; x < S.clearing - 40; i++) {
       const kind = kindAt(x, i), tw = kind === 'tulip' ? 14 + rnd() * 6 : kind === 'hem' ? 12 + rnd() * 6 : 16 + rnd() * 14;
       const nearBridge = x > S.creek + 320 && x < S.creek + 530;
-      if (!nearBridge) { if (kind === 'hem') hemlock(g, rnd, x, tw); else trunk(g, rnd, x, tw, kind); }
+      if (!nearBridge) { const tx = x; tree(tx, tw, () => { if (kind === 'hem') hemlock(g, rnd, tx, tw); else trunk(g, rnd, tx, tw, kind); }); }
       x += 80 + rnd() * 100;
     }
-    canopy(g, rnd, S.woods - 200, S.clearing + 120);
+    canopy(g, rnd, S.woods - 200, S.clearing + 120, on);
     // the meadow edge: a few big trees, open sky between
-    for (const [x, tw] of [[S.clearing + 330, 40], [S.camp + 560, 30], [S.camp + 760, 24]]) { trunk(g, rnd, x, tw, 'oak'); for (let k = 0; k < 9; k++) foliage(g, rnd, x + tw / 2 + (rnd() - 0.5) * 130, 6 + rnd() * 46, 16 + rnd() * 12, OAKP); }
-    natureCenter(g, rnd, 0);
+    for (const [x, tw] of [[S.clearing + 330, 40], [S.camp + 560, 30], [S.camp + 760, 24]]) tree(x, tw, () => { trunk(g, rnd, x, tw, 'oak'); for (let k = 0; k < 9; k++) foliage(g, rnd, x + tw / 2 + (rnd() - 0.5) * 130, 6 + rnd() * 46, 16 + rnd() * 12, OAKP); });
+    lift(-10, 520, () => natureCenter(g, rnd, 0), WALLP);
+    const sign = (x, y, lines, face, sw) => { const px = x + ((sw || 44) >> 1); on(px, () => trailSign(g, x, y, lines, face, sw)); };
+    const blz = (x, y, col) => on(x, () => blaze(g, x, y, col));
+    const rock = (x, y, bw, bh) => on(x + bw / 2, () => boulder(g, rnd, x, y, bw, bh));
+    // the WPA stairs climb a bank off the trail, every step standing on the ground beneath it
+    const stairs = (x, n, dx) => { // each step on its own ground, rising a little steeper than flat so the flight still climbs on screen
+      const d = hy(x + 13);
+      on(x + 13, () => stoneSteps(g, rnd, x, BASE_Y - 4, n, dx, (xx) => hy(xx) - d, hill ? 12 : 8));
+    };
+    // the old dry-laid walls step down the grade, one course at a time, each length level with a coping (SL10)
+    const steppedWall = (x, y, ww, h, step) => {
+      const oc = Y.mkCanvas(ww + 8, h + 8), o = oc.getContext('2d'); o.translate(4 - x, 4 - y);
+      stoneWall(o, rnd, x, y, ww, h); // drawn once, so the seeded layout is the flat one
+      for (let sx = x; sx < x + ww; sx += step) {
+        const sw = Math.min(step, x + ww - sx), nx = sx + sw;
+        const lower = hill && nx < x + ww && hillBase(hill, nx, Math.min(nx + step, x + ww)) > hillBase(hill, sx, nx); // the next length steps down
+        lift(sx, nx, () => {
+          g.drawImage(oc, sx - x + 4, 0, sw, h + 8, sx, y - 4, sw, h + 8);
+          if (lower) { R(g, '#5a5648', nx - 1, y - 3, 1, h + 3); R(g, '#a8a08a', nx - 3, y - 4, 3, 1); } // the end of a course, its coping lit
+        }, WALLP);
+      }
+    };
     // the trail into the woods
-    trailSign(g, S.woods + 26, 118, ['Fern Hollow', 'Trail'], 'serif', 74);
-    blaze(g, S.woods + 186, 110, '#e0c020'); blaze(g, S.woods + 520, 104, '#e0c020'); blaze(g, S.woods + 860, 112, '#2a6ac0');
-    rhodo(g, rnd, S.woods + 220, BASE_Y, 120, ['#f0c8d8', '#e8a0c0']); rhodo(g, rnd, S.woods + 600, BASE_Y, 90, ['#f8f0f0', '#e8c8d8']);
-    boulder(g, rnd, S.woods + 380, BASE_Y + 2, 40, 18); fallenLog(g, rnd, S.woods + 700, BASE_Y, 90);
-    bench(g, S.woods + 300); dogStation(g, S.woods + 470);
+    sign(S.woods + 26, 118, ['Fern Hollow', 'Trail'], 'serif', 74);
+    blz(S.woods + 186, 110, '#e0c020'); blz(S.woods + 520, 104, '#e0c020'); blz(S.woods + 860, 112, '#2a6ac0');
+    on(S.woods + 280, () => rhodo(g, rnd, S.woods + 220, BASE_Y, 120, ['#f0c8d8', '#e8a0c0'])); on(S.woods + 645, () => rhodo(g, rnd, S.woods + 600, BASE_Y, 90, ['#f8f0f0', '#e8c8d8']));
+    rock(S.woods + 380, BASE_Y + 2, 40, 18); on(S.woods + 745, () => fallenLog(g, rnd, S.woods + 700, BASE_Y, 90));
+    on(S.woods + 320, () => bench(g, S.woods + 300)); on(S.woods + 476, () => dogStation(g, S.woods + 470));
     // down into the hollow: stone steps on the hillside, retaining walls, boulders
-    trailSign(g, S.down - 60, 110, ['Steep', 'Grade'], 'black');
-    stoneSteps(g, rnd, S.down + 80, BASE_Y - 4, 11, 24);
-    stoneWall(g, rnd, S.down + 380, BASE_Y - 30, 150, 30);
-    boulder(g, rnd, S.down + 560, BASE_Y + 2, 56, 26); boulder(g, rnd, S.down + 600, BASE_Y + 2, 30, 14);
-    rhodo(g, rnd, S.creek - 60, BASE_Y, 110, null);
-    trailSign(g, S.creek + 200, 112, ['Creek', 'Crossing'], 'serif');
-    blaze(g, S.creek + 40, 108, '#2a6ac0');
+    sign(S.down - 60, 110, ['Steep', 'Grade'], 'black');
+    stairs(S.down + 80, 11, 24);
+    steppedWall(S.down + 380, BASE_Y - 30, 150, 30, 30);
+    rock(S.down + 560, BASE_Y + 2, 56, 26); rock(S.down + 600, BASE_Y + 2, 30, 14);
+    on(S.creek - 5, () => rhodo(g, rnd, S.creek - 60, BASE_Y, 110, null));
+    sign(S.creek + 200, 112, ['Creek', 'Crossing'], 'serif');
+    blz(S.creek + 40, 108, '#2a6ac0');
     // the far side: WPA steps going up, laurel, a big glacial boulder
-    stoneSteps(g, rnd, S.up + 380, BASE_Y - 4, 12, -24);
-    rhodo(g, rnd, S.up + 30, BASE_Y, 130, ['#f8f0f8', '#f0c8e0']); boulder(g, rnd, S.up + 200, BASE_Y + 2, 50, 22);
-    stoneWall(g, rnd, S.up + 440, BASE_Y - 22, 120, 22);
+    stairs(S.up + 380, 12, -24);
+    on(S.up + 95, () => rhodo(g, rnd, S.up + 30, BASE_Y, 130, ['#f8f0f8', '#f0c8e0'])); rock(S.up + 200, BASE_Y + 2, 50, 22);
+    steppedWall(S.up + 440, BASE_Y - 22, 120, 22, 30);
     // the clearing: split-rail fence, bird boxes, a huge old oak, the Hermit's camp
-    trailSign(g, S.clearing + 20, 112, ['Meadow', '0.3 mi'], 'italic');
-    railFence(g, S.clearing + 70, S.camp - 30, BASE_Y - 2);
-    birdBox(g, S.clearing + 230); birdBox(g, S.clearing + 520);
-    fallenLog(g, rnd, S.clearing + 120, BASE_Y + 2, 120);
-    camp(g, rnd, S.camp);
-    trail(g, rnd, w);
-    Y.BGU.baseShadow(g, 0, w, BASE_Y, 0.25);
+    sign(S.clearing + 20, 112, ['Meadow', '0.3 mi'], 'italic');
+    lift(S.clearing + 70, S.camp - 30, () => railFence(g, S.clearing + 70, S.camp - 30, BASE_Y - 2));
+    on(S.clearing + 235, () => birdBox(g, S.clearing + 230)); on(S.clearing + 525, () => birdBox(g, S.clearing + 520));
+    on(S.clearing + 180, () => fallenLog(g, rnd, S.clearing + 120, BASE_Y + 2, 120));
+    lift(S.camp, S.camp + 380, () => camp(g, rnd, S.camp));
+    trail(gb, rnd, w);
+    Y.BGU.baseShadow(gb, 0, w, BASE_Y, 0.25);
+    if (hill) trailBelow(gb, w);
+    hillBand(c, bc, hill); // the ground goes in behind everything standing on it
     return c;
+  }
+  // under the trail (only seen where the trail climbs high on screen): the hillside dropping toward you
+  function trailBelow(g, w) {
+    const rnd = Y.rng(1131), y0 = H, y1 = H + SLOPE_EXT;
+    const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#3a2c1a'); gr.addColorStop(1, '#2a2012');
+    g.fillStyle = gr; g.fillRect(0, y0, w, y1 - y0);
+    for (let i = 0; i < w * 2; i++) R(g, ['#8a5a28', '#6a4a24', '#4a3a24', '#5a4a2a', '#7a3a1a'][Math.floor(rnd() * 5)], rnd() * w, y0 + rnd() * (y1 - y0), 2, 1); // leaf litter
+    for (let i = 0; i < w / 30; i++) { const x = rnd() * w, y = y0 + 10 + rnd() * (y1 - y0 - 20); boulder(g, rnd, x, y, 10 + rnd() * 22, 4 + rnd() * 8); }
+    for (let i = 0; i < w / 50; i++) { const x = rnd() * w, y = y0 + rnd() * (y1 - y0), len = 20 + rnd() * 40; g.strokeStyle = '#4a3220'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + len * 0.4, y + 10, x + len, y + 4 + rnd() * 10); g.stroke(); }
+    for (let i = 0; i < w / 24; i++) fern(g, rnd() * w, y0 + 14 + rnd() * (y1 - y0 - 14), 8 + rnd() * 8, rnd() < 0.5 ? '#2e5a22' : '#3a6a28');
+    for (let i = 0; i < w / 14; i++) foliage(g, rnd, rnd() * w, y0 + rnd() * (y1 - y0), 4 + rnd() * 5, SHRUBP, 0.7);
   }
 
   // ---------------------------------------------------------------- animation
   const DEER = { x: S.creek + 220, run: 0 };
+  // world-space pieces sit at their ground height on the hill, less the camera's (D41); sky things stay put
+  let HILL = null;
+  const camY = (G) => (HILL && G ? Math.round(G.camY || 0) : 0);
+  const gyAt = (x, G) => (HILL ? HILL.y(Math.round(x)) - camY(G) : 0);
   function anim(g, cx, t, G) {
     const px = G && G.player ? G.player.x : -9999;
     if (!DEER.run && Math.abs(px - DEER.x) < 220) DEER.run = 1;
     if (DEER.run) DEER.run++;
-    const dx = DEER.x + (DEER.run ? DEER.run * 4 : 0), sx = Math.round(dx - cx), sy = BASE_Y - 26 - (DEER.run ? Math.abs(Math.sin(DEER.run * 0.25)) * 8 : 0);
+    const dx = DEER.x + (DEER.run ? DEER.run * 4 : 0), sx = Math.round(dx - cx), sy = BASE_Y - 26 + gyAt(dx + 9, G) - (DEER.run ? Math.round(Math.abs(Math.sin(DEER.run * 0.25)) * 8) : 0);
     if (sx > -30 && sx < W + 30 && DEER.run < 200) {
       R(g, '#8a5a30', sx, sy, 18, 8); R(g, '#a8703a', sx + 1, sy, 16, 2); R(g, '#f0e8d8', sx - 2, sy + 1, 3, 3); R(g, '#e8dcc8', sx + 3, sy + 6, 12, 2);
       R(g, '#8a5a30', sx + 15, sy - 8, 4, 10); R(g, '#8a5a30', sx + 17, sy - 10, 7, 4); R(g, '#1a1a1a', sx + 23, sy - 9, 1, 1); R(g, '#7a4a28', sx + 16, sy - 13, 2, 3);
@@ -427,8 +503,8 @@
       if (((t >> 3) + i * 5) % 7 < 3) { R(g, '#fff890', Math.round(fx), Math.round(fy), 1, 1); glow(g, fx, fy, 4, 'rgba(255,250,140,0.5)'); }
     }
   }
-  function creekShimmer(g, cx, t) {
-    const x0 = S.creek - 80 - cx, x1 = S.up + 60 - cx, top = BASE_Y - 34;
+  function creekShimmer(g, cx, t, G) {
+    const x0 = S.creek - 80 - cx, x1 = S.up + 60 - cx, top = BASE_Y - 34 + (HILL ? CREEK_D - camY(G) : 0); // level, like the water
     if (x1 < 0 || x0 > W) return;
     for (let k = 0; k < 30; k++) { const x = x0 + ((k * 97 + t * 0.8) % (x1 - x0)); if (x < 0 || x > W) continue; R(g, 'rgba(255,250,220,0.6)', Math.round(x), top + 4 + (k * 7) % 24, 3 + (k % 3) * 2, 1); }
     const lx = S.creek + 40 - cx; // the little falls
@@ -436,19 +512,23 @@
   }
 
   // foreground: a near trunk draped in ivy, and fern clumps at the very bottom (sprites, built once)
-  let FT = null, FF = null;
+  let FT = null, FF = null; const FT_UP = 20;
   function foreSprites() {
     const rnd = Y.rng(1077);
-    FT = Y.mkCanvas(90, H); let g = FT.getContext('2d');
-    poly(g, '#1a140e', [34, 0, 58, 0, 62, H, 30, H]); poly(g, '#2a2016', [52, 0, 58, 0, 62, H, 56, H]);
+    // the trunk sprite runs FT_UP rows above the screen top and ends in a root flare at row H + FT_UP (its ground)
+    FT = Y.mkCanvas(90, H + FT_UP + 6); let g = FT.getContext('2d'); g.translate(0, FT_UP);
+    poly(g, '#1a140e', [34, -FT_UP, 58, -FT_UP, 62, H, 30, H]); poly(g, '#2a2016', [52, -FT_UP, 58, -FT_UP, 62, H, 56, H]);
+    g.fillStyle = '#1a140e'; g.beginPath(); g.moveTo(14, H + 4); g.quadraticCurveTo(29, H, 32, H - 18); g.lineTo(60, H - 18); g.quadraticCurveTo(63, H, 80, H + 4); g.lineTo(80, H + 6); g.lineTo(14, H + 6); g.fill();
+    R(g, '#2a2016', 62, H - 2, 14, 2);
     for (let k = 0; k < 80; k++) R(g, '#120e0a', 34 + rnd() * 24, rnd() * H, 1, 8 + rnd() * 14);
     let ix = 40; for (let y = H; y > 0; y -= 3) { ix += (rnd() - 0.5) * 3; ix = Math.max(32, Math.min(58, ix)); R(g, '#0e1a0c', ix, y, 1, 3); if (rnd() < 0.8) R(g, rnd() < 0.5 ? '#16281a' : '#1e3418', ix + (rnd() < 0.5 ? -4 : 1), y, 4, 3); }
     for (let k = 0; k < 6; k++) foliage(g, rnd, 20 + rnd() * 50, 4 + rnd() * 26, 12 + rnd() * 6, ['#0e1a0a', '#142410', '#1c3014', '#3a5020']);
     FF = Y.mkCanvas(80, 40); g = FF.getContext('2d');
     for (let k = 0; k < 6; k++) fern(g, 10 + k * 12 + rnd() * 6, 44, 18 + rnd() * 10, k % 2 ? '#1a3014' : '#24401a');
   }
-  function fore(g, cx, t) {
+  function fore(g, cx, t, G) {
     if (!FT) foreSprites();
+    const gy = (sx) => gyAt(cx + sx, G); // the near verge's height on screen at screen x
     // god rays from the low sun
     g.save(); g.globalCompositeOperation = 'lighter';
     for (let k = 0; k < 4; k++) {
@@ -458,8 +538,8 @@
       g.fillStyle = gr; g.beginPath(); g.moveTo(bx, 0); g.lineTo(bx + 40, 0); g.lineTo(bx + 160, H); g.lineTo(bx + 90, H); g.fill();
     }
     g.restore();
-    for (let x = 700; x < LEN + W; x += 900) { const sx = Math.round((x - cx) * 1.35 - 120); if (sx > -90 && sx < W + 10) g.drawImage(FT, sx, 0); }
-    for (let x = 300; x < LEN + W; x += 420) { const sx = Math.round((x - cx) * 1.3 - 80); if (sx > -80 && sx < W) g.drawImage(FF, sx, H - 34); }
+    for (let x = 700; x < LEN + W; x += 900) { const sx = Math.round((x - cx) * 1.35 - 120); if (sx > -90 && sx < W + 10) g.drawImage(FT, sx, gy(sx + 46) - FT_UP); }
+    for (let x = 300; x < LEN + W; x += 420) { const sx = Math.round((x - cx) * 1.3 - 80); if (sx > -80 && sx < W) g.drawImage(FF, sx, H - 34 + gy(sx + 40)); }
     // falling leaves
     for (let i = 0; i < 8; i++) {
       const lx = ((i * 137 - t * 0.4 + i * i * 13) % (W + 40) + W + 40) % (W + 40) - 20, ly = ((t * 0.5 + i * 71) % (H + 20)) - 10;
@@ -468,13 +548,14 @@
   }
 
   Y.BG_THEMES = Y.BG_THEMES || {};
-  Y.BG_THEMES.frick = () => {
+  Y.BG_THEMES.frick = (o) => {
     DEER.run = 0;
+    const hill = (o && o.hill) || null; HILL = hill;
     return new Y.ParallaxBG({
       sky: buildSky(),
       layers: [{ c: buildFar(), par: PAR.far }, { c: buildMid(), par: PAR.mid }],
-      near: buildNear(),
-      anim: (g, cx, t, G) => { creekShimmer(g, cx, t); anim(g, cx, t, G); },
+      near: buildNear(hill), hill,
+      anim: (g, cx, t, G) => { creekShimmer(g, cx, t, G); anim(g, cx, t, G); },
       fore,
       grade: makeGrade({ top: 'rgba(255,200,100,0.12)', bottom: 'rgba(60,40,20,0.15)', vig: 'rgba(30,20,0,0.35)' }),
     });

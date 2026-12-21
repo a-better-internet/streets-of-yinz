@@ -4,7 +4,7 @@
 // river, and into the yard of the old pickle works.
 (function (Y) {
   const W = Y.W, H = Y.H, LEN = 5200;
-  const { R, poly, glow, brickTex, stoneTex, grime, winDetail, poster, graffiti, baseShadow, makeGrade, BASE_Y, CURB_Y } = Y.BGU;
+  const { R, poly, glow, brickTex, stoneTex, grime, winDetail, poster, graffiti, baseShadow, makeGrade, BASE_Y, CURB_Y, hillCanvas, hillBase, hillLift, hillBand, SLOPE_EXT } = Y.BGU;
   const PAR = { ridge: 0.06, far: 0.2, mid: 0.45 };
   const OVER0 = 1900, OVER1 = 2700, RIVER0 = 2780, RIVER1 = 3800, WORKS_X = 3880;
   const LIT = ['#ffe0a0', '#ffd080', '#fff0c8', '#ffc870'];
@@ -253,35 +253,52 @@
     Y.signText(g, 'RIVER CITY', x + 2, top + 26, 58, 7, { face: 'black', col: '#1e3260', padY: 0 });
     Y.signText(g, 'ROOT BEER', x + 2, top + 39, 58, 7, { face: 'black', col: '#7a2016', padY: 0 });
   }
-  function overpass(g, rnd, x0, x1) { // the expressway crossing overhead, piers and all
-    const deck = g.createLinearGradient(0, 0, 0, 46); deck.addColorStop(0, '#4a4a50'); deck.addColorStop(1, '#2a2a30');
-    g.fillStyle = deck; g.fillRect(x0 - 40, 0, x1 - x0 + 80, 46);
-    R(g, '#1e1e24', x0 - 40, 46, x1 - x0 + 80, 6);
-    for (let x = x0 - 40; x < x1 + 40; x += 30) R(g, '#3a3a40', x, 0, 2, 46);
-    // gloom under the deck
-    const sh = g.createLinearGradient(0, 52, 0, BASE_Y); sh.addColorStop(0, 'rgba(10,10,16,0.92)'); sh.addColorStop(1, 'rgba(20,20,28,0.6)');
-    g.fillStyle = sh; g.fillRect(x0 - 40, 52, x1 - x0 + 80, BASE_Y - 52);
-    for (let x = x0; x < x1; x += 200) {
-      stoneTex(g, rnd, x, 52, 34, BASE_Y - 52, '#6a6a70'); R(g, '#7a7a80', x - 6, 52, 46, 8);
-      graffiti(g, rnd, x - 2, 120, 38);
+  // On the hill (D40, SL10) the expressway deck is level and is drawn by `anim` (see deckY): it sits low
+  // over the top of the street and rises on screen as the road drops away under it, never above y 48, so
+  // it is always in view below the HUD. The piers stand at their own ground on concrete footings and run up
+  // into it; they get longer the further down the hill they stand. Fence, rail and glints follow the road.
+  const DECK_Y = 100, DECK_MIN = 48; // the deck's underside: world y on the hill, and its highest screen y
+  const CONC = (g, x, y, w, h) => { R(g, '#3c3c44', x, y, w, h); R(g, '#5a5a62', x, y, w, 1); for (let xx = x; xx < x + w; xx++) if (xx % 12 === 0) R(g, '#32323a', xx, y + 1, 1, h - 1); }; // poured footings and pads, in the deck's shade
+  function overpass(g, rnd, x0, x1, hill) {
+    const gy = (x) => (hill ? hill.y(x) : 0), pd = (x) => (hill ? hillBase(hill, x - 6, x + 40) : 0);
+    const lift = (a, b, fn, pl) => hillLift(g, hill, a, b, fn, BASE_Y, pl ? CONC : null);
+    const runs = (a, b, fn) => { for (let x = a; x < b;) { const d = gy(x); let x2 = x + 1; while (x2 < b && gy(x2) === d) x2++; fn(x, x2, d); x = x2; } };
+    if (!hill) {
+      const deck = g.createLinearGradient(0, 0, 0, 46); deck.addColorStop(0, '#4a4a50'); deck.addColorStop(1, '#2a2a30');
+      g.fillStyle = deck; g.fillRect(x0 - 40, 0, x1 - x0 + 80, 46);
+      R(g, '#1e1e24', x0 - 40, 46, x1 - x0 + 80, 6);
+      for (let x = x0 - 40; x < x1 + 40; x += 30) R(g, '#3a3a40', x, 0, 2, 46);
     }
-    // chain-link fence along the back with the river glinting through
-    for (let x = x0 - 40; x < x1 + 40; x += 2) { if ((x >> 1) % 3 === 0) R(g, 'rgba(255,200,120,0.12)', x, 140 + ((x * 7) % 8), 2, 1); }
-    for (let x = x0 - 40; x < x1 + 40; x += 4) { R(g, 'rgba(140,140,150,0.35)', x, 124, 1, BASE_Y - 124); }
-    for (let y = 124; y < BASE_Y; y += 4) R(g, 'rgba(140,140,150,0.2)', x0 - 40, y, x1 - x0 + 80, 1);
-    R(g, '#5a5a62', x0 - 40, 122, x1 - x0 + 80, 2);
+    // gloom under the deck, down to the road wherever it is
+    { const top = hill ? DECK_Y - 52 : 52, sh = g.createLinearGradient(0, 52, 0, BASE_Y + (hill ? hill.maxY : 0)); sh.addColorStop(0, 'rgba(10,10,16,0.92)'); sh.addColorStop(1, 'rgba(20,20,28,0.6)');
+      g.fillStyle = sh; runs(x0 - 40, x1 + 40, (a, b, d) => g.fillRect(a, top, b - a, BASE_Y + d - top)); }
+    for (let x = x0; x < x1; x += 200) {
+      const d = pd(x);
+      if (hill && 52 + d > DECK_Y - 4) stoneTex(g, Y.rng(4400 + x), x, DECK_Y - 4, 34, 52 + d - (DECK_Y - 4) + 2, '#6a6a70'); // the pier runs on up into the deck
+      lift(x - 6, x + 40, () => { stoneTex(g, rnd, x, 52, 34, BASE_Y - 52, '#6a6a70'); if (!hill) R(g, '#7a7a80', x - 6, 52, 46, 8); graffiti(g, rnd, x - 2, 120, 38); }, true);
+    }
+    // chain-link fence along the back with the river glinting through: upright posts, the mesh and rail follow the road
+    for (let x = x0 - 40; x < x1 + 40; x += 2) { if ((x >> 1) % 3 === 0) R(g, 'rgba(255,200,120,0.12)', x, 140 + ((x * 7) % 8) + gy(x), 2, 1); }
+    for (let x = x0 - 40; x < x1 + 40; x += 4) { R(g, 'rgba(140,140,150,0.35)', x, 124 + gy(x), 1, BASE_Y - 124); }
+    runs(x0 - 40, x1 + 40, (a, b, d) => { for (let y = 124; y < BASE_Y; y += 4) R(g, 'rgba(140,140,150,0.2)', a, y + d, b - a, 1); R(g, '#5a5a62', a, 122 + d, b - a, 2); });
+    for (let x = x0 - 36; x < x1 + 40; x += 48) { const d = hill ? hillBase(hill, x, x + 2) : 0; R(g, '#44444c', x, 119 + d, 2, BASE_Y - 119 + (gy(x + 1) - d)); R(g, '#6a6a72', x - 1, 118 + d, 4, 2); }
     // rust streaks down the piers, pigeons roosting on the bent, tags and pieces sprayed on the concrete
-    for (let x = x0; x < x1; x += 200) { for (let k = 0; k < 4; k++) R(g, 'rgba(120,60,30,0.35)', x + 4 + k * 8, 60, 2, 30 + k * 10); for (let k = 0; k < 3; k++) { R(g, '#5a5a66', x + 6 + k * 10, 48, 5, 3); R(g, '#8a8a96', x + 9 + k * 10, 47, 2, 2); } }
+    for (let x = x0; x < x1; x += 200) {
+      if (hill) for (let k = 0; k < 4; k++) R(g, 'rgba(120,60,30,0.35)', x + 4 + k * 8, DECK_Y + 4, 2, 30 + k * 10);
+      else { for (let k = 0; k < 4; k++) R(g, 'rgba(120,60,30,0.35)', x + 4 + k * 8, 60, 2, 30 + k * 10); for (let k = 0; k < 3; k++) { R(g, '#5a5a66', x + 6 + k * 10, 48, 5, 3); R(g, '#8a8a96', x + 9 + k * 10, 47, 2, 2); } }
+    }
     const tags = [["YINZ", '#e83ae0', '#1a1a1a'], ["N'AT", '#3ae8e0', '#2a1a3a'], ['RIVR', '#ffb020', '#3a1a1a'], ['28', '#e8e83a', '#1a2a3a']];
-    for (let i = 0, x = x0; x < x1; x += 200, i++) { if (i === 2) continue; const [t, c1, c2] = tags[i % 4]; /* the tag goes up on a dark buffed-over patch */ R(g, c2, x + 1, 127, 32, 18); Y.signText(g, t, x + 1, 128, 32, 16, { face: 'black', col: c1, outline: c2, max: 14 }); for (let k = 0; k < 3; k++) R(g, ['#f4f4f4', '#ffd040', '#40a0ff'][k], x + 4 + rnd() * 24, 100 + rnd() * 20, 3, 2); } // stickers
-    { const px = x0 + 600; R(g, '#e8e8e8', px - 1, 90, 36, 26); R(g, '#c02020', px - 1, 90, 36, 2); for (const [t, ty, c] of [['NO', 94, '#c02020'], ['SKATE', 101, '#1a1a1a'], ['BOARDING', 108, '#1a1a1a']]) Y.signText(g, t, px - 1, ty, 36, 5, { face: 'small', col: c, pad: 1, padY: 0 }); R(g, '#40e0a0', px + 20, 118, 5, 4); R(g, '#ff60a0', px + 6, 120, 4, 3); }
-    // the skate spot: a DIY quarter pipe with steel coping, a ledge, a flat rail
+    for (let i = 0, x = x0; x < x1; x += 200, i++) { if (i === 2) continue; const [t, c1, c2] = tags[i % 4]; lift(x - 6, x + 40, () => { /* the tag goes up on a dark buffed-over patch */ R(g, c2, x + 1, 127, 32, 18); Y.signText(g, t, x + 1, 128, 32, 16, { face: 'black', col: c1, outline: c2, max: 14 }); for (let k = 0; k < 3; k++) R(g, ['#f4f4f4', '#ffd040', '#40a0ff'][k], x + 4 + rnd() * 24, 100 + rnd() * 20, 3, 2); }); } // stickers
+    { const px = x0 + 600; lift(px - 6, px + 40, () => { R(g, '#e8e8e8', px - 1, 90, 36, 26); R(g, '#c02020', px - 1, 90, 36, 2); for (const [t, ty, c] of [['NO', 94, '#c02020'], ['SKATE', 101, '#1a1a1a'], ['BOARDING', 108, '#1a1a1a']]) Y.signText(g, t, px - 1, ty, 36, 5, { face: 'small', col: c, pad: 1, padY: 0 }); R(g, '#40e0a0', px + 20, 118, 5, 4); R(g, '#ff60a0', px + 6, 120, 4, 3); }); }
+    // the skate spot: a DIY quarter pipe with steel coping on a poured pad, a ledge, a flat rail
     const sx = x0 + 300;
-    poly(g, '#5a5a62', [sx, BASE_Y, sx + 50, BASE_Y, sx + 50, BASE_Y - 24]); poly(g, '#6a6a72', [sx + 10, BASE_Y, sx + 50, BASE_Y, sx + 50, BASE_Y - 20]); R(g, '#c8ccd2', sx + 47, BASE_Y - 26, 6, 2); R(g, '#4a4a52', sx + 50, BASE_Y - 24, 8, 24);
-    R(g, '#7a7a80', x0 + 120, BASE_Y - 10, 40, 10); R(g, '#9a9aa0', x0 + 120, BASE_Y - 10, 40, 1); R(g, '#c8ccd2', x0 + 120, BASE_Y - 10, 40, 1); // ledge, waxed edge
-    R(g, '#c8ccd2', sx + 80, BASE_Y - 12, 50, 2); R(g, '#8a8e96', sx + 84, BASE_Y - 10, 2, 10); R(g, '#8a8e96', sx + 124, BASE_Y - 10, 2, 10);
-    // Terry's tow truck parked in the shade
+    lift(sx, sx + 58, () => { poly(g, '#5a5a62', [sx, BASE_Y, sx + 50, BASE_Y, sx + 50, BASE_Y - 24]); poly(g, '#6a6a72', [sx + 10, BASE_Y, sx + 50, BASE_Y, sx + 50, BASE_Y - 20]); R(g, '#c8ccd2', sx + 47, BASE_Y - 26, 6, 2); R(g, '#4a4a52', sx + 50, BASE_Y - 24, 8, 24); }, true);
+    lift(x0 + 120, x0 + 160, () => { R(g, '#7a7a80', x0 + 120, BASE_Y - 10, 40, 10); R(g, '#9a9aa0', x0 + 120, BASE_Y - 10, 40, 1); R(g, '#c8ccd2', x0 + 120, BASE_Y - 10, 40, 1); }, true); // ledge, waxed edge
+    runs(sx + 80, sx + 130, (a, b, d) => R(g, '#c8ccd2', a, BASE_Y - 12 + d, b - a, 2)); // the rail runs down the hill on its two posts
+    for (const rx of [sx + 84, sx + 124]) R(g, '#8a8e96', rx, BASE_Y - 10 + gy(rx), 2, 10);
+    // Terry's tow truck parked in the shade, level on a poured pad
     const tx = x0 + 520, ty = 6;
+    lift(tx - 94, tx + 60, () => {
     R(g, '#d0a020', tx, 118 + ty, 60, 36); R(g, '#a88010', tx, 146 + ty, 60, 4); R(g, '#88aacc', tx + 38, 122 + ty, 18, 12);
     R(g, '#d0a020', tx - 70, 130 + ty, 72, 22); R(g, '#3a3a40', tx - 60, 104 + ty, 6, 28);
     g.strokeStyle = '#3a3a40'; g.lineWidth = 3; g.beginPath(); g.moveTo(tx - 57, 106 + ty); g.lineTo(tx - 92, 96 + ty); g.stroke();
@@ -289,13 +306,25 @@
     R(g, '#1a1a1a', tx - 54, 148 + ty, 16, 16); R(g, '#1a1a1a', tx + 30, 148 + ty, 16, 16); R(g, '#6a6a70', tx - 50, 152 + ty, 8, 8); R(g, '#6a6a70', tx + 34, 152 + ty, 8, 8); R(g, '#ff8a20', tx + 20, 114 + ty, 8, 4);
     R(g, '#f4e8c0', tx - 66, 132 + ty, 64, 10); Y.signText(g, "TERRY'S TOWING", tx - 66, 132 + ty, 64, 10, { face: 'bold', col: '#1a1a1a' });
     R(g, 'rgba(0,0,0,0.35)', tx - 72, BASE_Y - 2, 136, 2);
-    // sodium lamps bolted under the deck, orange pools below them
-    for (let x = x0 + 100; x < x1; x += 200) { R(g, '#2a2a30', x, 52, 14, 4); R(g, '#ffb050', x + 2, 56, 10, 2); g.save(); g.globalCompositeOperation = 'lighter'; const lg = g.createLinearGradient(0, 56, 0, BASE_Y); lg.addColorStop(0, 'rgba(255,150,60,0.22)'); lg.addColorStop(1, 'rgba(255,150,60,0.04)'); g.fillStyle = lg; g.beginPath(); g.moveTo(x + 2, 58); g.lineTo(x + 12, 58); g.lineTo(x + 50, BASE_Y); g.lineTo(x - 36, BASE_Y); g.fill(); g.restore(); }
-    // a mural on one pier: the river and a sternwheeler
-    { const mx = x0 + 400; R(g, '#2a4a7a', mx + 2, 70, 30, 40); R(g, '#3a6aa0', mx + 2, 96, 30, 14); R(g, '#e8e0d0', mx + 8, 88, 16, 8); R(g, '#c02020', mx + 10, 84, 3, 5); R(g, '#c02020', mx + 18, 84, 3, 5); R(g, '#e8c040', mx + 2, 72, 6, 6); }
+    }, true);
+    // sodium lamps bolted under the deck, orange pools below them (on the hill they hang from the deck in `anim`)
+    if (!hill) for (let x = x0 + 100; x < x1; x += 200) { R(g, '#2a2a30', x, 52, 14, 4); R(g, '#ffb050', x + 2, 56, 10, 2); g.save(); g.globalCompositeOperation = 'lighter'; const lg = g.createLinearGradient(0, 56, 0, BASE_Y); lg.addColorStop(0, 'rgba(255,150,60,0.22)'); lg.addColorStop(1, 'rgba(255,150,60,0.04)'); g.fillStyle = lg; g.beginPath(); g.moveTo(x + 2, 58); g.lineTo(x + 12, 58); g.lineTo(x + 50, BASE_Y); g.lineTo(x - 36, BASE_Y); g.fill(); g.restore(); }
+    // a mural on one pier: the river and a sternwheeler (low on the pier, clear of the deck at its lowest)
+    { const mx = x0 + 400, my = 12; lift(mx - 6, mx + 40, () => { R(g, '#2a4a7a', mx + 2, 70 + my, 30, 40); R(g, '#3a6aa0', mx + 2, 96 + my, 30, 14); R(g, '#e8e0d0', mx + 8, 88 + my, 16, 8); R(g, '#c02020', mx + 10, 84 + my, 3, 5); R(g, '#c02020', mx + 18, 84 + my, 3, 5); R(g, '#e8c040', mx + 2, 72 + my, 6, 6); }); }
     // a shopping cart and stacked jersey barriers
-    { const cx = x0 + 180; g.strokeStyle = '#8a8e96'; g.lineWidth = 1; g.strokeRect(cx + 0.5, BASE_Y - 22.5, 22, 12); for (let k = 3; k < 22; k += 3) R(g, '#6a6e76', cx + k, BASE_Y - 22, 1, 12); R(g, '#8a8e96', cx - 4, BASE_Y - 26, 6, 2); R(g, '#1a1a1a', cx + 2, BASE_Y - 4, 4, 4); R(g, '#1a1a1a', cx + 17, BASE_Y - 4, 4, 4); }
-    for (let k = 0; k < 3; k++) { const jx = x0 + 640 + k * 34; poly(g, '#9a9aa0', [jx, BASE_Y, jx + 32, BASE_Y, jx + 26, BASE_Y - 18, jx + 6, BASE_Y - 18]); R(g, '#b8b8c0', jx + 6, BASE_Y - 18, 20, 2); R(g, 'rgba(0,0,0,0.25)', jx + 2, BASE_Y - 6, 28, 1); }
+    { const cx = x0 + 180; lift(cx - 4, cx + 23, () => { g.strokeStyle = '#8a8e96'; g.lineWidth = 1; g.strokeRect(cx + 0.5, BASE_Y - 22.5, 22, 12); for (let k = 3; k < 22; k += 3) R(g, '#6a6e76', cx + k, BASE_Y - 22, 1, 12); R(g, '#8a8e96', cx - 4, BASE_Y - 26, 6, 2); R(g, '#1a1a1a', cx + 2, BASE_Y - 4, 4, 4); R(g, '#1a1a1a', cx + 17, BASE_Y - 4, 4, 4); }); }
+    for (let k = 0; k < 3; k++) { const jx = x0 + 640 + k * 34; lift(jx, jx + 32, () => { poly(g, '#9a9aa0', [jx, BASE_Y, jx + 32, BASE_Y, jx + 26, BASE_Y - 18, jx + 6, BASE_Y - 18]); R(g, '#b8b8c0', jx + 6, BASE_Y - 18, 20, 2); R(g, 'rgba(0,0,0,0.25)', jx + 2, BASE_Y - 6, 28, 1); }, true); }
+  }
+  // the deck as `anim` draws it on the hill: a level slab, the bents capping each pier, pigeons, the lamps
+  function buildDeck(x0, x1) {
+    const w = x1 - x0 + 80, c = Y.mkCanvas(w, 62), g = c.getContext('2d'), ox = x0 - 40;
+    const deck = g.createLinearGradient(0, 0, 0, 46); deck.addColorStop(0, '#4a4a50'); deck.addColorStop(1, '#2a2a30');
+    g.fillStyle = deck; g.fillRect(0, 0, w, 46); R(g, '#1e1e24', 0, 46, w, 6); R(g, '#5a5a60', 0, 0, w, 1);
+    for (let x = 0; x < w; x += 30) R(g, '#3a3a40', x, 0, 2, 46);
+    R(g, '#26262c', 0, 0, 3, 52); R(g, '#26262c', w - 3, 0, 3, 52); // the slab's cut ends
+    for (let x = x0; x < x1; x += 200) { R(g, '#7a7a80', x - 6 - ox, 52, 46, 8); R(g, '#8a8a90', x - 6 - ox, 52, 46, 1); for (let k = 0; k < 3; k++) { R(g, '#5a5a66', x + 6 + k * 10 - ox, 48, 5, 3); R(g, '#8a8a96', x + 9 + k * 10 - ox, 47, 2, 2); } }
+    for (let x = x0 + 100; x < x1; x += 200) { R(g, '#2a2a30', x - ox, 52, 14, 4); R(g, '#ffb050', x + 2 - ox, 56, 10, 2); }
+    return c;
   }
   function riverfront(g, rnd, x0, x1) { // the river park: a stone river wall, sycamores, the boat launch, a bait shack
     // grass bank sloping down to the stone river wall behind the railing
@@ -375,9 +404,17 @@
     { const tx = x0 + 160; R(g, '#e8e4dc', tx + 4, 112, 82, 48); R(g, '#c8c4bc', tx + 4, 152, 82, 8); R(g, '#3aa83a', tx + 10, 124, 70, 14); Y.signText(g, 'FRESH DILLS', tx + 10, 124, 70, 14, { face: 'italic', col: '#ffffff', lower: true }); R(g, '#1a1a1a', tx + 12, 156, 12, 10); R(g, '#1a1a1a', tx + 62, 156, 12, 10); R(g, '#c02020', tx + 6, 150, 4, 4); R(g, '#c02020', tx + 80, 150, 4, 4); }
   }
 
-  function buildNear(neon) {
-    const w = LEN + W, c = Y.mkCanvas(w, H), g = c.getContext('2d'), rnd = Y.rng(899), L = [];
+  // The near layer. On the hill (D40) Main Street and the abutment stand on the level top, everything under
+  // the expressway stands at its own ground, the river park and the pickle works on the level bottom; the
+  // sidewalk and road are painted flat on `gb` and laid along the hill at the end
+  function buildNear(neon, hill) {
+    const w = LEN + W, c = hillCanvas(w, hill), g = c.getContext('2d'), rnd = Y.rng(899), L = [];
+    const bc = Y.mkCanvas(w, H + (hill ? SLOPE_EXT : 0)), gb = bc.getContext('2d');
+    const lift = (x0, x1, fn) => hillLift(g, hill, x0, x1, fn, BASE_Y, null);
+    // window and lamp glows stop at the building line: the sidewalk goes in behind later and must not take them
+    const above = (fn) => { g.save(); g.beginPath(); g.rect(-50, -2000, w + 100, 2000 + BASE_Y); g.clip(); fn(); g.restore(); };
     let x = 0;
+    lift(0, OVER0 - 40, () => above(() => {
     // ---- Main Street at two in the morning: the diner, the bar and the pizza window still going
     shop(g, rnd, x, 140, { top: 44, col: '#6a3a2a', cornice: 'bracket', sign: 'MAIN ST. BARBER', face: 'serif', signBg: '#1e3a6a', signFg: '#ffffff', awning: ['#c02020', '#f4f4f4', '#1e3a6a', '#f4f4f4'], interior: null, nightLight: true, glass: 'WALK INS WELCOME' }, L);
     R(g, '#e8e8f0', POLE_X - 1, 118, 7, 3); R(g, '#e8e8f0', POLE_X - 1, 151, 7, 3); R(g, '#1a1a1e', POLE_X + 2, 112, 1, 6); glow(g, POLE_X + 2, 136, 18, 'rgba(255,255,255,0.25)'); // the barber pole's caps
@@ -400,12 +437,16 @@
     church(g, rnd, x, 140); x += 144;
     shop(g, rnd, x, 130, { top: 46, col: '#7a4a34', cornice: 'bracket', sign: 'MAIN ST. MARKET', face: 'sans', signBg: '#e8e0c8', signFg: '#8a1e1e', awning: ['#2a6a3a', '#f4f4f4'], interior: null, grille: true, nightLight: true, glass: 'ICE  MILK  LOTTERY', doorLeft: true }, L); x += 134;
     stoneTex(g, rnd, x, 40, OVER0 - 40 - x, BASE_Y - 40, '#5e5e64'); R(g, '#7a7a80', x, 40, OVER0 - 40 - x, 3); grime(g, x, 40, OVER0 - 40 - x, BASE_Y - 40, 0.5); // the expressway's abutment
-    overpass(g, rnd, OVER0, OVER1);
+    }));
+    overpass(g, rnd, OVER0, OVER1, hill);
+    lift(OVER1 + 30, w, () => above(() => {
     R(g, '#22321f', OVER1 + 30, 128, RIVER0 - OVER1 - 30, BASE_Y - 128); stoneTex(g, rnd, OVER1 + 30, 126, RIVER0 - OVER1 - 30, 10, '#5a5a5e'); R(g, '#7a7a80', OVER1 + 30, 125, RIVER0 - OVER1 - 30, 2); // the bank runs on under the deck
     riverfront(g, rnd, RIVER0, RIVER1);
     pickleWorks(g, rnd, WORKS_X, w, neon);
-    for (const lx of LAMPS) { lamp(g, lx); L.push({ x: lx + 18, w: 30, col: '#ffb860', a: 0.9 }); }
-    // ---- ground
+    }));
+    for (const lx of LAMPS) { lift(lx - 3, lx + 4, () => lamp(g, lx)); L.push({ x: lx + 18, w: 30, col: '#ffb860', a: 0.9 }); }
+    // ---- ground, painted flat and laid along the hill
+    { const g = gb;
     R(g, '#4e4c54', 0, BASE_Y, w, CURB_Y - BASE_Y);
     for (let xx = 0; xx < w; xx += 28) R(g, '#42404a', xx, BASE_Y, 1, CURB_Y - BASE_Y);
     R(g, '#46444c', 0, BASE_Y + 13, w, 1);
@@ -423,8 +464,9 @@
       g.fillStyle = gr; g.fillRect(l.x - hw * 1.3, BASE_Y, hw * 2.6, CURB_Y - BASE_Y + 14);
       g.restore();
     }
+    if (hill) below(g, w, H, SLOPE_EXT);
     // overpass shadow on the road
-    g.fillStyle = 'rgba(0,0,8,0.45)'; g.fillRect(OVER0 - 40, BASE_Y, OVER1 - OVER0 + 80, H - BASE_Y);
+    g.fillStyle = 'rgba(0,0,8,0.45)'; g.fillRect(OVER0 - 40, BASE_Y, OVER1 - OVER0 + 80, bc.height - BASE_Y);
     // factory yard: concrete pad with drain and rail spur
     R(g, '#3a3a40', WORKS_X, CURB_Y + 2, w - WORKS_X, H - CURB_Y - 2);
     for (let xx = WORKS_X; xx < w; xx += 60) R(g, '#2e2e34', xx, CURB_Y + 2, 1, H - CURB_Y);
@@ -432,7 +474,16 @@
     for (const y of [244, 252]) R(g, '#6a6a70', WORKS_X + 60, y, w - WORKS_X - 60, 2);
     for (let xx = WORKS_X + 60; xx < w; xx += 10) R(g, '#3a2a20', xx, 242, 5, 14);
     baseShadow(g, 0, w, BASE_Y, 0.4);
+    }
+    hillBand(c, bc, hill); // the ground goes in behind everything standing on it
     return c;
+  }
+  // below the frame on the hill: the road keeps going (no repeated lane paint)
+  function below(g, w, top, ext) {
+    const r2 = Y.rng(877), gr = g.createLinearGradient(0, top, 0, top + ext); gr.addColorStop(0, '#2a2a32'); gr.addColorStop(1, '#202028');
+    g.fillStyle = gr; g.fillRect(0, top, w, ext);
+    for (let i = 0; i < w * ext * 0.01; i++) R(g, r2() < 0.5 ? '#32323a' : '#222228', r2() * w, top + r2() * ext, 1 + Math.floor(r2() * 2), 1);
+    for (let x = 0; x < w; x += 90 + Math.floor(r2() * 120)) R(g, '#18181e', x, top + Math.floor(r2() * ext), 30 + Math.floor(r2() * 40), 1); // patched cracks
   }
   function lamp(g, x) {
     R(g, '#2a2e34', x - 1, 70, 3, BASE_Y + 10 - 70); R(g, '#2a2e34', x - 3, BASE_Y + 6, 7, 5);
@@ -451,38 +502,68 @@
     g.fillStyle = '#5a4438'; g.beginPath(); g.arc(x + 0.5, y - 20 + h * 2, 2.5, 0, 7); g.fill(); R(g, '#1a1a22', x - 2, y - 23 + h * 2, 6, 2);
   }
 
-  function anim(g, cx, t) {
+  // On the hill (D41) everything here sits at its own ground height less the camera's; the deck is drawn
+  // here, level, at deckY; the neon flicker and the steam are here too (the hill renderer has neither)
+  let HILL = null, NEON = [], DECK = null;
+  const STEAM = [WORKS_X + 300, WORKS_X + 760];
+  function anim(g, cx, t, G) {
+    const cy = HILL && G ? Math.round(G.camY || 0) : 0, gy = (x) => (HILL ? HILL.y(x) : 0), hy = (x) => gy(x) - cy;
+    for (const n of NEON) {
+      const sx = n.x - cx; if (sx < -n.w || sx > W) continue;
+      const k = Math.floor(t / 5 + n.seed) % 97;
+      if (k === 3 || k === 5 || k === 40) { g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(sx, n.y + n.d - cy, n.w, n.h); }
+    }
+    if (HILL) for (const x of STEAM) {
+      const sx = x - cx; if (sx < -40 || sx > W + 40) continue;
+      const d = hy(x);
+      for (let i = 0; i < 5; i++) { const ph = ((t * 0.6 + i * 20) % 100) / 100; g.globalAlpha = 0.18 * (1 - ph); g.fillStyle = '#e0e0f0'; g.beginPath(); g.arc(sx + Math.sin(t * 0.03 + i) * 6 * ph, 244 - ph * 50 + d, 5 + ph * 10, 0, 7); g.fill(); }
+      g.globalAlpha = 1;
+    }
     // the barber pole turning
-    const ps = POLE_X - cx;
-    if (ps > -10 && ps < W + 10) { R(g, '#f0f0f0', ps, 121, 5, 30); for (let y = 121 - 8 + ((t >> 2) % 8); y < 151; y += 8) for (let k = 0; k < 5; k++) { const yy = y + k; if (yy >= 121 && yy < 151) { R(g, '#d02020', ps + k, yy, 1, 2); const y2 = yy + 4; if (y2 < 151) R(g, '#2040b0', ps + k, y2, 1, 1); } } }
-    // traffic overhead on the near overpass
+    const ps = POLE_X - cx, pd = hy(POLE_X);
+    if (ps > -10 && ps < W + 10) { R(g, '#f0f0f0', ps, 121 + pd, 5, 30); for (let y = 121 - 8 + ((t >> 2) % 8); y < 151; y += 8) for (let k = 0; k < 5; k++) { const yy = y + k; if (yy >= 121 && yy < 151) { R(g, '#d02020', ps + k, yy + pd, 1, 2); const y2 = yy + 4; if (y2 < 151) R(g, '#2040b0', ps + k, y2 + pd, 1, 1); } } }
+    // the near overpass: on the hill its deck is drawn here, level, low over the top of the street and rising
+    // on screen as the road drops, but never higher than DECK_MIN (D40: always in view, clear of the HUD)
     const sx0 = OVER0 - 40 - cx, sx1 = OVER1 + 40 - cx;
     if (sx1 >= 0 && sx0 <= W) {
+      const db = HILL ? Math.max(DECK_Y - cy, DECK_MIN) : 52, dt = db - 52;
+      if (HILL) {
+        for (let x = OVER0 + 100; x < OVER1; x += 200) { // the sodium lamps' orange pools, from the deck down to the road
+          const lx = x - cx, gr0 = BASE_Y + hy(x + 7); if (lx < -60 || lx > W + 60) continue;
+          g.save(); g.globalCompositeOperation = 'lighter'; const lg = g.createLinearGradient(0, db + 6, 0, gr0); lg.addColorStop(0, 'rgba(255,150,60,0.22)'); lg.addColorStop(1, 'rgba(255,150,60,0.04)'); g.fillStyle = lg;
+          g.beginPath(); g.moveTo(lx + 2, db + 6); g.lineTo(lx + 12, db + 6); g.lineTo(lx + 50, BASE_Y + hy(x + 50)); g.lineTo(lx - 36, BASE_Y + hy(x - 36)); g.fill(); g.restore();
+        }
+        g.drawImage(DECK, sx0, dt);
+      }
       for (let k = 0; k < 3; k++) {
         const x = sx0 + ((t * (4 + k) + k * 300) % (sx1 - sx0 + 60)) - 30;
         if (x < sx0 || x > sx1) continue;
-        g.fillStyle = 'rgba(255,240,200,0.5)'; g.fillRect(Math.round(x), 30 + k * 4, 30, 2);
+        g.fillStyle = 'rgba(255,240,200,0.5)'; g.fillRect(Math.round(x), 30 + k * 4 + dt, 30, 2);
       }
-      if ((t >> 5) % 4 === 0) { g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(Math.max(0, sx0), 52, Math.min(W, sx1) - Math.max(0, sx0), BASE_Y - 52); }
-      // the skaters: one carving the quarter pipe, one waiting his turn
+      if ((t >> 5) % 4 === 0) { g.fillStyle = 'rgba(255,255,255,0.05)'; for (let x = Math.max(0, sx0); x < Math.min(W, sx1); x += 4) g.fillRect(x, db, 4, BASE_Y + hy(x + cx) - db); }
+      // the skaters: one carving the quarter pipe (on its pad), one waiting his turn
       const rx = OVER0 + 300, p = Math.sin(t * 0.035), x = rx - 70 + 62 * (p + 1) / 2 * 1.9, up = x > rx ? (x - rx) * 24 / 50 : 0;
-      skater(g, Math.round(x - cx), Math.round(BASE_Y - 1 - up), p > 0 ? 1 : -1, Math.abs(p) > 0.8);
-      const wx = OVER0 + 250 - cx; R(g, '#3a3a44', wx + 6, BASE_Y - 13, 2, 12); skater(g, wx, BASE_Y - 1, 1, false); R(g, '#2a2a36', wx - 6, BASE_Y - 3, 13, 2); // board leaning, then standing on it
+      const sd = HILL ? (x >= rx ? hillBase(HILL, rx, rx + 58) : HILL.y(Math.round(x))) - cy : 0;
+      skater(g, Math.round(x - cx), Math.round(BASE_Y - 1 - up + sd), p > 0 ? 1 : -1, Math.abs(p) > 0.8);
+      const wx = OVER0 + 250 - cx, wd = hy(OVER0 + 250); R(g, '#3a3a44', wx + 6, BASE_Y - 13 + wd, 2, 12); skater(g, wx, BASE_Y - 1 + wd, 1, false); R(g, '#2a2a36', wx - 6, BASE_Y - 3 + wd, 13, 2); // board leaning, then standing on it
     }
     // chasing bulbs round Pickle Pete's sign
-    const qx = WORKS_X + 1040 - cx;
-    if (qx > -60 && qx < W + 60) for (let i = 0; i < 28; i++) { const top = i < 14, bx = qx - 39 + (i % 14) * 6, by = top ? 112 : 131; R(g, (i + (t >> 3)) % 3 === 0 ? '#fff6c0' : '#5a5a3a', bx, by, 2, 2); }
+    const qx = WORKS_X + 1040 - cx, qd = HILL ? hillBase(HILL, WORKS_X, WORKS_X + 1300) - cy : 0;
+    if (qx > -60 && qx < W + 60) for (let i = 0; i < 28; i++) { const top = i < 14, bx = qx - 39 + (i % 14) * 6, by = top ? 112 : 131; R(g, (i + (t >> 3)) % 3 === 0 ? '#fff6c0' : '#5a5a3a', bx, by + qd, 2, 2); }
   }
 
   Y.BG_THEMES = Y.BG_THEMES || {};
-  Y.BG_THEMES.sharpsburg = () => {
-    const neon = [];
-    const near = buildNear(neon);
+  Y.BG_THEMES.sharpsburg = (o) => {
+    const hill = (o && o.hill) || null, neon = [];
+    HILL = hill; DECK = hill ? buildDeck(OVER0, OVER1) : null;
+    const near = buildNear(neon, hill);
+    neon.forEach((n, i) => Object.assign(n, { seed: i * 37, d: hill ? hillBase(hill, n.x, n.x + n.w) : 0 }));
+    NEON = hill ? neon : [];
     return new Y.ParallaxBG({
       sky: buildSky(),
       layers: [{ c: buildRidge(), par: PAR.ridge }, { c: buildFar(), par: PAR.far, anim: farAnim }, { c: buildMid(), par: PAR.mid, anim: midAnim }],
-      near, neon: neon.map((n, i) => Object.assign(n, { seed: i * 37 })),
-      steam: [WORKS_X + 300, WORKS_X + 760],
+      near, hill, neon: hill ? [] : neon,
+      steam: hill ? [] : STEAM,
       anim,
       grade: makeGrade({ top: 'rgba(30,20,80,0.2)', bottom: 'rgba(255,120,60,0.06)', vig: 'rgba(0,0,20,0.42)' }),
     });

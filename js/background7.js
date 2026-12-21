@@ -7,7 +7,7 @@
 // sidewalk mirror the lit windows, and the rain shows in the lamp light.
 (function (Y) {
   const W = Y.W, H = Y.H, LEN = 5200;
-  const { R, poly, glow, brickTex, stoneTex, grime, winDetail, poster, graffiti, baseShadow, makeGrade, BASE_Y, CURB_Y } = Y.BGU;
+  const { R, poly, glow, brickTex, stoneTex, grime, winDetail, poster, graffiti, baseShadow, makeGrade, BASE_Y, CURB_Y, hillCanvas, hillBase, hillLift, hillBand, stonePlinth, SLOPE_EXT } = Y.BGU;
   const PAR = { ridge: 0.06, far: 0.2, mid: 0.45 };
   const RR_X = 2280, CREEK_X = 2730, BREW_X = 3080, GARDEN_X = 4380;
   const LIT = ['#ffe0a0', '#ffd080', '#fff0c8', '#ffc870'];
@@ -65,9 +65,12 @@
     R(g, '#ffd890', cx + 16, cy - 24, 8, 14); g.fillStyle = '#ffd890'; g.beginPath(); g.arc(cx + 20, cy - 24, 4, Math.PI, 0); g.fill();
     g.fillStyle = '#ffd890'; g.beginPath(); g.arc(cx + 20, cy - 38, 3, 0, 7); g.fill(); // rose window
     // water tower on the hilltop
-    R(g, '#2a2a30', 760, 52, 2, 40); R(g, '#2a2a30', 778, 52, 2, 40); R(g, '#2a2a30', 769, 52, 2, 40); R(g, '#4a4a54', 752, 38, 36, 16); poly(g, '#4a4a54', [752, 38, 788, 38, 770, 28]);
+    // (4 px taller than it was, so its name clears the crossing's crossbucks when the layer drops on the hill)
+    g.save(); g.translate(0, -4);
+    R(g, '#2a2a30', 760, 52, 2, 44); R(g, '#2a2a30', 778, 52, 2, 44); R(g, '#2a2a30', 769, 52, 2, 44); R(g, '#4a4a54', 752, 38, 36, 16); poly(g, '#4a4a54', [752, 38, 788, 38, 770, 28]);
     Y.signText(g, 'MILLVALE', 752, 41, 36, 9, { face: 'small', col: '#b8b8c0', pad: 2 });
     R(g, '#ff3030', 769, 26, 2, 2);
+    g.restore();
     mist(g, w, 90, 170, 0.5);
     return c;
   }
@@ -200,8 +203,14 @@
   // ---------------------------------------------------------------- near: landmarks
   // public city steps up the hill (the kit's, with the street sign hung right of its post, clear
   // of the house next door, and wide enough for the condensed face)
-  function cityStep(g, rnd, x, w, name, poles) {
-    R(g, '#2a3a2a', x, 40, w, BASE_Y - 40); // the hill behind: brush
+  // On the hill (D40) the flight starts at the street at its downhill (left) foot; the brush behind it is
+  // cut off along the rising ground, so nothing hangs over the sidewalk and nothing floats
+  function cityStep(g, rnd, x, w, name, poles, hill) {
+    const d = hill ? hill.y(x) : 0;
+    g.save();
+    if (hill) { g.beginPath(); g.moveTo(x, -400); g.lineTo(x + w, -400); for (let xx = x + w; xx >= x; xx--) g.lineTo(xx, BASE_Y + hill.y(xx)); g.closePath(); g.clip(); }
+    g.translate(0, d);
+    R(g, '#2a3a2a', x, 40, w, BASE_Y - 40 + 24); // the hill behind: brush
     for (let k = 0; k < 30; k++) { g.fillStyle = ['#2e4a2e', '#3a5a34', '#24402a'][k % 3]; g.beginPath(); g.arc(x + rnd() * w, 40 + rnd() * (BASE_Y - 60), 5 + rnd() * 8, 0, 7); g.fill(); }
     const n = 22;
     for (let k = 0; k < n; k++) {
@@ -214,6 +223,7 @@
     for (const p of poles || []) if (p + 3 > sx && p < sx + 52) sx = p + 56 <= x + w ? p + 4 : p - 53;
     R(g, '#5a5a5a', sx + 3, BASE_Y - 40, 2, 40); R(g, '#1e5a30', sx, BASE_Y - 47, 52, 11); R(g, '#e8f0e8', sx + 1, BASE_Y - 46, 50, 1);
     Y.signText(g, name, sx, BASE_Y - 45, 52, 9, { face: 'condensed', col: '#ffffff', padY: 1 });
+    g.restore();
   }
   function floodMark(g, rnd, x0, x1, gx) { // the town remembers the high water
     R(g, 'rgba(60,90,120,0.22)', x0, 147, x1 - x0, BASE_Y - 151);
@@ -226,7 +236,8 @@
     Y.signText(g, 'HIGH WATER', gx + 4, 127, 52, 9, { face: 'small', col: '#e8f0f8', pad: 1 });
     Y.signText(g, 'SEPT 17 2004', gx + 4, 136, 52, 9, { face: 'small', col: '#f0d070', pad: 1 });
   }
-  function borough(g, rnd, x, L) { // the borough building, with the library wing
+  // wing(x0, x1, fn): how the library wing is placed (on the hill it stands a step up the slope, on a plinth)
+  function borough(g, rnd, x, L, wing) { // the borough building, with the library wing
     const w = 220, top = 46;
     stoneTex(g, rnd, x, top, w, BASE_Y - top, '#7a7468'); wetWall(g, rnd, x, top, w, BASE_Y - top);
     R(g, '#5a5448', x - 4, top - 4, w + 8, 6); R(g, WET, x - 4, top - 4, w + 8, 1);
@@ -243,6 +254,7 @@
     L.push({ x: x + 110, w: 24, col: '#ffd890' });
     // library wing: lower brick, big arched reading-room windows with the shelves showing
     const lx = x + w + 4, lw = 110;
+    (wing || ((a, b, f) => f()))(lx - 2, lx + lw + 2, () => {
     brickTex(g, rnd, lx, 88, lw, BASE_Y - 88, '#6a3e30'); wetWall(g, rnd, lx, 88, lw, BASE_Y - 88);
     R(g, '#8a8478', lx - 2, 84, lw + 4, 5); R(g, WET, lx - 2, 84, lw + 4, 1);
     for (let k = 0; k < 3; k++) {
@@ -256,27 +268,31 @@
     R(g, '#1e3a6a', lx + 14, 150, 64, 20); R(g, '#3a5a8a', lx + 14, 150, 64, 1);
     Y.signText(g, 'COMMUNITY', lx + 14, 152, 64, 7, { face: 'serif', col: '#f0f0f0', padY: 0 }); Y.signText(g, 'LIBRARY', lx + 14, 161, 64, 7, { face: 'serif', col: '#f0f0f0', padY: 0 });
     R(g, '#2a4a8a', lx + 92, BASE_Y - 20, 14, 18); R(g, '#1a2a5a', lx + 92, BASE_Y - 20, 14, 3); R(g, '#c8c8d0', lx + 95, BASE_Y - 14, 8, 1); // book return
+    });
     // flag on a bracket over the door
     g.strokeStyle = '#c8c8c8'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 40, 64); g.lineTo(x + 22, 52); g.stroke();
     R(g, '#e8e8e8', x + 8, 52, 14, 9); for (let k = 0; k < 3; k++) R(g, '#b02a2a', x + 8, 53 + k * 3, 14, 1); R(g, '#2a3a7a', x + 16, 52, 6, 5);
     return w + 4 + lw;
   }
-  function hillBack(g, rnd, x0, x1) { // the hillside rising behind the houses: brush, trees, more houses higher up
-    const hy = (x) => 44 - (x - x0) * 0.02 + Math.sin(x * 0.03) * 5;
-    g.fillStyle = '#182018'; g.beginPath(); g.moveTo(x0, BASE_Y); for (let x = x0; x <= x1; x += 4) g.lineTo(x, hy(x)); g.lineTo(x1, BASE_Y); g.fill();
+  function hillBack(g, rnd, x0, x1, hill) { // the hillside rising behind the houses: brush, trees, more houses higher up
+    const gy = (x) => (hill ? hill.y(x) : 0); // the hillside climbs with the street (D40); what stands on it is upright
+    const hy = (x) => 44 - (x - x0) * 0.02 + Math.sin(x * 0.03) * 5 + gy(x);
+    g.fillStyle = '#182018'; g.beginPath(); g.moveTo(x0, BASE_Y + gy(x0)); for (let x = x0; x <= x1; x += 4) g.lineTo(x, hy(x)); g.lineTo(x1, hy(x1)); for (let x = x1; x >= x0; x -= 2) g.lineTo(x, BASE_Y + gy(x)); g.fill();
     for (let x = x0; x < x1; x += 14 + rnd() * 18) Y.BGU.foliage(g, rnd, x, hy(x) + 4, 8 + rnd() * 7, ['#121a14', '#1a261c', '#22321f', '#34482c']);
     for (let x = x0 + 10; x < x1 - 20; x += 30 + rnd() * 30) {
-      const y = hy(x) + 16 + rnd() * 20, c2 = ['#4a4a54', '#5a5048', '#3e4a52'][Math.floor(rnd() * 3)];
+      const y = Math.round(hy(x) + 16 + rnd() * 20), c2 = ['#4a4a54', '#5a5048', '#3e4a52'][Math.floor(rnd() * 3)];
       R(g, c2, x, y, 14, 20); poly(g, Y.shade(c2, 0.7), [x - 2, y, x + 16, y, x + 7, y - 9]);
       if (rnd() < 0.6) { R(g, LIT[Math.floor(rnd() * 4)], x + 3, y + 5, 3, 4); glow(g, x + 4, y + 7, 8, 'rgba(255,210,140,0.3)'); }
       if (rnd() < 0.4) R(g, LIT[Math.floor(rnd() * 4)], x + 8, y + 12, 3, 4);
     }
-    g.fillStyle = 'rgba(40,50,60,0.28)'; g.fillRect(x0, 30, x1 - x0, BASE_Y - 30); // rain haze
+    g.fillStyle = 'rgba(40,50,60,0.28)'; // rain haze
+    for (let x = x0; x < x1;) { const d = gy(x); let x2 = x + 1; while (x2 < x1 && gy(x2) === d) x2++; g.fillRect(x, 30 + d, x2 - x, BASE_Y - 30); x = x2; }
   }
-  function utilityPoles(g, xs, top) { // wooden poles with sagging wires along the hill street
-    for (const x of xs) { R(g, '#3a2e24', x, top, 3, BASE_Y + 8 - top); R(g, '#2a221a', x - 10, top + 4, 23, 2); R(g, '#2a221a', x - 7, top + 14, 17, 2); for (const d of [-9, -2, 4, 11]) R(g, '#9aaa9a', x + d, top + 2, 1, 2); R(g, '#4a4e54', x + 4, top + 18, 6, 9); R(g, WET, x, top, 1, BASE_Y - top); }
+  function utilityPoles(g, xs, top, hill) { // wooden poles with sagging wires along the hill street
+    const gy = (x) => (hill ? hillBase(hill, x, x + 3) : 0);
+    for (const x of xs) { g.save(); g.translate(0, gy(x)); R(g, '#3a2e24', x, top, 3, BASE_Y + 8 - top); R(g, '#2a221a', x - 10, top + 4, 23, 2); R(g, '#2a221a', x - 7, top + 14, 17, 2); for (const d of [-9, -2, 4, 11]) R(g, '#9aaa9a', x + d, top + 2, 1, 2); R(g, '#4a4e54', x + 4, top + 18, 6, 9); R(g, WET, x, top, 1, BASE_Y - top); g.restore(); }
     g.strokeStyle = 'rgba(20,20,24,0.95)'; g.lineWidth = 1;
-    for (let i = 0; i + 1 < xs.length; i++) for (const [d, s] of [[-9, 9], [11, 7], [-6, 12]]) { const a = xs[i], b = xs[i + 1]; g.beginPath(); g.moveTo(a + d, top + 3 + (s === 12 ? 11 : 0)); g.quadraticCurveTo((a + b) / 2, top + 3 + s * 1.6 + (s === 12 ? 11 : 0), b + d, top + 3 + (s === 12 ? 11 : 0)); g.stroke(); }
+    for (let i = 0; i + 1 < xs.length; i++) for (const [d, s] of [[-9, 9], [11, 7], [-6, 12]]) { const a = xs[i], b = xs[i + 1], ya = top + 3 + (s === 12 ? 11 : 0) + gy(a), yb = top + 3 + (s === 12 ? 11 : 0) + gy(b); g.beginPath(); g.moveTo(a + d, ya); g.quadraticCurveTo((a + b) / 2, (ya + yb) / 2 + s * 1.6, b + d, yb); g.stroke(); }
   }
   function crossing(g, x) { // railroad crossing: crossbuck, twin red lights, the gate arm raised
     R(g, '#d8d8d8', x - 1, 60, 3, BASE_Y + 10 - 60); for (let y = 66; y < BASE_Y; y += 12) R(g, '#1a1a1a', x - 1, y, 3, 6);
@@ -348,8 +364,8 @@
     }
     for (let x = x0; x < x1; x += 46) { if (x > A1 - 10 && x < A1 + 10) continue; R(g, 'rgba(70,30,20,0.5)', x, 30, 5, BASE_Y - 34); } // pilasters
     // brewhouse windows: two rows of arches; lit ones show the copper kettles
-    for (let x = x0 + 16, k = 0; x < A1 - 30; x += 46, k++) for (const y of [51, 92]) {
-      const r = rnd(), lit = r < 0.55, bricked = !lit && r > 0.85, wh = y < 80 ? 26 : 32; // upper row shorter, clear of the painted name
+    for (let x = x0 + 16, k = 0; x < A1 - 30; x += 46, k++) for (const y of [54, 92]) {
+      const r = rnd(), lit = r < 0.55, bricked = !lit && r > 0.85, wh = y < 80 ? 23 : 32; // upper row shorter, clear of the painted name
       R(g, '#3a1e14', x - 2, y - 2, 26, wh + 4); g.fillStyle = '#3a1e14'; g.beginPath(); g.arc(x + 11, y + 1, 13, Math.PI, 0); g.fill();
       if (bricked) { brickTex(g, rnd, x, y - 8, 22, wh + 8, '#64321f'); continue; }
       const wc = lit ? '#ffc870' : '#1e1a24';
@@ -361,8 +377,8 @@
     // the painted name, faded, across the top of the brewhouse, and the year on a roundel
     // (a faded cream band on the brick between the corbels and the upper arches, dark lettering)
     { const nw = Y.signMeasure('RIVERTOWN BREWING CO.', 'serif').w + 16, nx = x0 + 200 - nw / 2;
-      R(g, 'rgba(214,200,168,0.82)', nx, 29, nw, 9); R(g, 'rgba(120,70,50,0.35)', nx, 37, nw, 1);
-      Y.signText(g, 'RIVERTOWN BREWING CO.', nx, 29, nw, 9, { face: 'serif', col: '#3a140c', max: 9 }); }
+      R(g, 'rgba(214,200,168,0.82)', nx, 31, nw, 9); R(g, 'rgba(120,70,50,0.35)', nx, 39, nw, 1);
+      Y.signText(g, 'RIVERTOWN BREWING CO.', nx, 31, nw, 9, { face: 'serif', col: '#3a140c', max: 9 }); }
     g.fillStyle = '#8a8478'; g.beginPath(); g.arc(x0 + 188, 80, 9, 0, 7); g.fill(); Y.signText(g, '1888', x0 + 179, 76, 18, 8, { face: 'small', col: '#2a140c', pad: 0 }); // the roundel sits in the pier between windows
     // the taproom door at the brewhouse's end
     const tx = A1 - 86;
@@ -475,34 +491,52 @@
     g.globalAlpha = 1;
   }
 
-  function buildNear(neon) {
-    const w = LEN + W, c = Y.mkCanvas(w, H), g = c.getContext('2d'), rnd = Y.rng(799), L = [];
+  // The near layer. On the hill (D40) every building, pole and lamp stands upright at the ground height of
+  // its footprint; the frame houses climb on stepped stone retaining walls with their stoops carried down
+  // to the sidewalk (SL10); the sidewalk and street are painted flat on `gb` and laid along the hill at the end
+  const WALL = stonePlinth('#6a645a');
+  function buildNear(neon, hill) {
+    const w = LEN + W, c = hillCanvas(w, hill), g = c.getContext('2d'), rnd = Y.rng(799), L = [];
+    const bc = Y.mkCanvas(w, H + (hill ? SLOPE_EXT : 0)), gb = bc.getContext('2d');
+    const lift = (x0, x1, fn, plinth) => hillLift(g, hill, x0, x1, fn, BASE_Y, plinth || null);
+    // window glows stop at the building line: the sidewalk is laid in behind later and must not take them
+    const above = (fn) => { g.save(); g.beginPath(); g.rect(-50, -2000, w + 100, 2000 + BASE_Y); g.clip(); fn(); g.restore(); };
     let x = 0;
+    lift(0, 1000, () => {
     // ---- North Avenue: the shops that took the water
+    above(() => {
     shop(g, rnd, x, 150, { top: 40, col: '#6a3a2a', cornice: 'bracket', sign: 'BORO BIKE SHOP', face: 'black', signBg: '#1e3a5a', signFg: '#f4e8c0', awning: ['#1e3a5a', '#e8e0d0'], interior: '#ffe0a0', display: DISPLAY.bikes, glass: 'REPAIRS', hang: true }, L); x += 154;
     shop(g, rnd, x, 140, { top: 30, col: '#7a4a32', cornice: 'parapet', arch: true, sign: 'Pierogi Palace', face: 'italic', neon: 'rgba(255,90,70,0.6)', signFg: '#ff6a50', neonList: neon, awning: ['#8a1e1e', '#f4e8c0'], interior: '#ffd890', display: DISPLAY.pierogi, glass: 'HOMEMADE', doorLeft: true }, L); x += 144;
     shop(g, rnd, x, 150, { top: 46, col: '#4a3a3a', cornice: 'flat', sign: 'FLOOD CITY TATTOO', face: 'mono', neon: 'rgba(255,60,120,0.6)', signFg: '#ff4080', neonList: neon, canopy: true, interior: '#e8b0c0', display: DISPLAY.tattoo, glass: 'WALK INS' }, L); x += 154;
+    });
     floodMark(g, rnd, 0, x - 4, 150);
+    above(() => {
     Y.HOUSES.mill(g, rnd, x + 3, 84, { wallTop: 140 }); x += 96;
     shop(g, rnd, x, 146, { top: 36, col: '#6a4a3a', cornice: 'bracket', bay: true, sign: 'RECORD EXCHANGE', face: 'serif', signBg: '#3a1e5a', signFg: '#f0d0ff', awning: ['#3a1e5a', '#d8c8e8'], interior: '#f0c890', display: DISPLAY.records, glass: 'BUY SELL TRADE' }, L); x += 150;
     shop(g, rnd, x, 158, { top: 26, col: '#7a3a2a', cornice: 'parapet', sign: 'NORTH AVE HARDWARE', face: 'tall', signBg: '#c02a2a', signFg: '#ffffff', awning: ['#c02a2a', '#f4f4f4'], interior: null, grille: true, doorLeft: true }, L); x += 162;
     shop(g, rnd, x, 136, { top: 50, col: '#d8c8a0', frame: true, cornice: 'bracket', sign: "GIRTY'S RUN CAFE", face: 'sans', signBg: '#2a5a3a', signFg: '#f4e8c0', awning: ['#2a5a3a', '#e8e0d0', '#2a5a3a', '#c8a040'], interior: '#ffd080', display: DISPLAY.cafe, glass: 'COFFEE SOUP PIE' }, L); x += 140;
+    });
+    });
     // ---- the borough building + library
-    hillBack(g, rnd, x + 230, RR_X - 140);
-    x += borough(g, rnd, x + 4, L) + 12;
+    hillBack(g, rnd, x + 230, RR_X - 140, hill);
+    { const bx = x + 4; let lw = 0; lift(bx - 4, bx + 224, () => above(() => { lw = borough(g, rnd, bx, L, (a, b, f) => lift(a, b, f, WALL)); })); x += lw + 12; }
     // ---- up the hill: frame houses perched on retaining walls, and the city steps
     const hill0 = x, poles = [hill0 + 40, hill0 + 230, hill0 + 430, hill0 + 640, RR_X - 160];
     for (let k = 0; x < RR_X - 150; k++) {
-      if (k === 3) { cityStep(g, rnd, x, 92, 'CITY STEPS', poles.concat(LAMPS)); x += 96; continue; }
-      const hw = [84, 76, 90, 80, 74][k % 5];
-      Y.HOUSES.mill(g, rnd, x, hw, { wallTop: 126 + ((k * 7) % 16), insul: k === 5 });
+      if (k === 3) { cityStep(g, rnd, x, 92, 'CITY STEPS', poles.concat(LAMPS), hill); x += 96; continue; }
+      const hw = [84, 76, 90, 80, 74][k % 5], hx = x;
+      // up on its own stretch of the hill; the wall's lower tier and the stoop go down to the sidewalk
+      const d = hill ? hillBase(hill, hx - 4, hx + hw + 4) : 0, drop = hill ? (xx) => hill.y(xx) - d : null;
+      lift(hx - 4, hx + hw + 4, () => Y.HOUSES.mill(g, rnd, hx, hw, { wallTop: 126 + ((k * 7) % 16), insul: k === 5, drop }));
       x += hw + 4 + (k % 2) * 4;
     }
-    utilityPoles(g, poles, 36);
-    // ---- the railroad crossing
+    utilityPoles(g, poles, 36, hill);
+    // ---- the railroad crossing, and everything on from there: up on the hilltop, all at one height
+    lift(RR_X - 146, w, () => {
     railCorridor(g, rnd, RR_X - 146, RR_X + 104);
     crossing(g, RR_X - 50); crossing(g, RR_X + 60);
     // ---- the mural wall, the creek bridge, the laundromat and the tailor
+    above(() => {
     mural(g, rnd, RR_X + 104, CREEK_X - 120);
     creekBridge(g, rnd, CREEK_X - 116, CREEK_X + 106);
     smallShops(g, rnd, CREEK_X + 112, L, neon);
@@ -511,8 +545,11 @@
     beerGarden(g, rnd, GARDEN_X, w, L);
     // string lights over the beer garden
     for (let k = 0; k < 6; k++) { const x0 = GARDEN_X + 100 + k * 140, x1 = x0 + 140; for (let i = 0; i <= 14; i++) { const tt = i / 14, px = x0 + (x1 - x0) * tt, py = 80 + 16 * 4 * tt * (1 - tt); R(g, '#2a2a2a', px, py, 1, 1); if (i % 2) { R(g, '#ffe8a0', px - 1, py + 1, 3, 3); glow(g, px, py + 2, 8, 'rgba(255,220,140,0.45)'); } } }
-    for (const lx of LAMPS) { lamp(g, lx); L.push({ x: lx + 18, w: 8, col: '#ffe6b0', a: 0.8 }); }
-    // ---- ground: rain-slick sidewalk and street
+    });
+    });
+    for (const lx of LAMPS) { lift(lx - 3, lx + 4, () => lamp(g, lx)); L.push({ x: lx + 18, w: 8, col: '#ffe6b0', a: 0.8 }); }
+    // ---- ground: rain-slick sidewalk and street, painted flat and laid along the hill
+    { const g = gb;
     R(g, '#44444e', 0, BASE_Y, w, CURB_Y - BASE_Y);
     for (let xx = 0; xx < w; xx += 28) R(g, '#383842', xx, BASE_Y, 1, CURB_Y - BASE_Y);
     R(g, '#3c3c46', 0, BASE_Y + 13, w, 1);
@@ -535,27 +572,48 @@
     for (let i = 0; i < 46; i++) { const xx = rnd() * w, yy = CURB_Y + 10 + rnd() * 60; g.fillStyle = 'rgba(30,40,60,0.45)'; g.beginPath(); g.ellipse(xx, yy, 14 + rnd() * 20, 3 + rnd() * 2, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(150,170,210,0.12)'; g.beginPath(); g.ellipse(xx - 3, yy - 1, 8, 1, 0, 0, 7); g.fill(); }
     for (let i = 0; i < 30; i++) { const xx = rnd() * w; g.fillStyle = 'rgba(30,40,60,0.4)'; g.beginPath(); g.ellipse(xx, BASE_Y + 8 + rnd() * 16, 8 + rnd() * 10, 2, 0, 0, 7); g.fill(); }
     baseShadow(g, 0, w, BASE_Y, 0.4);
+    if (hill) below(g, w, H, SLOPE_EXT);
+    }
+    hillBand(c, bc, hill); // the ground goes in behind everything standing on it
     return c;
   }
+  // below the frame on the climb: the wet street keeps going (no repeated lane paint or curb)
+  function below(g, w, top, ext) {
+    const r2 = Y.rng(777), gr = g.createLinearGradient(0, top, 0, top + ext); gr.addColorStop(0, '#1e1e28'); gr.addColorStop(1, '#14141c');
+    g.fillStyle = gr; g.fillRect(0, top, w, ext);
+    for (let i = 0; i < w * ext * 0.01; i++) R(g, r2() < 0.5 ? '#26262f' : '#18181f', r2() * w, top + r2() * ext, 1 + Math.floor(r2() * 2), 1);
+    for (let i = 0; i < w / 40; i++) { const xx = r2() * w, yy = top + 6 + r2() * (ext - 12); g.fillStyle = 'rgba(30,40,60,0.45)'; g.beginPath(); g.ellipse(xx, yy, 12 + r2() * 18, 2 + r2() * 2, 0, 0, 7); g.fill(); R(g, 'rgba(150,170,210,0.12)', xx - 6, yy - 1, 8, 1); }
+    for (let x = 0; x < w; x += 90 + Math.floor(r2() * 120)) R(g, '#101016', x, top + Math.floor(r2() * ext), 30 + Math.floor(r2() * 40), 1); // patched cracks
+  }
 
-  // the crossing lights flash, the puddles ripple, rain shows in the lamp light
-  function anim(g, cx, t) {
+  // the crossing lights flash, the puddles ripple, rain shows in the lamp light; on the hill each sits at
+  // its own ground height less the camera's (D41), the neon flickers here (the hill renderer has no neon pass)
+  let HILL = null, NEON = [];
+  function anim(g, cx, t, G) {
+    const cy = HILL && G ? Math.round(G.camY || 0) : 0, hy = (x) => (HILL ? HILL.y(x) - cy : 0);
+    const crossD = hy(RR_X), lampD = (lx) => (HILL ? hillBase(HILL, lx - 3, lx + 4) - cy : 0);
+    for (const n of NEON) {
+      const sx = n.x - cx; if (sx < -n.w || sx > W) continue;
+      const k = Math.floor(t / 5 + n.seed) % 97;
+      if (k === 3 || k === 5 || k === 40) { g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(sx, n.y + n.d - cy, n.w, n.h); }
+    }
     for (const xx of [RR_X - 50, RR_X + 60]) {
       const sx = xx - cx; if (sx < -30 || sx > W + 30) continue;
       const on = (t >> 4) % 2;
-      for (const [dx, k] of [[-12, 0], [10, 1]]) if (on === k) { g.fillStyle = '#ff3030'; g.beginPath(); g.arc(sx + dx, 92, 4, 0, 7); g.fill(); glow(g, sx + dx, 92, 22, 'rgba(255,60,40,0.6)'); }
+      for (const [dx, k] of [[-12, 0], [10, 1]]) if (on === k) { g.fillStyle = '#ff3030'; g.beginPath(); g.arc(sx + dx, 92 + crossD, 4, 0, 7); g.fill(); glow(g, sx + dx, 92 + crossD, 22, 'rgba(255,60,40,0.6)'); }
     }
     g.fillStyle = 'rgba(230,236,255,0.55)';
     for (const lx of LAMPS) {
       const sx = lx + 18 - cx; if (sx < -40 || sx > W + 40) continue;
-      for (let i = 0; i < 9; i++) { const y = 68 + ((t * 5 + i * 37 + lx) % 100), sp = (y - 66) * 0.32; g.fillRect(Math.round(sx - sp + ((i * 53 + lx) % 100) / 100 * sp * 2), y, 1, 5); }
+      const ld = lampD(lx);
+      for (let i = 0; i < 9; i++) { const y = 68 + ((t * 5 + i * 37 + lx) % 100), sp = (y - 66) * 0.32; g.fillRect(Math.round(sx - sp + ((i * 53 + lx) % 100) / 100 * sp * 2), y + ld, 1, 5); }
     }
     for (let i = 0; i < 10; i++) {
-      const ph = (t + i * 23) % 60, x = ((i * 137 + Math.floor((t + i * 23) / 60) * 71) % W), y = 200 + (i * 29) % 60;
+      const ph = (t + i * 23) % 60, x = ((i * 137 + Math.floor((t + i * 23) / 60) * 71) % W), y = 200 + (i * 29) % 60 + hy(cx + x);
       g.strokeStyle = `rgba(200,220,255,${0.4 * (1 - ph / 60)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, ph * 0.25, ph * 0.08, 0, 0, 7); g.stroke();
     }
     g.fillStyle = 'rgba(200,215,240,0.5)';
-    for (let i = 0; i < 14; i++) { const k = Math.floor(t / 4) + i * 7, x = (k * 97 + i * 61) % W, y = BASE_Y + 4 + (k * 31 + i * 17) % (H - BASE_Y - 6); g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillRect(x, y - 1, 1, 1); } // splashes
+    for (let i = 0; i < 14; i++) { const k = Math.floor(t / 4) + i * 7, x = (k * 97 + i * 61) % W, y = BASE_Y + 4 + (k * 31 + i * 17) % (H - BASE_Y - 6) + hy(cx + x); g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillRect(x, y - 1, 1, 1); } // splashes
   }
   function fore(g, cx, t) {
     // lightning: a quick double flash every so often
@@ -578,13 +636,16 @@
   }
 
   Y.BG_THEMES = Y.BG_THEMES || {};
-  Y.BG_THEMES.millvale = () => {
-    const neon = [];
-    const near = buildNear(neon);
+  Y.BG_THEMES.millvale = (o) => {
+    const hill = (o && o.hill) || null, neon = [];
+    HILL = hill;
+    const near = buildNear(neon, hill);
+    neon.forEach((n, i) => Object.assign(n, { seed: i * 31, d: hill ? hillBase(hill, n.x, n.x + n.w) : 0 }));
+    NEON = hill ? neon : [];
     return new Y.ParallaxBG({
       sky: buildSky(),
-      layers: [{ c: buildRidge(), par: PAR.ridge, anim: midAnim }, { c: buildFar(), par: PAR.far }, { c: buildMid(), par: PAR.mid }],
-      near, neon: neon.map((n, i) => Object.assign(n, { seed: i * 31 })),
+      layers: [{ c: buildRidge(), par: PAR.ridge, anim: midAnim }, { c: buildFar(), par: PAR.far, parY: 0.06 }, { c: buildMid(), par: PAR.mid }],
+      near, hill, neon: hill ? [] : neon,
       anim, fore,
       grade: makeGrade({ top: 'rgba(20,40,80,0.22)', bottom: 'rgba(20,30,60,0.12)', vig: 'rgba(0,6,20,0.4)' }),
     });

@@ -6,7 +6,6 @@
   // A stage's `slope` is a list of [x0, x1, k] runs: between x0 and x1 the street turns, and the
   // ground drops k pixels on screen for every pixel walked to the right (negative climbs).
   // A stage's `slope` is built by Y.makeHill (js/background.js); the same hill shapes its background.
-  const SLOPE_EXT = 150;
   const makeSlope = (segs) => Y.makeHill(segs);
   const STAGES = Y.STAGE_LIST = () => [Y.STAGE1, Y.STAGE2, Y.STAGE3, Y.STAGE4, Y.STAGE5, Y.STAGE6, Y.STAGE7, Y.STAGE8, Y.STAGE9, Y.STAGE10, Y.STAGE11, Y.STAGE12, Y.STAGE13, Y.STAGE14, Y.STAGE15].filter(Boolean);
   let curStage = 0;
@@ -35,7 +34,6 @@
       const S = STAGE();
       this.bg = getBg(S.theme, S.slope);
       this.slope = makeSlope(S.slope);
-      if (this.slope && !this.bg.hill) this.bg.extend(SLOPE_EXT, S.below);
       this.camY = 0;
       Y.DIFF = S.difficulty;
     }
@@ -49,20 +47,6 @@
       // keep the whole walkable band on screen: its deepest edge above the bottom, its far edge below the HUD
       const want = sl.at(this.camX + W / 2), minY = hi - 6, maxY = lo + 140;
       this.camY = Math.round(minY <= maxY ? clamp(want, minY, maxY) : (minY + maxY) / 2); // whole pixels: feet and baked ground agree
-    }
-    // screen-space pieces of the view, each with its own straight run of slope
-    slopeSegs(cx) {
-      const sl = this.slope, xs = [cx];
-      for (const [px] of sl.P) if (px > cx && px < cx + W) xs.push(px);
-      xs.push(cx + W);
-      const out = [];
-      for (let i = 0; i < xs.length - 1; i++) {
-        const x0 = xs[i], x1 = xs[i + 1];
-        if (x1 - x0 < 0.5) continue;
-        const d0 = sl.at(x0) - this.camY, d1 = sl.at(x1) - this.camY;
-        out.push({ a: x0 - cx, b: x1 - cx, d0, k: (d1 - d0) / (x1 - x0) });
-      }
-      return out;
     }
     stageMusic() { return STAGE().music || 'stage'; }
     resetStage() {

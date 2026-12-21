@@ -1004,32 +1004,12 @@
   // spec: { sky, skyPar, layers: [{ c, par, y }], near, neon, traffic, pigeons, steam, anim(g, cx, t, G), fore(g, cx, t, G) }
   class ParallaxBG {
     constructor(spec) { Object.assign(this, { neon: [], traffic: [], pigeons: [], steam: [] }, spec); this.pg = this.pigeons.map((p) => ({ x: p.x, y: p.y, hx: p.x, home: p.y, f: p.f || 1, fly: 0, vx: 0 })); }
-    // Angled streets need more street below the frame; paint it once (repeating the roadway,
-    // or with the theme's own `below` painter).
-    extend(ext, below) {
-      if (this.ext) return;
-      const n = Y.mkCanvas(this.near.width, H + ext), g = n.getContext('2d');
-      g.drawImage(this.near, 0, 0);
-      if (below || this.below) (below || this.below)(g, this.near.width, H, ext);
-      else {
-        const band = 26, src = H - band;
-        for (let y = H; y < H + ext; y += band) g.drawImage(this.near, 0, src, this.near.width, band, 0, y, this.near.width, band);
-        const gr = g.createLinearGradient(0, H, 0, H + ext); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.25)');
-        g.fillStyle = gr; g.fillRect(0, H, this.near.width, ext);
-      }
-      this.near = n; this.ext = ext;
-    }
     draw(g, camX, t, G) {
       if (this.sky) g.drawImage(this.sky, -Math.round(camX * (this.skyPar || 0)), 0);
       const cx = Math.round(camX);
       this.updatePigeons(G);
       if (this.hill) { this.drawHill(g, camX, t, G); return; }
-      if (!(G && G.slope)) { this.drawLayers(g, camX, t, G, null); return; }
-      for (const sg of G.slopeSegs(cx)) {
-        g.save(); g.beginPath(); g.rect(Math.floor(sg.a), -60, Math.ceil(sg.b - sg.a) + 1, H + 120); g.clip();
-        this.drawLayers(g, camX, t, G, sg);
-        g.restore();
-      }
+      this.drawLayers(g, camX, t, G);
     }
     // hill stages (D39-D41): nothing skews. Back layers rise and fall at half their parallax (parY), the
     // near layer is a world-space canvas read at the camera's height, anim gets G (camY) and places itself
@@ -1044,19 +1024,14 @@
       g.drawImage(this.near, cx, sy, W, H, 0, 0, W, H);
       if (this.anim) this.anim(g, cx, t, G);
     }
-    // shear a piece of the view: verticals stay upright, horizontals tilt with the street
-    shear(g, sg, par) { if (sg) g.transform(1, sg.k * par, 0, 1, 0, par * (sg.d0 - sg.k * sg.a)); }
-    drawLayers(g, camX, t, G, sg) {
+    drawLayers(g, camX, t, G) {
       for (const L of this.layers) {
         const lx = -Math.round(camX * L.par);
-        g.save(); this.shear(g, sg, L.par);
         g.drawImage(L.c, lx, L.y || 0); if (L.anim) L.anim(g, lx, t);
-        g.restore();
       }
       const cx = Math.round(camX);
-      g.save(); this.shear(g, sg, 1);
-      const nh = H + (this.ext || 0);
-      g.drawImage(this.near, cx, 0, W, nh, 0, 0, W, nh);
+      g.save();
+      g.drawImage(this.near, cx, 0, W, H, 0, 0, W, H);
       // flickering neon
       for (const n of this.neon) {
         const sx = n.x - cx;
@@ -1104,8 +1079,7 @@
     drawFore(g, camX, t, G) {
       if (this.fore) {
         const cx = Math.round(camX);
-        if (G && G.slope && !this.foreFlat && !this.hill) for (const sg of G.slopeSegs(cx)) { g.save(); g.beginPath(); g.rect(Math.floor(sg.a), -60, Math.ceil(sg.b - sg.a) + 1, H + 120); g.clip(); this.shear(g, sg, 1); this.fore(g, cx, t, G); g.restore(); }
-        else this.fore(g, cx, t, G);
+        this.fore(g, cx, t, G); // screen space; hill themes place world pieces themselves (D41)
       }
       if (this.grade) g.drawImage(this.grade, 0, 0);
     }

@@ -40,7 +40,8 @@ fs.mkdirSync(outDir, { recursive: true });
     const r = await p.evaluate((si) => {
       const S = Y.STAGE_LIST()[si], recs = [];
       const crop = (cv, a) => {
-        const [x, y, w, h] = a.out, pad = 3;
+        const [ox, oy, w, h] = a.out, pad = 3, P = a.snap; // crop in canvas pixels (a hill near canvas is drawn translated)
+        const x = P ? P.x + 2 + Math.round(ox - a.box[0]) : ox, y = P ? P.y + 2 + Math.round(oy - a.box[1]) : oy;
         const c = Y.mkCanvas(w + pad * 2, h + pad * 2);
         c.getContext('2d').drawImage(cv, x - pad, y - pad, w + pad * 2, h + pad * 2, 0, 0, w + pad * 2, h + pad * 2);
         return c;

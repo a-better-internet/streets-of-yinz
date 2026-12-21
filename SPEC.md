@@ -4,7 +4,7 @@ The living spec. Read it before work; update it after. Each decision records its
 feature has acceptance criteria that the `reviewer` agent checks against.
 
 Status: rounds 1-9 are built. The spec was written after the fact from rounds 1-7; the user
-approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was approved and built. Round 10 (D29-D43) is specified and approved; the upright-hills redesign (D39-D43) starts with the stage 5 pilot. Sign lettering (D37, D38) comes first: the user found many signs unreadable or sloppy.
+approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was approved and built. Round 10 (D29-D43) is specified and approved; the upright-hills redesign (D39-D44) is built on all five hill stages. Sign lettering (D37, D38) comes first: the user found many signs unreadable or sloppy.
 
 ## Goals
 
@@ -72,6 +72,7 @@ approved it as the baseline in Round 8, with D14-D19. Round 9 (D20-D28) was appr
 | D41 | **Back layers rise and fall at half their parallax rate**: each is drawn at `dy = -round(camY * parY)`, `parY = par / 2` by default (a theme may lower it). `camY` is a whole number so feet and the baked ground agree to the pixel. Every slope stage paints a real `foot` under each back layer (hillside, terraces, more wall), deep enough for its camY range; no smeared repeat of the bottom rows. The sky stays fixed | User's pick (half rate): calmer, and less art needed below each layer. A foot means a hollow never shows a gap |
 | D42 | **Gameplay is unchanged**: slope runs, easing, `at(x)`, camera clamping, fighter/shadow/effect offsets, sections, waves, props and items stay as they are. No walkable stairs; stairs and terraces appear as scenery | User's pick: keep smooth slopes. Keeping the walk path identical keeps bot.js and the fights valid |
 | D43 | **Build order**: before surveys of all five slope stages first; the lead builds the kit, game.js and tools, and converts stage 5 (the user's screenshot) as the pilot, then shows the user before/after. Only after the user's OK do builders convert 7+8, 10 (with its D29 art pass) and 11 in parallel. Hill work is not put in the artifact until all five stages are converted and reviewed | User's pick (pilot first). A half-converted stage looks broken |
+| D44 | Hill details as built: Sharpsburg's expressway deck is level, drawn from a slab in `anim` with its underside at world y 100, and never higher on screen than y 48, so it stays below the HUD; its piers lengthen down to the road. Millvale's houses stand on stepped stone retaining walls (`Y.HOUSES.mill` option `drop`), and its far layer uses `parY` 0.06. At Construction Junction the raised back floor is a concrete dock deck from x 3654, the hanging signs stay at ceiling height and the truss sits at y 31-50. Frick Park's dry-laid walls step with the grade in 30 px lengths and its WPA steps each stand on their own ground. Neon, steam and pigeons on hill stages are drawn by the theme's `anim` | Recorded from the Round 10 hill conversions; the deck rule is the only way to keep it level and on screen across Sharpsburg's 90 px drop without changing the camera |
 
 ## Story and stage order
 
@@ -200,13 +201,14 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 - K1. *(Retired with D30: no slope joins remain.)*
 - SL1. (speccheck) `js/background.js` has no `shear`, `slopeSegs` or `foreFlat`; `js/game.js` has no
   `slopeSegs`; no background file sets `foreFlat`.
-- SL2. (signaudit) Every layer, near, sky, `anim` and `fore` draw in an audited frame runs under an
-  integer translate only; anything else is flagged SKEW.
+- SL2. (`tools/slopecheck.js`) On every slope stage, layer, near and sky images are drawn under an
+  integer translate only, and no `anim` or `fore` image, rect or path is drawn under a shear; anything
+  else is flagged SKEW. (Moved from signaudit: slopecheck already renders every slope run.)
 - SL3. (signaudit) HIDDEN and OFFSCREEN account for the vertical offset: a sign is on screen only if
   its box is inside y 31-270 at the tried camera position.
 - SL4. (`tools/slopecheck.js`) Across every slope run, at 30 px camera steps: the ground band's top
-  edge is at `y(x) - camY` (feet on the ground), `camY` is an integer, and no transparent pixel or
-  gap shows below the HUD.
+  edge is at `y(x) - camY` (feet on the ground), `camY` is an integer, the near layer's source row is
+  never clamped (CLAMP), and no transparent pixel or gap shows below the HUD.
 - SL5. Flat stages are pixel-identical before and after (survey stages 1, 9, 13 at 0, 1200, 2400).
 - SL6. (reviewer, surveys) On every hill, mausoleums, stones, houses, piers, racks, trees, posts and
   signs are upright; every base meets the ground or a plinth (no floating bases, no doors cut by the
@@ -236,9 +238,11 @@ Stosh Kowalski chases the Jaggerbush family's stolen loot across Pittsburgh. Eac
 - TC2. Touch: the pad and any button work at the same time; BACK does the back attack with one tap.
   The user tries it on a real phone, since Playwright can't stand in for a thumb.
 - PS1. Losing focus or hiding the tab during play opens the pause menu; nothing pauses on the title,
-  story or menus.
+  story or menus. Cutscenes (boss intros) and door fades don't auto-pause either: resuming always
+  returns to play, which would cut them short.
 - PS2. The pause menu's SOUND item works with keyboard, gamepad and touch; gamepad Select toggles
-  sound; the setting survives a reload.
+  sound; the setting survives a reload. On the SOUND row, attack and left/right toggle it, while
+  Esc, P and Enter (start) resume, so leaving the menu never flips the setting by accident.
 - DF1. (speccheck) From stage 2 on, `difficulty.dmg` and `difficulty.hp` are at least the previous
   stage's, and one of them is higher.
 - LW1. In a stage 10 bot run, never more than 6 dropped weapons are on the floor at once, and stage-

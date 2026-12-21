@@ -1319,6 +1319,7 @@
       }
     }
     drawShadow(ctx, cam) {
+      if (this.loose && this.t >= 720 && (this.t >> 2) % 2) return; // blinks with the item
       ctx.fillStyle = 'rgba(0,0,0,0.3)';
       ctx.beginPath(); ctx.ellipse(Math.round(this.x - cam), Math.round(this.y), 10, 2.5, 0, 0, 7); ctx.fill();
     }

@@ -482,15 +482,17 @@
   }
 
   // ---------------------------------------------------------------- animation
-  const DEER = { x: S.creek + 220, run: 0 };
+  const DEER = { x: S.creek + 220, run: 0, t0: null };
   // world-space pieces sit at their ground height on the hill, less the camera's (D41); sky things stay put
   let HILL = null;
   const camY = (G) => (HILL && G ? Math.round(G.camY || 0) : 0);
   const gyAt = (x, G) => (HILL ? HILL.y(Math.round(x)) - camY(G) : 0);
   function anim(g, cx, t, G) {
     const px = G && G.player ? G.player.x : -9999;
-    if (!DEER.run && Math.abs(px - DEER.x) < 220) DEER.run = 1;
-    if (DEER.run) DEER.run++;
+    // the run is timed off game time t (fixed 60 Hz), not per draw; a fresh pass (restart, continue) far back resets it
+    if (DEER.t0 != null && (px < DEER.x - 600 || t < DEER.t0)) DEER.t0 = null;
+    if (DEER.t0 == null && Math.abs(px - DEER.x) < 220) DEER.t0 = t;
+    DEER.run = DEER.t0 == null ? 0 : t - DEER.t0 + 1;
     const dx = DEER.x + (DEER.run ? DEER.run * 4 : 0), sx = Math.round(dx - cx), sy = BASE_Y - 26 + gyAt(dx + 9, G) - (DEER.run ? Math.round(Math.abs(Math.sin(DEER.run * 0.25)) * 8) : 0);
     if (sx > -30 && sx < W + 30 && DEER.run < 200) {
       R(g, '#8a5a30', sx, sy, 18, 8); R(g, '#a8703a', sx + 1, sy, 16, 2); R(g, '#f0e8d8', sx - 2, sy + 1, 3, 3); R(g, '#e8dcc8', sx + 3, sy + 6, 12, 2);
@@ -549,7 +551,7 @@
 
   Y.BG_THEMES = Y.BG_THEMES || {};
   Y.BG_THEMES.frick = (o) => {
-    DEER.run = 0;
+    DEER.run = 0; DEER.t0 = null;
     const hill = (o && o.hill) || null; HILL = hill;
     return new Y.ParallaxBG({
       sky: buildSky(),

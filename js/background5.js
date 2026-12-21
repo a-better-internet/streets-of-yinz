@@ -516,8 +516,8 @@
     // world-space pieces sit at their ground height on the hill, less the camera's (D41)
     const cy = HILL && G ? Math.round(G.camY || 0) : 0, hy = (x) => (HILL ? HILL.y(x) - cy : 0);
     g.save();
-    for (let i = 0; i < VOTIVES.length; i++) { g.setTransform(1, 0, 0, 1, 0, hy(VOTIVES[i])); const x = VOTIVES[i] - cx; if (x < -20 || x > W + 20) continue; const f = 0.6 + 0.4 * Math.sin(t * 0.3 + i * 2) * Math.sin(t * 0.13 + i); R(g, '#8a1a1a', x - 2, BASE_Y - 6, 5, 6); R(g, '#ffd060', x, BASE_Y - 9 + (f > 0.8 ? -1 : 0), 1, 2); glow(g, x, BASE_Y - 6, 10 + f * 4, `rgba(255,180,90,${0.3 + f * 0.25})`); }
-    for (let i = 0; i < NEAR_OWLS.length; i++) { const x = NEAR_OWLS[i] - cx; if (x < -10 || x > W + 10) continue; if (((t + i * 97) % 260) < 8) continue; R(g, '#e8c040', x - 2, 61, 1, 1); R(g, '#e8c040', x + 1, 61, 1, 1); }
+    for (let i = 0; i < VOTIVES.length; i++) { const x = VOTIVES[i] - cx; if (x < -20 || x > W + 20) continue; const vy = hy(VOTIVES[i]); g.save(); g.translate(0, vy); const f = 0.6 + 0.4 * Math.sin(t * 0.3 + i * 2) * Math.sin(t * 0.13 + i); R(g, '#8a1a1a', x - 2, BASE_Y - 6, 5, 6); R(g, '#ffd060', x, BASE_Y - 9 + (f > 0.8 ? -1 : 0), 1, 2); glow(g, x, BASE_Y - 6, 10 + f * 4, `rgba(255,180,90,${0.3 + f * 0.25})`); g.restore(); }
+    for (let i = 0; i < NEAR_OWLS.length; i++) { const [ox, od] = NEAR_OWLS[i], x = ox - cx, ey = 61 + od - cy; if (x < -10 || x > W + 10) continue; if (((t + i * 97) % 260) < 8) continue; R(g, '#e8c040', x - 2, ey, 1, 1); R(g, '#e8c040', x + 1, ey, 1, 1); }
     g.restore();
     { const lx = LAKE0 + 330 - cx; if (lx > -30 && lx < W + 30) for (let k = 0; k < 6; k++) { const y = 149 + k * 3, sw = 4 + k * 1.5, ph = Math.sin(t * 0.06 + k * 1.9); R(g, `rgba(230,236,220,${0.32 - k * 0.04})`, Math.round(lx - sw / 2 + ph * 2), y, Math.round(sw), 1); } }
     for (let i = 0; i < 3; i++) {
@@ -560,7 +560,6 @@
     sky: buildSky(),
     layers: [{ c: buildRidge(), par: PAR.ridge }, { c: buildFar(), par: PAR.far }, { c: buildMid(), par: PAR.mid }],
     near: buildNear(hill), hill,
-    below,
     anim, fore,
     grade: makeGrade({ top: 'rgba(20,30,80,0.2)', vig: 'rgba(0,4,20,0.5)' }),
   }); };

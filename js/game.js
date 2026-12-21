@@ -276,6 +276,7 @@
       const I = Y.Input;
       if (I.pressed.mute) Y.Sound.toggle();
       this.updateSnow();
+      if (this.bg && this.bg.updatePigeons) this.bg.updatePigeons(this);
       switch (this.state) {
         case 'title': this.updateTitle(I); break;
         case 'warp': this.updateWarp(I); break;
@@ -371,9 +372,10 @@
       if (I.pressed.down) { this.pauseI = (this.pauseI + 1) % N; Y.Audio.sfx('tick'); }
       if (this.pauseI === 1 && (I.pressed.left || I.pressed.right)) { Y.Sound.toggle(); Y.Audio.sfx('select'); return; }
       if (I.pressed.start || I.pressed.attack) {
-        if (this.pauseI === 1) { Y.Sound.toggle(); Y.Audio.sfx('select'); return; }
+        // on SOUND, attack (or left/right) toggles; Esc/P/Enter still resume, so leaving the menu never flips the setting
+        if (this.pauseI === 1 && !I.pressed.start) { Y.Sound.toggle(); Y.Audio.sfx('select'); return; }
         Y.Audio.sfx('select');
-        if (this.pauseI === 0) this.state = 'play';
+        if (this.pauseI <= 1) this.state = 'play';
         else if (this.pauseI === 2) { this.state = 'warp'; this.warpT = 0; this.warp.stage = this.stageI; this.warp.cp = 0; this.player = new Y.Player(); }
         else this.toTitle();
       }

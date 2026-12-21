@@ -27,11 +27,16 @@ const only = process.argv[2] ? process.argv[2].split(',').map(Number) : null;
       const canv = new Set([bg.near, bg.sky].concat(bg.layers.map((l) => l.c)));
       const di = c.drawImage.bind(c);
       c.drawImage = function (img, ...a) { if (canv.has(img)) { const T = c.getTransform(); if (T.b || T.c || T.a !== 1 || T.d !== 1 || T.e % 1 || T.f % 1) fails.push('SKEW at camera ' + Math.round(g.camX)); } return di(img, ...a); };
+      // anim and fore draws (any image, rect or path) may never shear the scene (SL2)
+      const skewed = () => { const T = c.getTransform(); return T.b || T.c; };
+      for (const fn of ['fillRect', 'fill', 'stroke']) { const o = c[fn].bind(c); c[fn] = function (...a) { if (skewed()) fails.push('SKEW ' + fn + ' at camera ' + Math.round(g.camX)); return o(...a); }; }
+      const di2 = c.drawImage; c.drawImage = function (img, ...a) { if (!canv.has(img) && skewed()) fails.push('SKEW drawImage at camera ' + Math.round(g.camX)); return di2(img, ...a); };
       const band = bg.near.band, nd = bg.near.getContext('2d');
       for (const [x0, x1] of S.slope) {
         for (let cam = Math.max(0, x0 - 480); cam <= x1 + 30; cam += 30) {
           g.camX = cam; g.lock = { x: cam }; c.clearRect(0, 0, 480, 270); g.render(c);
           if (g.camY % 1) fails.push('CAMY ' + g.camY + ' at camera ' + cam);
+          { const sy = Math.round(g.camY) - hill.top; if (sy < 0 || sy > bg.near.height - 270) fails.push('CLAMP near source row ' + sy + ' at camera ' + cam); }
           const im = c.getImageData(0, 31, 480, 239).data; let holes = 0;
           for (let i = 3; i < im.length; i += 4) if (im[i] < 255) holes++;
           if (holes) fails.push('HOLE ' + holes + ' px at camera ' + cam);

@@ -142,8 +142,9 @@ upright, the game pauses and asks you to turn it.
 
 **Angled streets.** Some stretches tilt: Millvale's climb up the hill, Sharpsburg's run down under
 the expressway, the cemetery lanes, Construction Junction's forklift ramp, and Frick Park's descent
-into the hollow and the climb back out. The street, buildings and floor shear with the slope, the
-camera follows up and down, and the fighters stay upright on it.
+into the hollow and the climb back out. Only the ground tilts: houses, stones and
+posts stay upright on stepped walls and plinths, the camera follows up and down, and the fighters stay
+upright on it.
 
 **Menus.** On the title screen, choose START GAME or WARP (STAGE SELECT). The pause menu also has
 WARP and QUIT TO TITLE.
@@ -281,7 +282,7 @@ js/input.js         keyboard, gamepad and touch
 js/audio.js         synthesized sound effects and chiptune music (WebAudio)
 js/figure.js        jointed character renderer, poses, weapon shapes
 js/data.js          character looks, weapons, food, enemy roster, boss configs
-js/background.js    parallax renderer (with angled-street shearing) + texture kit, and downtown Pittsburgh (stage 1)
+js/background.js    parallax renderer (with the upright-hill kit) + texture kit, and downtown Pittsburgh (stage 1)
 js/houses.js        Pittsburgh houses: Bloomfield brick and frame houses, Millvale hillside houses, city steps
 js/background2.js   the Strip District (stage 2)
 js/background3.js   Butler St and Belvedere's, outside and in (stage 3)
@@ -340,7 +341,9 @@ js/main.js          boot and fixed-timestep loop
   optional neon flicker, traffic lights, pigeons, steam vents, an animation hook, a foreground hook and
   a color `grade` overlay. The shared texture kit is in `Y.BGU`.
 - **Angled streets:** give a stage `slope: [[x0, x1, k], ...]`: between x0 and x1 the floor drops
-  (k > 0) or climbs (k < 0) by k pixels per pixel, eased in and out at the ends.
+  (k > 0) or climbs (k < 0) by k pixels per pixel, eased in and out at the ends. The theme then
+  builds its near layer with the hill kit in `Y.BGU` (`hillCanvas`, `hillLift`, `stonePlinth`, `hillBand`), so
+  scenery stands upright and only the ground inclines; see `js/background5.js`.
 - **Signs:** draw lettering with `Y.signText(g, text, x, y, w, h, { face, col, ... })`; it always
   fits the box.
 

@@ -100,6 +100,11 @@ user before going parallel**.
   canvases; only moving things go in `anim`/`fore`. Layer canvas width is `ceil(W + LEN*par) + 4`.
   Use the shared kit `Y.BGU` (brickTex, lampPost, meter, hydrant, sidewalkDetail, streetDetail,
   glow, grime, foliage...).
+- **Hills** (stages with `slope`): scenery is always upright and only the ground inclines (D39-D41).
+  The theme gets `o.hill`, builds its near layer with `hillCanvas`, stands each piece with `hillLift`
+  (plus a plinth painter such as `stonePlinth` where the ground falls away), paints ground surfaces flat
+  and lays them with `hillBand`, and places world pieces in `anim` with `hill.y(x) - camY`. Never shear
+  or skew a layer. `node tools/slopecheck.js` must pass; `js/background5.js` is the worked example.
 - **Enemies and bosses** are data in `js/data.js` (`STYLES`, `ETYPES`, `BOSSES`); new attack
   behaviors go in `js/entities.js` (`EATK`, `RANGED`, boss move handlers). Bosses summon backup at
   62% and 30% health.
@@ -121,6 +126,8 @@ Run from the repo root. Stage numbers in URLs are 1-based; tool arguments are 0-
 - `node tools/bot.js "file://$PWD/index.html?stage=13&god" /tmp/b13/s 150`: plays the stage
   automatically for 150 s, logs state every 10 s and screenshots. Pass if it reaches the boss or
   clears, and prints `errors: 0` with no `PAGEERR`.
+- `node tools/slopecheck.js 5,7`: hill stages keep feet on the ground, whole-pixel camera, no holes,
+  no skewed draws. Must report 0 failed.
 - `ST=12,13 node tools/bossprobe.js`: cycles each boss through its moves; every move in the boss's
   `moves` list should show up, with 0 errors.
 - `node tools/survey.js 12 0,480,960 /tmp/s13-`: clean background screenshots (no HUD or fighters)

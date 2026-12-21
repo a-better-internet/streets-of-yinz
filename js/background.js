@@ -1007,7 +1007,6 @@
     draw(g, camX, t, G) {
       if (this.sky) g.drawImage(this.sky, -Math.round(camX * (this.skyPar || 0)), 0);
       const cx = Math.round(camX);
-      this.updatePigeons(G);
       if (this.hill) { this.drawHill(g, camX, t, G); return; }
       this.drawLayers(g, camX, t, G);
     }
@@ -1068,7 +1067,7 @@
       if (this.anim) this.anim(g, cx, t, G);
       g.restore();
     }
-    // pigeons: peck about, scatter when Stosh comes near (once per frame, however the view is cut)
+    // pigeons: peck about, scatter when Stosh comes near (called from the game's fixed 60 Hz update, not per draw)
     updatePigeons(G) {
       const px = G && G.player && G.state === 'play' ? G.player.x : -9999;
       for (const p of this.pg) {

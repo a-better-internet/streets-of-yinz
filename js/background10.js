@@ -6,8 +6,12 @@
 // a ramp up to the back half, and the loading dock where Demo Dom works.
 (function (Y) {
   const W = Y.W, H = Y.H, LEN = 5200;
-  const { R, poly, glow, grime, makeGrade, BASE_Y } = Y.BGU;
+  const { R, poly, glow, grime, makeGrade, BASE_Y, hillCanvas, hillBase, hillBand, SLOPE_EXT } = Y.BGU;
   const PAR_BACK = 0.82;
+  // the forklift ramp (stage slope run 3760-3980) climbs to the raised back half. Its deck starts a
+  // little before the ramp: a concrete dock edge with a hazard nosing and a rail (SL10)
+  const DECK_X0 = 3654, RAMP0 = 3760, RAMP1 = 3980;
+  let HILL = null;
   const S = { doors: 420, windows: 1260, plumbing: 1860, lighting: 2760, lumber: 3360, cabinets: 3980, dock: 4600 };
   const BLUE = '#2a5aa8', BLUE_D = '#1a3a78', ORANGE = '#e8780c', ORANGE_D = '#a85008';
   const WOODS = ['#a8743a', '#c89050', '#8a5a28', '#d8b078', '#6a4220', '#b88a58'];
@@ -30,21 +34,23 @@
       g.fillStyle = sk; g.fillRect(x, 0, 70, 10); for (let k = 0; k < 70; k += 14) R(g, '#9aa0a8', x + k, 0, 1, 10);
       glow(g, x + 35, 10, 60, 'rgba(255,250,220,0.35)');
     }
-    // the long girder truss, joists butting into it
-    R(g, '#5a5e64', 0, 28, w, 3); R(g, '#5a5e64', 0, 44, w, 3);
+    // the long girder truss, joists butting into it; level, and kept below the HUD (y 31 on) at every camera height
+    R(g, '#3e4248', 0, 30, w, 1); R(g, '#5a5e64', 0, 31, w, 3); R(g, '#7a7e84', 0, 31, w, 1); R(g, '#5a5e64', 0, 45, w, 3);
     g.strokeStyle = '#5a5e64'; g.lineWidth = 2; g.beginPath();
-    for (let x = 0; x < w; x += 16) { g.moveTo(x, 31); g.lineTo(x + 8, 44); g.lineTo(x + 16, 31); }
+    for (let x = 0; x < w; x += 16) { g.moveTo(x, 34); g.lineTo(x + 8, 45); g.lineTo(x + 16, 34); }
     g.stroke();
-    for (let x = 0; x < w; x += 48) { R(g, '#4a4e54', x, 30, 3, 16); R(g, '#6a6e74', x, 30, 1, 16); }
+    for (let x = 0; x < w; x += 48) { R(g, '#4a4e54', x, 33, 3, 13); R(g, '#6a6e74', x, 33, 1, 13); }
     // sprinkler main and conduit
-    R(g, '#c02020', 0, 50, w, 2); for (let x = 30; x < w; x += 96) { R(g, '#c02020', x, 50, 1, 6); R(g, '#c8a040', x - 1, 56, 3, 2); }
-    R(g, '#7a7e84', 0, 56, w, 1);
+    R(g, '#c02020', 0, 51, w, 2); for (let x = 30; x < w; x += 96) { R(g, '#c02020', x, 51, 1, 5); R(g, '#c8a040', x - 1, 56, 3, 2); }
+    R(g, '#7a7e84', 0, 58, w, 1);
     // painted concrete-block back wall with a safety stripe
     R(g, '#b8b4a8', 0, 60, w, BASE_Y - 60);
     for (let y = 60; y < BASE_Y; y += 8) { R(g, '#a8a498', 0, y, w, 1); for (let x = ((y / 8) % 2) * 12; x < w; x += 24) R(g, '#a8a498', x, y, 1, 8); }
     R(g, '#2a5aa8', 0, 118, w, 4); R(g, '#e0c020', 0, BASE_Y - 10, w, 10);
     for (let x = 0; x < w; x += 20) poly(g, '#1a1a1a', [x, BASE_Y - 10, x + 8, BASE_Y - 10, x + 2, BASE_Y, x - 6, BASE_Y]);
     grime(g, 0, 60, w, BASE_Y - 60, 0.18);
+    // the floor runs on under the wall's foot (seen when the camera climbs the ramp, D41)
+    R(g, '#7a7a74', 0, BASE_Y, w, H - BASE_Y); R(g, '#5a5a56', 0, BASE_Y, w, 2);
     // spiral duct running under the roof deck, on hangers
     const dg = g.createLinearGradient(0, 14, 0, 26); dg.addColorStop(0, '#6a6e74'); dg.addColorStop(0.35, '#c8ccd2'); dg.addColorStop(1, '#5a5e64');
     g.fillStyle = dg; g.fillRect(0, 14, w, 12); for (let x = 0; x < w; x += 10) R(g, 'rgba(40,44,50,0.35)', x, 14, 1, 12); for (let x = 0; x < w; x += 120) { R(g, '#3a3e44', x, 0, 1, 14); R(g, '#3a3e44', x - 2, 12, 5, 2); }
@@ -215,13 +221,13 @@
   function countertops(g, rnd, x) { // granite and laminate slabs leaning face-out against the wall
     const C = [['#3a3a40', '#8a8a90'], ['#c8bca8', '#8a7a68'], ['#e8e4dc', '#a8a49c'], ['#5a2a2a', '#9a6a5a'], ['#2a3a2a', '#7a8a7a']];
     for (let k = 0; k < 5; k++) {
-      const [b, sp] = C[k], sx = x + k * 16, top = 84 + (k % 2) * 8, sw = 34;
+      const [b, sp] = C[k], sx = x + k * 16, top = 98 + (k % 2) * 8, sw = 34;
       poly(g, '#1a1a1a', [sx - 1, BASE_Y, sx + 5, top - 1, sx + sw + 6, top - 1, sx + sw + 1, BASE_Y]);
       poly(g, b, [sx, BASE_Y, sx + 6, top, sx + sw + 5, top, sx + sw, BASE_Y]);
       for (let i = 0; i < 60; i++) { const fy = rnd(), fx = rnd(); R(g, sp, sx + fx * (sw - 2) + (1 - fy) * 6, top + fy * (BASE_Y - top - 2), 1, 1); }
       R(g, Y.shade(b, 1.3), sx + 6, top, sw - 1, 1); R(g, 'rgba(255,255,255,0.12)', sx + 10, top + 4, 3, BASE_Y - top - 8);
     }
-    tag(g, x + 40, 112, '$50');
+    tag(g, x + 40, 120, '$50');
   }
 
   // ---------------------------------------------------------------- the sections
@@ -256,7 +262,7 @@
     // the door wall: a run of doors on display, all different
     let dx = x1 - 110;
     for (let k = 0; k < 4; k++) { doorFace(g, rnd, dx + k * 26, 96, 22, BASE_Y - 98, ['panel', 'glass', 'wood', 'screen'][(k + Math.floor(rnd() * 4)) % 4]); tag(g, dx + k * 26 + 4, 132, '$' + (20 + k * 15)); }
-    hangSign(g, x0 + 140, 18, 70, 18, 'DOORS', { face: 'black', col: '#ffffff', bg: '#c02020', max: 14 });
+    hangSign(g, x0 + 140, 36, 70, 18, 'DOORS', { face: 'black', col: '#ffffff', bg: '#c02020', max: 14 });
   }
   function windowsAisle(g, rnd, x0, x1) {
     rack(g, rnd, x0, 200, (lv, sx, sy, sw, sh) => {
@@ -315,22 +321,25 @@
     R(g, '#c8a878', wx + 196, BASE_Y - 14, 40, 14); R(g, '#a8885a', wx + 196, BASE_Y - 14, 40, 2); Y.signText(g, 'BULBS $1', wx + 196, BASE_Y - 12, 40, 10, { face: 'small', col: '#3a2a1a' });
     hangSign(g, x0 + 40, 36, 96, 18, 'Lighting', { face: 'italic', col: '#ffe060', bg: '#1a1a1a', lower: true, max: 13 });
   }
-  function lumberAisle(g, rnd, x0, x1) {
-    // cantilever racks: arms sticking out of a center column, boards on every arm
-    for (let x = x0; x < x1 - 40; x += 300) {
+  function lumberAisle(g, rnd, x0, x1, lift) {
+    // cantilever racks: arms sticking out of a center column, boards on every arm. lift(x, fn) stands a
+    // piece on the lower floor or up on the dock deck, by where it is
+    for (let x = x0; x < x1 - 40; x += 300) lift(x, () => {
       R(g, BLUE_D, x + 140, 58, 8, BASE_Y - 58); R(g, BLUE, x + 140, 58, 6, BASE_Y - 58);
       for (const y of [86, 116, 146]) { R(g, ORANGE_D, x, y, 288, 4); R(g, ORANGE, x, y, 288, 3); boards(g, rnd, x + 4, y - 22, 280, 22); }
       boards(g, rnd, x + 4, BASE_Y - 22, 280, 22);
+      R(g, BLUE_D, x + 136, BASE_Y - 3, 16, 3); // the column's foot plate
       tag(g, x + 60, 92, '2X4'); tag(g, x + 240, 122, 'TRIM'); // clear of the moulding bins and the ramp sign's pole
-    }
+    });
     // bins of trim moulding standing up
-    for (let k = 0; k < 4; k++) { const bx = x0 + 30 + k * 150; for (let j = 0; j < 12; j++) R(g, WOODS[(j + k) % 6], bx + j * 2, BASE_Y - 60 - (j * 7) % 14, 2, 60 + (j * 7) % 14); R(g, '#3a3a3a', bx - 2, BASE_Y - 16, 28, 16); }
+    for (let k = 0; k < 4; k++) { const bx = x0 + 30 + k * 150; lift(bx, () => { for (let j = 0; j < 12; j++) R(g, WOODS[(j + k) % 6], bx + j * 2, BASE_Y - 60 - (j * 7) % 14, 2, 60 + (j * 7) % 14); R(g, '#3a3a3a', bx - 2, BASE_Y - 16, 28, 16); R(g, '#5a5a5a', bx - 2, BASE_Y - 16, 28, 1); }); }
+    // the hanging signs hang from the level ceiling, so they are not lifted with the deck
     hangSign(g, x0 + 200, 36, 84, 18, 'LUMBER', { face: 'bold', col: '#1a1a1a', bg: '#e0c020' });
     hangSign(g, x0 + 420, 36, 60, 18, 'Trim', { face: 'serif', col: '#ffffff', bg: '#3a6a4a', lower: true });
   }
   function cabinetsAisle(g, rnd, x0, x1) {
     rack(g, rnd, x0, 240, (lv, sx, sy, sw, sh) => {
-      if (lv === 2) { fridge(g, sx + 4, sy + sh, '#9aa858', true); fridge(g, sx + 30, sy + sh, '#e0b040', true); stove(g, sx + 58, sy + sh, '#e0b040'); stove(g, sx + 86, sy + sh, '#f4f4f0'); fridge(g, sx + 114, sy + sh, '#a05a2a', true); stove(g, sx + 142, sy + sh, '#9aa858'); tag(g, sx + 172, sy + sh - 30, '$40'); return; }
+      if (lv === 2) { fridge(g, sx + 4, sy + sh, '#9aa858', true); fridge(g, sx + 30, sy + sh, '#e0b040', true); stove(g, sx + 58, sy + sh, '#e0b040'); stove(g, sx + 86, sy + sh, '#f4f4f0'); fridge(g, sx + 114, sy + sh, '#a05a2a', true); stove(g, sx + 142, sy + sh, '#9aa858'); tag(g, sx + 172, sy + sh - 12, '$40'); return; }
       for (let xx = sx + 2; xx < sx + sw - 20; xx += 30 + Math.floor(rnd() * 8)) cabinet(g, rnd, xx, sy + sh, 26 + Math.floor(rnd() * 6), sh - 4);
     }, [24, 54]);
     // hardware: a wall of little labeled bins
@@ -374,53 +383,171 @@
     for (let k = 0; k < 3; k++) { const py = BASE_Y - 6 - k * 6; R(g, '#8a6a3a', fx - 80, py, 60, 2); R(g, '#6a4a2a', fx - 80, py + 2, 4, 4); R(g, '#6a4a2a', fx - 52, py + 2, 4, 4); R(g, '#6a4a2a', fx - 24, py + 2, 4, 4); }
     R(g, '#f4f0e0', x0 + 40, 90, 80, 30); Y.signText(g, 'DONATIONS RECEIVED HERE', x0 + 40, 90, 80, 30, { face: 'sans', col: '#2a5aa8' });
   }
-  function ramp(g, rnd, x) { // the ramp up to the back half of the warehouse
-    R(g, '#e0c020', x - 2, 84, 70, 20); Y.signText(g, 'FORKLIFT RAMP', x - 2, 84, 70, 20, { face: 'black', col: '#1a1a1a' });
-    R(g, '#3a3a3a', x + 32, 104, 2, BASE_Y - 104);
-    for (const bx of [x - 60, x + 100]) { R(g, '#e0c020', bx, BASE_Y - 28, 8, 28); R(g, '#1a1a1a', bx, BASE_Y - 20, 8, 3); R(g, '#1a1a1a', bx, BASE_Y - 10, 8, 3); }
+  function ramp(g, rnd, x, onGround) { // the ramp up to the back half: its sign on a post and two bollards, each standing on the ramp
+    onGround(x + 30, x + 36, () => {
+      R(g, '#1a1a1a', x - 3, 83, 72, 22); R(g, '#e0c020', x - 2, 84, 70, 20); Y.signText(g, 'FORKLIFT RAMP', x - 2, 84, 70, 20, { face: 'black', col: '#1a1a1a' });
+      R(g, '#3a3a3a', x + 32, 105, 2, BASE_Y - 105); R(g, '#2a2a2a', x + 29, BASE_Y - 2, 8, 2);
+    });
+    for (const bx of [x - 60, x + 100]) onGround(bx, bx + 8, () => { R(g, '#e0c020', bx, BASE_Y - 28, 8, 28); R(g, '#fff070', bx + 1, BASE_Y - 28, 1, 28); R(g, '#1a1a1a', bx, BASE_Y - 20, 8, 3); R(g, '#1a1a1a', bx, BASE_Y - 10, 8, 3); R(g, '#3a3a3a', bx - 1, BASE_Y - 2, 10, 2); });
+  }
+  // the raised back half's dock edge (SL10): poured concrete with form-tie holes, a yellow-and-black
+  // steel nosing, rubber bumpers and a pipe rail, from the deck's start to the top of the ramp. Upright:
+  // only its foot follows the ramp. A steel stair climbs onto the deck at its left end
+  function deckEdge(g, hill, x0, x1, up, front) {
+    const top = BASE_Y + up, gyAt = (x) => BASE_Y + (hill ? hill.y(x) : 0);
+    if (front) { // drawn after the racks on the deck: the rail and the stair
+      const ry = top - 2;
+      for (let x = x0 + 6; x < x1 - 6; x += 46) { R(g, '#1a1a1a', x - 1, ry - 17, 4, 18); R(g, '#d8b818', x, ry - 16, 2, 16); }
+      R(g, '#1a1a1a', x0 + 6, ry - 18, x1 - x0 - 12, 4); R(g, '#d8b818', x0 + 6, ry - 17, x1 - x0 - 12, 2); R(g, '#fff070', x0 + 6, ry - 17, x1 - x0 - 12, 1);
+      R(g, '#1a1a1a', x0 + 6, ry - 10, x1 - x0 - 12, 3); R(g, '#b89810', x0 + 6, ry - 9, x1 - x0 - 12, 1);
+      const sx = x0 - 16, n = 3, rise = (BASE_Y - top) / n;
+      poly(g, '#3a3e44', [sx, BASE_Y, sx + 4, BASE_Y, x0 + 1, top + 1, x0 - 3, top + 1]);
+      for (let i = 1; i <= n; i++) { const ty = Math.round(BASE_Y - i * rise), tx = Math.round(sx + i * 16 / (n + 1)); R(g, '#1a1a1a', tx - 1, ty - 1, 12, 3); R(g, '#8a8e94', tx, ty, 10, 1); }
+      R(g, '#d8b818', sx + 2, BASE_Y - 18, 2, 18); R(g, '#d8b818', x0 - 2, top - 16, 2, 16);
+      g.strokeStyle = '#d8b818'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx + 3, BASE_Y - 17); g.lineTo(x0 - 1, top - 15); g.stroke();
+      return;
+    }
+    for (let x = x0; x < x1;) { // the face, column run by column run
+      const gy = gyAt(x); let x2 = x + 1; while (x2 < x1 && gyAt(x2) === gy) x2++;
+      if (gy > top) {
+        R(g, '#7e7a70', x, top, x2 - x, gy - top);
+        for (let xx = x; xx < x2; xx++) {
+          if (xx % 32 === 0) R(g, '#6a665e', xx, top + 4, 1, gy - top - 4); // form joints
+          if (xx % 16 === 8) for (let yy = top + 9; yy < gy - 3; yy += 9) R(g, '#5a564e', xx, yy, 1, 1); // form ties
+        }
+        R(g, '#6e6a62', x, top + 13, x2 - x, 1);
+        R(g, 'rgba(30,28,24,0.35)', x, gy - 3, x2 - x, 3);
+      }
+      x = x2;
+    }
+    // nosing: a steel angle with hazard stripes along the deck's front edge
+    R(g, '#1a1a1a', x0, top - 1, x1 - x0, 5); R(g, '#e0c020', x0, top, x1 - x0, 3);
+    for (let x = x0 + 2; x < x1 - 4; x += 8) poly(g, '#1a1a1a', [x, top, x + 3, top, x + 1, top + 3, x - 2, top + 3]);
+    R(g, '#8a8e94', x0, top + 3, x1 - x0, 1);
+    // rubber dock bumpers where the face is tall enough
+    for (const bx of [x0 + 26, x0 + 74]) if (gyAt(bx + 6) - top > 18) { R(g, '#1a1a1a', bx, top + 4, 7, 13); R(g, '#3a3a3a', bx + 1, top + 5, 2, 11); R(g, '#5a5e64', bx + 1, top + 6, 5, 1); R(g, '#5a5e64', bx + 1, top + 14, 5, 1); }
   }
 
-  function buildNear() {
-    const w = LEN + W, c = Y.mkCanvas(w, H), g = c.getContext('2d'), rnd = Y.rng(909);
+  // ---------------------------------------------------------------- on the floor (CJ2)
+  // carts and salvage parked along the back of the floor, behind the walking band; muted, so nothing reads
+  // as a pickup. Each stands at its own ground height
+  function flatCart(g, rnd, x, load) {
+    const y = BASE_Y + 6; // wheels on the back strip of the floor
+    R(g, '#1a1a1a', x - 1, y - 7, 46, 4); R(g, '#3a5a8a', x, y - 6, 44, 2); R(g, '#2a3a5a', x, y - 4, 44, 1);
+    R(g, '#2a3a5a', x + 41, y - 26, 2, 20); R(g, '#2a3a5a', x + 38, y - 26, 5, 2); // push handle
+    for (const wx of [x + 3, x + 35]) { R(g, '#1a1a1a', wx, y - 3, 5, 3); R(g, '#5a5a5a', wx + 2, y - 2, 1, 1); }
+    if (load === 0) { for (let k = 0; k < 4; k++) { const c = rnd() < 0.5 ? WOODS[Math.floor(rnd() * 6)] : PAINTS[Math.floor(rnd() * PAINTS.length)]; R(g, '#1a1410', x + 2, y - 10 - k * 3, 36, 3); R(g, Y.shade(c, 0.85), x + 3, y - 10 - k * 3, 34, 2); } } // door slabs laid flat
+    else if (load === 1) { sink(g, x + 4, y - 7); R(g, '#a8885a', x + 22, y - 19, 16, 12); R(g, '#c8a878', x + 22, y - 19, 16, 2); R(g, '#6a5034', x + 26, y - 14, 8, 3); } // a pedestal sink and a box
+    else { R(g, '#1a1a1a', x + 3, y - 31, 30, 25); R(g, '#8a5a28', x + 4, y - 30, 28, 23); R(g, '#9ac0d8', x + 6, y - 28, 11, 9); R(g, '#9ac0d8', x + 19, y - 28, 11, 9); R(g, '#9ac0d8', x + 6, y - 18, 11, 9); R(g, '#9ac0d8', x + 19, y - 18, 11, 9); R(g, 'rgba(255,255,255,0.35)', x + 7, y - 27, 3, 1); } // a window sash standing up
+  }
+  function palletJack(g, x) {
+    const y = BASE_Y + 6;
+    R(g, '#1a1a1a', x - 1, y - 5, 40, 3); R(g, '#b86a10', x, y - 4, 38, 2); R(g, '#1a1a1a', x + 2, y - 2, 4, 2); R(g, '#1a1a1a', x + 30, y - 2, 4, 2);
+    R(g, '#1a1a1a', x + 37, y - 12, 8, 10); R(g, '#b86a10', x + 38, y - 11, 6, 8);
+    g.strokeStyle = '#2a2a2a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 42, y - 11); g.lineTo(x + 50, y - 30); g.stroke(); R(g, '#2a2a2a', x + 46, y - 32, 9, 3);
+    for (let k = 0; k < 2; k++) { R(g, '#8a6a3a', x + 2, y - 8 - k * 4, 32, 2); for (let b = 0; b < 3; b++) R(g, '#5a4224', x + 2 + b * 14, y - 6 - k * 4, 4, 2); } // two empty pallets on the forks
+  }
+  function belgianBlock(g, rnd, x) { // a pallet of old street pavers, pulled up from a Pittsburgh street
+    const y = BASE_Y + 6;
+    R(g, '#8a6a3a', x, y - 4, 46, 2); for (let b = 0; b < 3; b++) R(g, '#5a4224', x + 1 + b * 20, y - 2, 4, 2);
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 6 - r; k++) { const bx = x + 2 + r * 3 + k * 7, by = y - 9 - r * 5, c = ['#6a645c', '#7a746a', '#5e5850', '#847c70'][Math.floor(rnd() * 4)]; R(g, '#2a2824', bx, by, 7, 5); R(g, c, bx, by, 6, 4); R(g, Y.shade(c, 1.2), bx, by, 6, 1); }
+    tag(g, x + 12, y - 30, '$2 EA'); R(g, '#3a3a3a', x + 20, y - 23, 1, 8);
+  }
+  function pew(g, rnd, x) { // a church pew from a closed parish, back to the wall
+    const y = BASE_Y, c = '#6a4220', d = Y.shade(c, 0.75), l = Y.shade(c, 1.25);
+    R(g, '#1a1410', x - 1, y - 31, 82, 31); R(g, c, x, y - 30, 80, 16); R(g, l, x, y - 30, 80, 1); for (let k = 8; k < 80; k += 18) R(g, d, x + k, y - 27, 12, 10);
+    R(g, c, x, y - 14, 80, 4); R(g, l, x, y - 14, 80, 1);
+    for (const ex of [x - 2, x + 76]) { R(g, '#1a1410', ex - 1, y - 35, 8, 35); R(g, d, ex, y - 34, 6, 34); g.fillStyle = d; g.beginPath(); g.arc(ex + 3, y - 34, 3, Math.PI, 0); g.fill(); }
+    R(g, '#1a1410', x + 6, y - 10, 2, 10); R(g, '#1a1410', x + 72, y - 10, 2, 10);
+    tag(g, x + 30, y - 26, '$150');
+  }
+  // markings painted on the floor (flat, laid along the hill with it): taped pallet bays, lane arrows, drains
+  function floorMark(fb, x, k) {
+    if (k === 0) { const c = 'rgba(224,192,32,0.5)'; R(fb, c, x, 182, 64, 1); R(fb, c, x, 197, 64, 1); R(fb, c, x, 182, 1, 16); R(fb, c, x + 63, 182, 1, 16); R(fb, c, x + 31, 182, 2, 3); }
+    else if (k === 1) { const c = 'rgba(236,236,226,0.26)', dir = (x >> 4) % 2 ? 1 : -1, y = 234; R(fb, c, x, y - 1, 26, 3); poly(fb, c, dir > 0 ? [x + 26, y - 5, x + 34, y + 0.5, x + 26, y + 6] : [x, y - 5, x - 8, y + 0.5, x, y + 6]); }
+    else if (k === 2) { R(fb, 'rgba(30,30,28,0.55)', x, 213, 14, 7); for (let i = 1; i < 14; i += 3) R(fb, 'rgba(120,120,114,0.5)', x + i, 214, 1, 5); R(fb, 'rgba(255,255,255,0.12)', x, 220, 14, 1); }
+    else { for (let i = 0; i < 48; i += 6) poly(fb, 'rgba(224,192,32,0.32)', [x + i, 200, x + i + 3, 200, x + i - 1, 208, x + i - 4, 208]); R(fb, 'rgba(224,192,32,0.32)', x - 4, 199, 52, 1); R(fb, 'rgba(224,192,32,0.32)', x - 4, 208, 52, 1); } // keep-clear hatching
+  }
+
+  // the near layer. On the hill (D40) the back half, from the dock edge on, stands upright on the deck,
+  // UP px higher; the ramp's sign and bollards stand on the ramp itself; the hanging signs stay at the
+  // level ceiling. The floor is painted flat on `fb` and laid along the hill at the end
+  function buildNear(hill) {
+    const w = LEN + W, c = hillCanvas(w, hill), g = c.getContext('2d'), rnd = Y.rng(909), top = hill ? hill.top : 0;
+    const fc = Y.mkCanvas(w, H + (hill ? SLOPE_EXT : 0)), fb = fc.getContext('2d'), FH = fc.height;
+    const UP = hill ? hill.y(RAMP1) : 0;
+    const at = (d, fn) => { if (!d) { fn(); return; } g.save(); g.translate(0, d); fn(); g.restore(); };
+    const lift = (x, fn) => at(x >= DECK_X0 ? UP : 0, fn);
+    const onGround = (x0, x1, fn) => at(hillBase(hill, x0, x1), fn);
     checkout(g, rnd, 0);
     doorsAisle(g, rnd, S.doors, S.windows);
     windowsAisle(g, rnd, S.windows, S.plumbing);
     plumbingAisle(g, rnd, S.plumbing, S.lighting);
     lightingAisle(g, rnd, S.lighting, S.lumber);
-    lumberAisle(g, rnd, S.lumber, S.cabinets);
-    ramp(g, rnd, S.cabinets - 120);
-    cabinetsAisle(g, rnd, S.cabinets, S.dock);
-    dock(g, rnd, S.dock, w);
+    deckEdge(g, hill, DECK_X0, RAMP1 + 2, UP);
+    lumberAisle(g, rnd, S.lumber, S.cabinets, lift);
+    deckEdge(g, hill, DECK_X0, RAMP1 + 2, UP, true);
+    ramp(g, rnd, S.cabinets - 120, onGround);
+    at(UP, () => { cabinetsAisle(g, rnd, S.cabinets, S.dock); dock(g, rnd, S.dock, w); });
     // odds and ends along the foot of the racks
     paintCans(g, rnd, S.doors + 120, 7); palletStack(g, rnd, S.doors + 430, 50, 4); cone(g, S.windows - 40);
     paintCans(g, rnd, S.windows + 210, 5); palletStack(g, rnd, S.plumbing - 70, 46, 3);
-    paintCans(g, rnd, S.lumber - 40, 8); cone(g, S.lumber + 290); palletStack(g, rnd, S.cabinets + 250, 40, 6);
-    { const bx = S.plumbing + 600; R(g, '#e0c020', bx, BASE_Y - 14, 16, 12); R(g, '#c0a010', bx, BASE_Y - 4, 16, 2); R(g, '#1a1a1a', bx + 1, BASE_Y - 2, 3, 2); R(g, '#1a1a1a', bx + 12, BASE_Y - 2, 3, 2); R(g, '#8a6a3a', bx + 8, BASE_Y - 40, 2, 28); R(g, '#d8d0c0', bx + 5, BASE_Y - 16, 8, 3); } // mop bucket
-    // ---- polished concrete floor, the room reflected in it
-    const band = Y.mkCanvas(w, 70); band.getContext('2d').drawImage(c, 0, BASE_Y - 70, w, 70, 0, 0, w, 70);
-    const fl = g.createLinearGradient(0, BASE_Y, 0, H); fl.addColorStop(0, '#8a8a84'); fl.addColorStop(1, '#6a6a66');
-    g.fillStyle = fl; g.fillRect(0, BASE_Y, w, H - BASE_Y);
-    for (let i = 0; i < 14; i++) { // flipped, fading strip by strip
-      g.globalAlpha = 0.17 * (1 - i / 14);
-      g.save(); g.translate(0, BASE_Y + i * 5); g.scale(1, -1); g.drawImage(band, 0, 70 - (i + 1) * 5, w, 5, 0, -5, w, 5); g.restore();
+    paintCans(g, rnd, S.lumber - 40, 8); cone(g, S.lumber + 266); at(UP, () => palletStack(g, rnd, S.cabinets + 250, 40, 6));
+    // salvage, carts and a pallet jack parked along the back of the floor; the church pew by the stained glass
+    { const fr = Y.rng(1010);
+      at(0, () => pew(g, fr, S.windows + 246));
+      for (const [x, k] of [[360, 0], [1010, 2], [1690, 1], [2330, 3], [2950, 0], [3240, 4], [4430, 1], [5060, 2]]) {
+        onGround(x, x + 56, () => (k === 3 ? palletJack(g, x) : k === 4 ? belgianBlock(g, fr, x) : flatCart(g, fr, x, k)));
+      }
     }
-    g.globalAlpha = 1;
-    R(g, '#5a5a56', 0, BASE_Y, w, 2);
-    for (const y of [196, 228]) R(g, 'rgba(60,60,56,0.5)', 0, y, w, 1);
-    for (let x = 0; x < w; x += 96) { g.strokeStyle = 'rgba(60,60,56,0.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 0.5, BASE_Y); g.lineTo(x - 30.5, H); g.stroke(); }
-    for (const y of [176, 258]) for (let x = 0; x < w; x += 1) { if ((x % 600) < 560) R(g, '#e0c020', x, y, 1, 2); }
-    for (let i = 0; i < 70; i++) { g.fillStyle = 'rgba(30,28,24,' + (0.08 + rnd() * 0.12) + ')'; g.beginPath(); g.ellipse(rnd() * w, BASE_Y + 10 + rnd() * 90, 6 + rnd() * 16, 2 + rnd() * 4, 0, 0, 7); g.fill(); }
-    for (let i = 0; i < 900; i++) R(g, rnd() < 0.5 ? 'rgba(200,170,120,0.5)' : 'rgba(255,255,255,0.15)', rnd() * w, BASE_Y + 4 + rnd() * (H - BASE_Y), 1, 1); // sawdust
-    for (let i = 0; i < 12; i++) { const tx = rnd() * w, ty = 200 + rnd() * 50; g.strokeStyle = 'rgba(30,30,30,0.18)'; g.lineWidth = 3; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + 60, ty - 10, tx + 140, ty + 6); g.stroke(); } // forklift tire marks
+    { const bx = S.plumbing + 600; R(g, '#e0c020', bx, BASE_Y - 14, 16, 12); R(g, '#c0a010', bx, BASE_Y - 4, 16, 2); R(g, '#1a1a1a', bx + 1, BASE_Y - 2, 3, 2); R(g, '#1a1a1a', bx + 12, BASE_Y - 2, 3, 2); R(g, '#8a6a3a', bx + 8, BASE_Y - 40, 2, 28); R(g, '#d8d0c0', bx + 5, BASE_Y - 16, 8, 3); } // mop bucket
+    // ---- polished concrete floor (flat, on fb), the room reflected in it: each column reflects what
+    // stands at its own ground height
+    const band = Y.mkCanvas(w, 70), bg2 = band.getContext('2d');
+    for (let x = 0; x < w;) {
+      const d = hill ? hill.y(x) : 0; let x2 = x + 1; while (x2 < w && hill && hill.y(x2) === d) x2++;
+      if (!hill) x2 = w;
+      bg2.drawImage(c, x, BASE_Y - 70 + d - top, x2 - x, 70, x, 0, x2 - x, 70);
+      x = x2;
+    }
+    const fl = fb.createLinearGradient(0, BASE_Y, 0, H); fl.addColorStop(0, '#8a8a84'); fl.addColorStop(1, '#6a6a66');
+    fb.fillStyle = fl; fb.fillRect(0, BASE_Y, w, H - BASE_Y);
+    if (FH > H) { R(fb, '#6a6a66', 0, H, w, FH - H); for (let y = H + 24; y < FH; y += 32) R(fb, 'rgba(60,60,56,0.5)', 0, y, w, 1); }
+    for (let i = 0; i < 14; i++) { // flipped, fading strip by strip
+      fb.globalAlpha = 0.17 * (1 - i / 14);
+      fb.save(); fb.translate(0, BASE_Y + i * 5); fb.scale(1, -1); fb.drawImage(band, 0, 70 - (i + 1) * 5, w, 5, 0, -5, w, 5); fb.restore();
+    }
+    fb.globalAlpha = 1;
+    R(fb, '#5a5a56', 0, BASE_Y, w, 2);
+    for (const y of [196, 228]) R(fb, 'rgba(60,60,56,0.5)', 0, y, w, 1);
+    for (let x = 0; x < w; x += 96) { fb.strokeStyle = 'rgba(60,60,56,0.5)'; fb.lineWidth = 1; fb.beginPath(); fb.moveTo(x + 0.5, BASE_Y); fb.lineTo(x - 30.5, H); fb.stroke(); }
+    for (const y of [176, 258]) for (let x = 0; x < w; x += 1) { if ((x % 600) < 560) R(fb, '#e0c020', x, y, 1, 2); }
+    for (let i = 0; i < 70; i++) { fb.fillStyle = 'rgba(30,28,24,' + (0.08 + rnd() * 0.12) + ')'; fb.beginPath(); fb.ellipse(rnd() * w, BASE_Y + 10 + rnd() * 90, 6 + rnd() * 16, 2 + rnd() * 4, 0, 0, 7); fb.fill(); }
+    for (let i = 0; i < 900; i++) R(fb, rnd() < 0.5 ? 'rgba(200,170,120,0.5)' : 'rgba(255,255,255,0.15)', rnd() * w, BASE_Y + 4 + rnd() * (H - BASE_Y), 1, 1); // sawdust
+    for (let i = 0; i < 12; i++) { const tx = rnd() * w, ty = 200 + rnd() * 50; fb.strokeStyle = 'rgba(30,30,30,0.18)'; fb.lineWidth = 3; fb.beginPath(); fb.moveTo(tx, ty); fb.quadraticCurveTo(tx + 60, ty - 10, tx + 140, ty + 6); fb.stroke(); } // forklift tire marks
+    // the ramp: diamond plate where it meets each floor, anti-slip grooves up the slope
+    for (const px of [RAMP0 - 3, RAMP1 - 3]) { R(fb, 'rgba(110,114,118,0.55)', px, BASE_Y + 2, 6, FH - BASE_Y - 2); for (let y = BASE_Y + 3; y < FH; y += 3) R(fb, 'rgba(150,154,158,0.35)', px + 1 + (y % 6 ? 2 : 0), y, 2, 1); R(fb, 'rgba(50,50,46,0.4)', px + 6, BASE_Y + 2, 1, FH - BASE_Y - 2); }
+    for (let y = BASE_Y + 8; y < H; y += 6) R(fb, 'rgba(50,50,46,0.22)', RAMP0 + 6, y, RAMP1 - RAMP0 - 12, 1);
+    { let i = 0; for (let x = 90; x < w - 40; x += 150) { if (x > RAMP0 - 70 && x < RAMP1 + 10) continue; floorMark(fb, x + ((i * 37) % 40), i % 4); i++; } }
     // dock apron: light pouring in through the open door
-    const ap = g.createLinearGradient(0, BASE_Y, 0, H); ap.addColorStop(0, 'rgba(255,250,220,0.35)'); ap.addColorStop(1, 'rgba(255,250,220,0)');
-    g.fillStyle = ap; g.beginPath(); g.moveTo(S.dock + 160, BASE_Y); g.lineTo(S.dock + 320, BASE_Y); g.lineTo(S.dock + 380, H); g.lineTo(S.dock + 120, H); g.fill();
-    Y.BGU.baseShadow(g, 0, w, BASE_Y, 0.3);
+    const ap = fb.createLinearGradient(0, BASE_Y, 0, H); ap.addColorStop(0, 'rgba(255,250,220,0.35)'); ap.addColorStop(1, 'rgba(255,250,220,0)');
+    fb.fillStyle = ap; fb.beginPath(); fb.moveTo(S.dock + 160, BASE_Y); fb.lineTo(S.dock + 320, BASE_Y); fb.lineTo(S.dock + 380, H); fb.lineTo(S.dock + 120, H); fb.fill();
+    Y.BGU.baseShadow(fb, 0, w, BASE_Y, 0.3);
+    hillBand(c, fc, hill); // the floor goes in behind everything standing on it
     return c;
   }
 
   // ---------------------------------------------------------------- in front: columns, strip lights, sunbeams
-  function fore(g, cx, t) {
+  // the donated neon flickers now and then (on the lower floor, placed at its ground height less the camera's)
+  const NEON = { x: S.lighting + 340, y: 74, w: 96, h: 24, seed: 7 };
+  function anim(g, cx, t, G) {
+    const sx = NEON.x - cx; if (sx < -NEON.w || sx > W) return;
+    const k = Math.floor(t / 5 + NEON.seed) % 97;
+    if (k === 3 || k === 5 || k === 40) { const dy = HILL ? HILL.y(NEON.x) - Math.round((G && G.camY) || 0) : 0; g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(sx, NEON.y + dy, NEON.w, NEON.h); }
+  }
+  function fore(g, cx, t, G) {
+    // the strip lights and sunbeams belong to the level roof: they drop with the back layer as the camera climbs
+    const dyB = HILL && G ? -Math.round(Math.round(G.camY || 0) * PAR_BACK / 2) : 0;
     for (let x = 300; x < LEN + W; x += 640) { // steel columns, a little nearer than the action
       const sx = Math.round((x - cx) * 1.25 - 60);
       if (sx < -20 || sx > W + 20) continue;
@@ -430,20 +557,20 @@
     for (let x = 100; x < LEN + W; x += 220) { // fluorescent strips hanging low
       const sx = Math.round((x - cx) * 1.1 - 20);
       if (sx < -50 || sx > W + 10) continue;
-      R(g, '#2a2a2a', sx + 6, 0, 1, 6); R(g, '#2a2a2a', sx + 34, 0, 1, 6);
+      R(g, '#2a2a2a', sx + 6, 0, 1, 6 + dyB); R(g, '#2a2a2a', sx + 34, 0, 1, 6 + dyB);
       const off = (x === 1640 && (t >> 3) % 9 === 0) || (x === 3840 && (t >> 2) % 13 < 2);
-      R(g, '#5a5e64', sx, 6, 42, 3); R(g, off ? '#8a8e90' : '#f4fbff', sx + 1, 9, 40, 2);
-      if (!off) glow(g, sx + 21, 11, 30, 'rgba(230,245,255,0.18)');
+      R(g, '#5a5e64', sx, 6 + dyB, 42, 3); R(g, off ? '#8a8e90' : '#f4fbff', sx + 1, 9 + dyB, 40, 2);
+      if (!off) glow(g, sx + 21, 11 + dyB, 30, 'rgba(230,245,255,0.18)');
     }
     // sunbeams slanting down from the skylights, dust drifting through them
     g.save(); g.globalCompositeOperation = 'lighter';
     for (let x = 120; x < LEN + W; x += 330) {
       const bx = Math.round(x - cx * PAR_BACK);
       if (bx < -200 || bx > W + 60) continue;
-      const gr = g.createLinearGradient(0, 10, 0, H); gr.addColorStop(0, 'rgba(255,240,200,0.14)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
-      g.fillStyle = gr; g.beginPath(); g.moveTo(bx, 10); g.lineTo(bx + 70, 10); g.lineTo(bx + 70 + 120, H); g.lineTo(bx + 60, H); g.fill();
+      const y0 = 10 + dyB, gr = g.createLinearGradient(0, y0, 0, H); gr.addColorStop(0, 'rgba(255,240,200,0.14)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(bx, y0); g.lineTo(bx + 70, y0); g.lineTo(bx + 70 + 120, H); g.lineTo(bx + 60, H); g.fill();
       for (let i = 0; i < 6; i++) {
-        const ph = ((t * 0.3 + i * 37 + x) % 200) / 200, mx = bx + 20 + ph * 120 + Math.sin(t * 0.02 + i) * 8, my = 20 + ph * 220;
+        const ph = ((t * 0.3 + i * 37 + x) % 200) / 200, mx = bx + 20 + ph * 120 + Math.sin(t * 0.02 + i) * 8, my = y0 + 10 + ph * 220;
         g.fillStyle = 'rgba(255,240,200,0.5)'; g.fillRect(Math.round(mx), Math.round(my), 1, 1);
       }
     }
@@ -451,13 +578,16 @@
   }
 
   Y.BG_THEMES = Y.BG_THEMES || {};
-  Y.BG_THEMES.junction = () => new Y.ParallaxBG({
-    sky: buildSky(),
-    layers: [{ c: buildBack(), par: PAR_BACK }],
-    near: buildNear(),
-    neon: [{ x: S.lighting + 340, y: 74, w: 96, h: 24, seed: 7 }],
-    fore,
-    grade: makeGrade({ top: 'rgba(20,30,50,0.25)', bottom: 'rgba(255,200,120,0.05)', vig: 'rgba(10,10,20,0.4)' }),
-  });
+  Y.BG_THEMES.junction = (o) => {
+    const hill = (o && o.hill) || null; HILL = hill;
+    return new Y.ParallaxBG({
+      sky: buildSky(),
+      layers: [{ c: buildBack(), par: PAR_BACK }],
+      near: buildNear(hill), hill,
+      neon: hill ? [] : [NEON], anim: hill ? anim : null,
+      fore,
+      grade: makeGrade({ top: 'rgba(20,30,50,0.25)', bottom: 'rgba(255,200,120,0.05)', vig: 'rgba(10,10,20,0.4)' }),
+    });
+  };
   Y.JUNCTION_GEO = { S, LEN };
 })(window.Y);
